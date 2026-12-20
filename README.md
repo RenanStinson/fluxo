@@ -20,6 +20,25 @@ You can start editing the page by modifying `app/page.tsx`. The page auto-update
 
 This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
 
+## Banco de dados
+
+### Acesso pessoal
+
+O Supabase Auth gerencia cadastro, confirmação de e-mail e sessões. Em **Authentication → URL Configuration**, configure **Site URL** para a origem da aplicação e autorize a rota `/auth/callback` nas origens usadas, incluindo `http://localhost:3000/auth/callback` no desenvolvimento. Abra o link de confirmação no navegador que iniciou o cadastro.
+
+Para ativar Google, cadastre no cliente OAuth do Google a URL de callback exibida pelo Supabase, configure o Client ID e o Client Secret no provedor **Google** do painel Supabase e habilite-o.
+
+### PostgreSQL
+
+No painel do projeto Supabase, abra **Connect** para copiar as URLs do PostgreSQL. Preencha estas variáveis privadas no `.env.local`:
+
+- `DATABASE_URL` usa o **Transaction pooler** (porta `6543`) para as consultas da aplicação. Acrescente `pgbouncer=true` aos parâmetros da URL.
+- `DIRECT_URL` usa o **Session pooler** (porta `5432`) ou a conexão direta para os comandos de migração do Prisma.
+
+Na Vercel, configure `DATABASE_URL` nas variáveis de ambiente do projeto. Forneça `DIRECT_URL` no ambiente em que rodar as migrações.
+
+O `npm install` gera o Prisma Client. Quando alterar `prisma/schema.prisma`, rode `npx prisma generate` para atualizar o cliente.
+
 ## Learn More
 
 To learn more about Next.js, take a look at the following resources:

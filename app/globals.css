@@ -20,7 +20,30 @@
 }
 
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  background: #eef3ef;
+  color: #142e26;
+  font-family: var(--font-geist-sans), Arial, sans-serif;
 }
+
+.account-card {
+  width: min(calc(100% - 2rem), 26rem);
+  margin: auto;
+  padding: clamp(1.5rem, 5vw, 2.5rem);
+  background: white;
+  border: 1px solid #cddad2;
+  border-radius: 1.25rem;
+}
+.brand { color: #19654c; font-weight: 750; font-size: 1.2rem; }
+.account-card h1 { font-size: 1.8rem; letter-spacing: -.04em; margin: 1rem 0 1.5rem; font-weight: 650; }
+.account-card form, .account-card label { display: grid; gap: .5rem; }
+.account-card form { gap: 1rem; }
+.account-card label, .account-card button { font-weight: 550; }
+.account-card input, .account-card button { border-radius: .5rem; padding: .7rem .9rem; }
+.account-card input, .secondary { border: 1px solid #aabeb3; }
+.account-card button { cursor: pointer; width: 100%; }
+.account-card button:disabled { opacity: .65; cursor: wait; }
+.primary { background: #155c44; color: white; }
+.secondary { margin-top: .75rem; }
+.switch { margin-top: .5rem; color: #155c44; text-decoration: underline; }
+.account-card p[aria-live]:not(:empty), .account-card p[role=alert] { margin-top: 1rem; }
+.account-detail { overflow-wrap: anywhere; }
