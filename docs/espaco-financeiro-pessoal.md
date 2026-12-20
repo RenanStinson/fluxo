@@ -204,6 +204,32 @@ Cada conta tem preferências visuais próprias, gravadas no espaço pessoal do S
 - `supabase/tests/personal_security_baseline.sql` só lê o banco e pode rodar em produção. Ele falha se houver tabela sem RLS ou sem a política do dono, permissão para `anon`, função insegura, ou bucket e política de Storage fora do padrão.
 - Os demais testes em `supabase/tests/` exercitam o isolamento com duas identidades e devem rodar numa instância isolada.
 
+## Critérios de aceite da entrega
+
+A implementação está concluída quando todos os itens abaixo forem atendidos. A coluna **Evidência** indica onde cada item é garantido e como é verificado.
+
+| Critério | Evidência |
+| --- | --- |
+| Entrar com a conta Google | `signInWithOAuth` em `app/login/login-form.tsx`, retorno por `/auth/callback`. O login por e-mail e senha continua disponível. Validado em produção pelo usuário. |
+| Perfil criado no primeiro acesso | O layout privado chama `ensure_personal_workspace`, que é idempotente. Contas anteriores à migração recebem o espaço no próximo acesso. |
+| Sessão ativa ao reabrir, enquanto válida | Cookies do Supabase SSR, renovados pelo `proxy` nas rotas privadas. |
+| Cada usuário acessa só os próprios dados | RLS `owner_access`, dono derivado da sessão e chaves compostas. `personal_security_baseline.sql` passa em produção, e os testes de isolamento usam duas identidades. |
+| Receitas únicas e recorrentes | Tela **Novo lançamento**. `entry-behavior-matrix.test.mjs`. |
+| Despesas únicas, recorrentes e parceladas | Tela **Novo lançamento**. `entry-behavior-matrix.test.mjs`. |
+| Lançamentos sem informar o dia | Competência `AAAA-MM`. O formulário e o modelo não têm campo de dia. |
+| Recorrências sem data final | `ends_on` é opcional. A ocorrência mensal é testada por 120 meses. |
+| Parcelas distribuídas entre os meses | `installmentPlan`: as parcelas somam exatamente o total e o resto vai para a última. `financial-integrity.test.mjs`. |
+| Saldo mensal correto | Receitas menos despesas, em centavos. `personal-period.test.mjs` e `financial-integrity.test.mjs`. |
+| Navegação entre competências com valores corretos | `?mes=AAAA-MM` no Dashboard e no Extrato. As ocorrências são calculadas a cada consulta e não há recorrência antes do início. |
+| Extrato consulta, edita e exclui | `statement-entries.tsx`, com alcance mês, a partir deste mês ou série inteira. |
+| Tipos filtrados por Receita ou Despesa | `EntryFields` filtra por `direction`, e o banco rejeita um tipo de outra direção. |
+| Categorias e tipos personalizáveis | **Configurações**: criar, renomear, desativar, substituir e excluir. |
+| Configurações visuais individuais e persistentes | Linha própria em `personal_workspaces`, lida no servidor e protegida por RLS. |
+| Cores, fundo e transparência | **Configurações > Aparência**: cor principal, imagem de fundo e transparência dos cards. |
+| Uso adequado no celular | Menu inferior abaixo de 768 px, teclado numérico, áreas de toque e `interactive-widget`. Validado pelo usuário. |
+| Sair pelas configurações | **Configurações > Sair** encerra a sessão deste navegador e volta ao login. |
+| Sem Google Apps Script ou Google Planilhas | Nenhuma dependência, chamada ou referência a essas ferramentas no código. Dados no PostgreSQL do Supabase. |
+
 ## Publicação e verificação
 
 Após aprovação, aplique a migração do Supabase antes de publicar o Next.js. A página privada depende das tabelas e do bucket definidos nela. A conexão administrativa do Prisma fica fora das consultas desse módulo. As páginas e ações usam o cliente Supabase com a sessão do usuário, e o banco valida a propriedade com `auth.uid()`.
