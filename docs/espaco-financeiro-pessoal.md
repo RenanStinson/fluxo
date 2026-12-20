@@ -63,6 +63,28 @@ A rota `/` apresenta o Fluxo, os benefícios do resumo mensal, a projeção de r
 - Uma edição de alcance maior substitui alterações pontuais ou futuras no seu período e mantém as exclusões já feitas. O início, a natureza e a modalidade da série permanecem fixos na edição de uma ocorrência. A edição de uma série encerrada mantém seu limite de competências.
 - Alterações validadas são gravadas numa transação com o proprietário derivado da sessão. Uma ocorrência inexistente, uma seleção desatualizada ou um escopo incompatível gera erro sem alterar a série. Exclusões pedem confirmação com o alcance escolhido. Ao salvar, o Extrato e o Dashboard usam a projeção atualizada, inclusive ao navegar por competências anteriores ou seguintes.
 
+### Matriz de comportamento
+
+| Regra | Despesa única | Despesa recorrente | Despesa parcelada | Receita única | Receita recorrente |
+| --- | --- | --- | --- | --- | --- |
+| Valor | Sim | Sim | Sim (total) | Sim | Sim |
+| Descrição | Sim | Sim | Sim | Sim | Sim |
+| Tipo | Sim | Sim | Sim | Sim | Sim |
+| Categoria | Sim | Sim | Sim | Sim | Sim |
+| Mês e ano | Sim | Sim (início) | Sim (início) | Sim | Sim (início) |
+| Dia | Não | Não | Não | Não | Não |
+| Último mês obrigatório | Não | Não | Não | Não | Não |
+| Quantidade de parcelas | Não | Não | Sim | Não | Não |
+| Repetição mensal | Não | Sim | Sim | Não | Sim |
+| Duração indeterminada | Não | Sim | Não | Não | Sim |
+| Soma ao saldo | Não | Não | Não | Sim | Sim |
+| Subtrai do saldo | Sim | Sim | Sim | Não | Não |
+
+- Valor, descrição e mês/ano são obrigatórios. Tipo e categoria estão disponíveis em todas as modalidades e podem ficar em branco.
+- Nenhuma modalidade pede dia ou último mês. A recorrência pode ser encerrada depois, pelo Extrato, e o fim do parcelamento é calculado pela quantidade de parcelas.
+- A quantidade de parcelas só existe na despesa parcelada. Receita parcelada é rejeitada pelo formulário, pelo servidor e pelo banco.
+- `tests/entry-behavior-matrix.test.mjs` verifica cada célula da matriz nas cinco modalidades.
+
 ## Extrato financeiro
 
 - O Extrato abre no mês atual ou na competência indicada pelo Dashboard. A navegação por mês inclui projeções. O **Histórico** permite consultar um ano por vez, incluindo as movimentações passadas, as compras parceladas e os lançamentos futuros já cadastrados. Ocorrências futuras de recorrências abertas após a competência de início são consultadas na visão **Por mês**.
