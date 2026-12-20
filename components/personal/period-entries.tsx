@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import { Minus, Plus } from "lucide-react";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import type { Category, NamedItem } from "@/lib/personal/model";
 import { formatCompetence, type Occurrence } from "@/lib/personal/period";
@@ -28,40 +29,48 @@ export function PeriodEntries({ entries, categories, types, hidden, controls, sh
 
   const categoriesById = new Map(categories.map((category) => [category.id, category]));
   const typeNames = new Map(types.map(({ id, name }) => [id, name]));
+  // In the history, consecutive occurrences of the same month share a heading, like the day groups of a bank statement.
+  const groups: { competence: string; items: Occurrence[] }[] = [];
+  for (const item of entries) {
+    const last = groups.at(-1);
+    if (showCompetence && last?.competence === item.competence) last.items.push(item);
+    else if (!showCompetence && last) last.items.push(item);
+    else groups.push({ competence: item.competence, items: [item] });
+  }
 
-  return <ul className="divide-y">
-    {entries.map((item) => {
-      const income = item.direction === "income";
-      const category = categoriesById.get(item.category_id ?? "");
-      const modality = item.installment ? "Parcelamento" : item.schedule === "monthly" ? "Recorrente mensal" : "Única";
-      const installment = item.installment ? `Parcela ${item.installment} de ${item.installment_count}` : null;
-      const frequency = showCompetence ? modality : installment ?? (item.schedule === "monthly" ? modality : null);
-      return <li key={`${item.id}:${item.competence}`} className="space-y-2 py-3">
-        <div className="flex flex-wrap items-start justify-between gap-x-4 gap-y-2">
-          <div className="min-w-0 flex-1 basis-48">
-            <p className="break-words font-medium">{item.description}</p>
-            <p className="mt-1 text-sm text-muted-foreground">
-              {income ? "Receita" : "Despesa"}{frequency && ` · ${frequency}`}{showCompetence && installment && ` · ${installment}`}
-            </p>
-            <dl className="mt-1 flex flex-wrap gap-x-3 text-sm text-muted-foreground">
-              {showCompetence && <div><dt className="inline font-medium">Competência</dt>{" "}<dd className="inline">
-                <time dateTime={item.competence}>{formatCompetence(item.competence)}</time>
-              </dd></div>}
-              <div><dt className="inline font-medium">Categoria:</dt>{" "}<dd className="inline break-words">
-                {category && <span className="mr-1.5"><CategoryMark category={category} /></span>}
-                {category?.name ?? "Sem categoria"}
-              </dd></div>
-              <div><dt className="inline font-medium">Tipo:</dt>{" "}<dd className="inline break-words">
-                {typeNames.get(item.entry_type_id ?? "") ?? "Sem tipo"}
-              </dd></div>
-            </dl>
-          </div>
-          <span className="shrink-0 font-semibold tabular-nums">
-            <FinancialAmount cents={income ? item.amount_cents : -item.amount_cents} hidden={hidden} />
-          </span>
+  const row = (item: Occurrence) => {
+    const income = item.direction === "income";
+    const category = categoriesById.get(item.category_id ?? "");
+    const frequency = item.installment ? `Parcela ${item.installment} de ${item.installment_count}`
+      : item.schedule === "monthly" ? "Recorrente mensal" : "Única";
+    const details = [category?.name ?? "Sem categoria", typeNames.get(item.entry_type_id ?? "") ?? "Sem tipo", frequency];
+    return <li key={`${item.id}:${item.competence}`} className="space-y-3 rounded-2xl border bg-card p-3 shadow-sm">
+      <div className="flex items-center gap-3">
+        {category ? <CategoryMark category={category} large />
+          : <span aria-hidden="true" className="grid size-10 shrink-0 place-items-center rounded-full border bg-background text-muted-foreground">
+            {income ? <Plus className="size-4" /> : <Minus className="size-4" />}
+          </span>}
+        <div className="min-w-0 flex-1">
+          <p className="break-words font-medium">{item.description}</p>
+          <p className="text-xs text-muted-foreground">
+            <span className="sr-only">{income ? "Receita" : "Despesa"}. </span>{details.join(" · ")}
+          </p>
         </div>
-        {controls?.(item)}
-      </li>;
-    })}
-  </ul>;
+        <p className={`shrink-0 text-right font-semibold tabular-nums ${hidden ? "" : income ? "text-positive" : "text-negative"}`}>
+          {!hidden && <span aria-hidden="true">{income ? "+" : "−"}</span>}
+          <FinancialAmount cents={item.amount_cents} hidden={hidden} />
+        </p>
+      </div>
+      {controls?.(item)}
+    </li>;
+  };
+
+  return <div className="space-y-5">
+    {groups.map(({ competence, items }) => <section key={competence} aria-label={showCompetence ? formatCompetence(competence) : undefined}>
+      {showCompetence && <h3 className="mb-2 px-1 text-xs font-semibold tracking-wider text-muted-foreground uppercase">
+        <time dateTime={competence}>{formatCompetence(competence)}</time>
+      </h3>}
+      <ul className="grid gap-2">{items.map(row)}</ul>
+    </section>)}
+  </div>;
 }

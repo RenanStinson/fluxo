@@ -1,4 +1,8 @@
 @import "tailwindcss";
+@import "tw-animate-css";
+
+/* shadcn/ui `dark:` styles follow the theme chosen in Fluxo, not the operating system. */
+@custom-variant dark (&:where([data-theme=dark], [data-theme=dark] *));
 
 @theme inline {
   --color-background: var(--background);
@@ -10,6 +14,7 @@
   --color-highlight: var(--workspace-accent-text, var(--primary));
   --color-secondary: var(--secondary);
   --color-secondary-foreground: var(--foreground);
+  --color-muted: var(--secondary);
   --color-muted-foreground: var(--muted-foreground);
   --color-accent: var(--secondary);
   --color-accent-foreground: var(--foreground);
@@ -24,19 +29,19 @@
 }
 
 :root, .workspace {
-  --background: #eef3ef;
-  --foreground: #142e26;
+  --background: #f1f6e2;
+  --foreground: #161b10;
   --card: #ffffff;
-  --primary: #155c44;
+  --primary: #3f6212;
   --primary-foreground: #ffffff;
-  --secondary: #e1ebe4;
-  --muted-foreground: #426154;
-  --border: #bfcec4;
-  --input: #829b8d;
-  --ring: #19654c;
-  --destructive: #a41e32;
-  --positive: #126647;
-  --negative: #a41e32;
+  --secondary: #e7efd2;
+  --muted-foreground: #586048;
+  --border: #d7e1bf;
+  --input: #7f8a6c;
+  --ring: #4d7c0f;
+  --destructive: #c0283a;
+  --positive: #3f6a0c;
+  --negative: #c8283e;
   color-scheme: light;
 }
 
@@ -59,6 +64,12 @@ body, .workspace {
   background-color: var(--background);
   color: var(--foreground);
   font-family: var(--font-geist-sans), Arial, sans-serif;
+}
+
+/* Light theme: soft lime wash from the top, as in the mobile reference. */
+.workspace:not([data-theme="dark"]) {
+  background-image: linear-gradient(180deg, #e3efb8 0%, #eef5d6 28%, #f4f8e8 60%, #f7f9f0 100%);
+  background-attachment: fixed;
 }
 
 .workspace {
@@ -126,4 +137,32 @@ body, .workspace {
 @media (max-width: 767px) {
   .workspace:has(:is(input:not([type="radio"], [type="checkbox"], [type="file"], [type="range"], [type="color"], [type="hidden"]), textarea):focus)
     .workspace-bottom-nav { display: none; }
+}
+
+/* Smooth in-page scrolling (anchors and section links). Route changes stay instant through
+   `data-scroll-behavior="smooth"` on <html>, as the Next.js 16 upgrade guide describes. */
+@media (prefers-reduced-motion: no-preference) {
+  html {
+    scroll-behavior: smooth;
+  }
+}
+
+html {
+  scroll-padding-top: 1rem;
+}
+
+/* Indicator cards: a round cut in the top-right corner holds the shortcut button, as in the reference design.
+   A mask (not a painted circle) keeps the page background, or the user's image, visible through the cut. */
+.card-notch {
+  --notch-center: 1.375rem;
+  --notch-radius: 1.85rem;
+  mask-image: radial-gradient(circle at calc(100% - var(--notch-center)) var(--notch-center),
+    transparent var(--notch-radius), #000 calc(var(--notch-radius) + 0.5px));
+}
+
+/* Highlighted balance card on mobile: deep tone of the user's accent with a faint diagonal texture. */
+.hero-balance {
+  background:
+    repeating-linear-gradient(135deg, rgb(255 255 255 / 0.035) 0 2px, transparent 2px 9px),
+    radial-gradient(120% 130% at 0% 0%, color-mix(in oklab, var(--primary) 48%, #0a1205) 0%, #0c1508 62%, #080d05 100%);
 }

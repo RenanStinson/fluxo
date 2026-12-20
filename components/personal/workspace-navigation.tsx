@@ -2,7 +2,8 @@
 
 import Link, { useLinkStatus } from "next/link";
 import { usePathname, useSearchParams } from "next/navigation";
-import { House, Plus, ReceiptText, Settings, type LucideIcon } from "lucide-react";
+import { House, Plus, ReceiptText, Settings, UserRound, type LucideIcon } from "lucide-react";
+import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
 import { financialMonthPattern } from "@/lib/personal/period";
 import { AppearanceStatus, ThemeToggle } from "./theme-toggle";
@@ -10,7 +11,7 @@ import { AppearanceStatus, ThemeToggle } from "./theme-toggle";
 type Destination = { path: string; label: string; title: string; icon: LucideIcon; primary?: boolean };
 
 export const destinations: Destination[] = [
-  { path: "/dashboard", label: "Início", title: "Seu espaço pessoal", icon: House },
+  { path: "/dashboard", label: "Início", title: "Visão geral", icon: House },
   { path: "/extrato", label: "Extrato", title: "Extrato", icon: ReceiptText },
   { path: "/lancamentos/novo", label: "Novo lançamento", title: "Novo lançamento", icon: Plus, primary: true },
   { path: "/configuracoes", label: "Configurações", title: "Configurações", icon: Settings },
@@ -30,39 +31,63 @@ function PendingHint({ className }: { className: string }) {
   return <span aria-hidden="true" data-pending={pending} className={className} />;
 }
 
-export function WorkspaceHeader({ email }: { email?: string }) {
+export type HeaderProfile = { name?: string; photo?: string; initials?: string; email?: string };
+
+function BrandMark() {
+  return <span aria-hidden="true" className="flex size-8 shrink-0 flex-col justify-center gap-[3px] rounded-lg bg-primary px-[7px]">
+    <span className="h-[3px] w-full -skew-y-12 rounded-full bg-primary-foreground" />
+    <span className="h-[3px] w-2/3 -skew-y-12 rounded-full bg-primary-foreground" />
+  </span>;
+}
+
+function ProfileLink({ profile, href }: { profile: HeaderProfile; href: string }) {
+  const name = profile.name ?? profile.email ?? "sua conta";
+  return <Link href={href} aria-label={`Perfil de ${name}`} title={name}
+    className="rounded-full outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50">
+    <Avatar className="size-12 border-2 border-card shadow-sm">
+      {profile.photo && <AvatarImage src={profile.photo} alt="" referrerPolicy="no-referrer" />}
+      <AvatarFallback className="text-sm font-semibold">{profile.initials || <UserRound aria-hidden="true" className="size-5" />}</AvatarFallback>
+    </Avatar>
+  </Link>;
+}
+
+export function WorkspaceHeader({ profile }: { profile: HeaderProfile }) {
   const { current, href } = useNavigationContext();
+  const surface = "bg-card/90 shadow-sm backdrop-blur";
   return (
-    <header className="workspace-header rounded-xl border bg-background px-4 py-3 sm:px-5 sm:py-4 md:flex md:items-center md:justify-between md:gap-4">
-      <div className="flex min-w-0 items-center justify-between gap-3">
-        <div className="min-w-0">
-          <p className="text-xs font-semibold tracking-widest text-highlight sm:text-sm">FLUXO</p>
-          <h1 className="mt-0.5 truncate text-xl font-semibold tracking-tight sm:text-2xl md:text-3xl">
-            {current?.title ?? "Seu espaço pessoal"}
-          </h1>
-          {email && <p className="mt-1 hidden break-all text-sm text-muted-foreground md:block">{email}</p>}
-        </div>
-        <div className="md:hidden"><ThemeToggle /></div>
-      </div>
-      <div className="hidden space-y-1 md:block md:text-right">
-        <div className="flex flex-wrap items-center justify-end gap-2">
-          <nav aria-label="Espaço pessoal" className="flex flex-wrap items-center gap-2">
+    <header className="workspace-header space-y-5 sm:space-y-7">
+      <div className="flex items-center justify-between gap-3 md:grid md:grid-cols-[1fr_auto_1fr]">
+        <Link href={href("/dashboard")} className={`${surface} flex h-12 w-fit items-center gap-2.5 rounded-full pr-5 pl-2
+          text-lg font-semibold tracking-tight outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50`}>
+          <BrandMark />Fluxo
+        </Link>
+        <nav aria-label="Espaço pessoal" className="hidden md:block">
+          <ul className={`${surface} flex items-center gap-1 rounded-full p-1.5`}>
             {destinations.map(({ path, label, icon: Icon, primary }) => {
               const active = current?.path === path;
-              return <Button key={path} asChild size="sm" variant={primary || active ? "default" : "outline"}
-                className={primary ? "shadow-sm" : undefined}>
-                <Link href={href(path)} aria-current={active ? "page" : undefined} className="relative">
-                  <Icon aria-hidden="true" />{label}
-                  <PendingHint className="nav-pending absolute inset-x-2 -bottom-1 h-0.5 rounded-full" />
-                </Link>
-              </Button>;
+              return <li key={path}>
+                <Button asChild size="sm" variant={active ? "default" : "ghost"}
+                  className={`h-9 px-4 ${active ? "" : "text-muted-foreground hover:text-foreground"} ${primary && !active ? "text-highlight" : ""}`}>
+                  <Link href={href(path)} aria-current={active ? "page" : undefined} className="relative">
+                    <Icon aria-hidden="true" />{label}
+                    <PendingHint className="nav-pending absolute inset-x-4 bottom-0.5 h-0.5 rounded-full" />
+                  </Link>
+                </Button>
+              </li>;
             })}
-          </nav>
+          </ul>
+        </nav>
+        <div className="flex items-center gap-2 md:justify-self-end">
           <ThemeToggle />
+          <ProfileLink profile={profile} href={href("/configuracoes") + "#perfil"} />
         </div>
-        <AppearanceStatus source="header" quiet />
       </div>
-      <div className="md:hidden"><AppearanceStatus source="header" quiet /></div>
+      {/* The dashboard shows its title inside its own content column, beside the section rail. */}
+      {current?.path === "/dashboard" ? <AppearanceStatus source="header" quiet />
+        : <div className="flex flex-wrap items-end justify-between gap-x-4 gap-y-1 px-1">
+          <h1 className="text-3xl font-medium tracking-tight sm:text-4xl">{current?.title ?? "Visão geral"}</h1>
+          <AppearanceStatus source="header" quiet />
+        </div>}
     </header>
   );
 }

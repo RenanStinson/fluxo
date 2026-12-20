@@ -1,7 +1,10 @@
 "use client";
 
 import { useEffect, useId, useRef, useState } from "react";
+import { ChevronDown, CircleCheck } from "lucide-react";
+import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
+import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/components/ui/collapsible";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { NativeSelect, NativeSelectOption } from "@/components/ui/native-select";
@@ -120,11 +123,14 @@ function EntryManagement({ series, occurrence, categories, types, onSaved }: Cla
     onSaved(message);
   }
 
-  return <details className="max-w-md">
-    <Button asChild variant="outline" size="sm" className="list-none cursor-pointer [&::-webkit-details-marker]:hidden">
-      <summary id={prefix} aria-label={`Ver detalhes de ${occurrence.description} em ${competence}`}>Ver detalhes</summary>
-    </Button>
-    <div ref={panel} className="mt-3 space-y-3 rounded-md border bg-background p-3">
+  return <Collapsible className="group max-w-md">
+    <CollapsibleTrigger asChild>
+      <Button id={prefix} type="button" variant="outline" size="sm" className="min-h-9"
+        aria-label={`Ver detalhes de ${occurrence.description} em ${competence}`}>
+        Ver detalhes <ChevronDown aria-hidden="true" className="transition-transform group-data-[state=open]:rotate-180" />
+      </Button>
+    </CollapsibleTrigger>
+    <CollapsibleContent ref={panel} className="mt-3 space-y-3 rounded-md border bg-background p-3">
       {!operation && series.schedule !== "once" && <dl className="flex flex-wrap gap-x-5 gap-y-2 text-sm text-muted-foreground">
         <div><dt>Competência inicial</dt><dd className="font-medium text-foreground">{formatCompetence(series.starts_on.slice(0, 7))}</dd></div>
         {series.schedule === "installments" && <div><dt>Valor total cadastrado</dt>
@@ -157,8 +163,8 @@ function EntryManagement({ series, occurrence, categories, types, onSaved }: Cla
           <input type="hidden" name="operation" value="end" />
           <input type="hidden" name="scope" value="forward" />
         </ActionForm>)}
-    </div>
-  </details>;
+    </CollapsibleContent>
+  </Collapsible>;
 }
 
 export function StatementEntries({ occurrences, series, categories, types, emptyMessage }: Classifications & {
@@ -167,16 +173,16 @@ export function StatementEntries({ occurrences, series, categories, types, empty
   emptyMessage: string;
 }) {
   const [notice, setNotice] = useState({ message: "" });
-  const status = useRef<HTMLParagraphElement>(null);
+  const status = useRef<HTMLDivElement>(null);
   const records = new Map(series.map((entry) => [entry.id, entry]));
   useEffect(() => {
     if (notice.message) status.current?.focus();
   }, [notice]);
 
   return <>
-    <p ref={status} role="status" tabIndex={-1} className={notice.message ? "mb-2 text-sm text-positive" : "sr-only"}>
-      {notice.message}
-    </p>
+    <div ref={status} role="status" tabIndex={-1} className={notice.message ? "mb-2 rounded-lg outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50" : "sr-only"}>
+      {notice.message && <Alert role="presentation"><CircleCheck aria-hidden="true" /><AlertDescription>{notice.message}</AlertDescription></Alert>}
+    </div>
     <PeriodEntries entries={occurrences} categories={categories} types={types} showCompetence emptyMessage={emptyMessage} controls={(occurrence) => {
       const entry = records.get(occurrence.id);
       return entry && <EntryManagement series={entry} occurrence={occurrence}

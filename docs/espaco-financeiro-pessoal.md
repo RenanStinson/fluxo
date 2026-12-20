@@ -27,6 +27,37 @@ Os cookies persistem entre aberturas do navegador enquanto a sessão estiver vá
 - O dashboard lista até cinco ocorrências, da data mais recente para a mais antiga, com categoria, tipo, direção e frequência. **Ver todos** abre o extrato do mesmo mês. O extrato reúne a lista completa e as ações para editar e excluir os lançamentos. A inclusão fica na tela **Novo lançamento**. Categorias e tipos são gerenciados em **Configurações**. Após gravar uma alteração, os indicadores e o extrato usam os dados atualizados. A página não inclui controle de limite financeiro.
 - **Ocultar valores** mascara os três indicadores e os valores da lista, inclusive o destaque que indicaria o sinal do saldo. A escolha é gravada neste navegador para a conta autenticada e é mantida durante a navegação mensal e após atualizar a página.
 
+### Visão geral
+
+O Dashboard segue o layout de referência aprovado: cabeçalho em blocos flutuantes, cartões bem arredondados, botões em pílula, números grandes, gráficos e listas compactas. As cores continuam as do tema do Fluxo e a cor principal escolhida pelo usuário. Tudo usa componentes do shadcn/ui: `Card`, `Button`, `Badge`, `Tabs` (variante em pílula), `Progress`, `Avatar`, `Tooltip`, `NativeSelect` e `Chart`, que usa Recharts.
+
+- **Cabeçalho comum a todas as páginas privadas:** três blocos soltos. À esquerda, a marca Fluxo numa pílula. No centro, o menu em pílula, com o destino ativo na cor principal. À direita, o alternador de tema e a foto do perfil, que leva a **Configurações → Perfil** e mostra as iniciais quando não há foto. Abaixo, o título da página. No celular, o menu fica na barra inferior.
+- **Trilho de seções:** em telas a partir de 1280 px, uma coluna de botões redondos à esquerda leva a Indicadores, Fluxo, Categorias, Modalidades e Últimos lançamentos, com rolagem suave. O botão da seção visível fica na cor principal, e cada botão tem nome acessível e dica ao passar o ponteiro.
+- **Abertura:** uma saudação pelo horário de São Paulo ("Bom dia", "Boa tarde" ou "Boa noite") com o primeiro nome do perfil, ou "Olá" sem nome. Ao lado ficam o seletor de mês em pílula (**Anterior**, **Mês de referência** com **Consultar** e **Seguinte**) e **Ocultar valores**.
+- **Indicadores:** **Saldo do mês**, **Receitas**, **Despesas** e **Saldo previsto** do mês seguinte. Cada cartão tem um recorte redondo no canto superior direito com um botão de atalho. O recorte é uma máscara, então o fundo do usuário aparece através dele. Os três primeiros comparam com o mês anterior, como "R$ 300,00 a mais que em novembro" ou "Igual a novembro". O saldo previsto compara com o saldo do mês em consulta.
+  - **Atalhos:** Receitas e Despesas abrem o Extrato com o filtro de natureza. Saldo abre o Extrato do mês. A previsão abre o resumo do mês seguinte.
+  - **Cor da comparação:** indica se a mudança é favorável. Mais receita ou mais saldo é favorável; mais despesa não é.
+  - **Cálculo da previsão:** usa as recorrências, as parcelas e as alterações de série já previstas para o mês seguinte.
+- **Fluxo dos últimos meses:** barras com degradê da cor principal, com abas **Receitas** e **Despesas** e um seletor de **6** ou **12 meses** até o mês em consulta. O mês em consulta aparece destacado, com uma linha tracejada e o valor numa pílula. Os valores incluem as ocorrências previstas de recorrências e parcelas.
+- **Despesas por categoria:** uma rosca do mês nas cores das categorias, com a maior categoria no centro e uma legenda com valor e percentual entre parênteses. Aparecem as cinco maiores categorias, e as demais se somam em **Outras**. Lançamentos sem categoria entram em **Sem categoria**.
+- **Despesas por modalidade:** únicas, recorrentes e parceladas, cada uma com ícone, valor, percentual e barra de progresso.
+- **Últimos lançamentos:** até cinco ocorrências, com o ícone da categoria, a descrição, a categoria, o tipo, a frequência e o valor com sinal. Mantém **Novo lançamento** e **Ver todos**.
+- **Sem dados:** sem despesas no mês, a rosca e as modalidades mostram uma mensagem no lugar do gráfico. Os indicadores mostram R$ 0,00.
+- **Valores ocultos:** além dos indicadores e da lista, ficam ocultas as comparações, os gráficos e as barras de modalidade, porque as proporções também revelam valores. Uma mensagem indica como exibi-los.
+- **Acessibilidade:** os gráficos usam o `accessibilityLayer` e têm uma lista equivalente para leitores de tela. As cores nunca são o único indicador: as comparações têm texto e ícone de tendência.
+- **Fora do escopo:** metas, contas, cartões, investimentos, busca, notificações e recomendações automáticas.
+
+#### Celular
+
+- O Dashboard abre com a saudação e uma frase sobre o mês: "Suas finanças estão no azul em dezembro.", "As despesas passaram as receitas em dezembro.", "Receitas e despesas empatam em dezembro." ou "Nenhum lançamento em dezembro ainda.". Com os valores ocultos, a frase é neutra ("Seu resumo de dezembro está pronto.") para não revelar o sinal do saldo.
+- O saldo do mês aparece num cartão escuro em destaque, num tom profundo da cor principal. O cartão mostra o mês, o botão de ocultar ou exibir valores e a comparação com o mês anterior. Abaixo, três blocos levam a Receitas, Despesas e Previsto. A partir de 768 px, os quatro cartões com recorte substituem esse resumo.
+- O título "Visão geral" fica oculto no celular, mas continua disponível para leitores de tela. Em telas maiores, ele fica na coluna do conteúdo, alinhado aos cartões e ao lado do trilho de seções.
+
+### Novo lançamento
+
+- A tela tem um botão de voltar e um título. A natureza é escolhida em pílulas (**Despesa** com seta para cima em vermelho, **Receita** com seta para baixo em verde). O valor aparece grande num bloco branco, com o prefixo R$ e a categoria logo abaixo. Seguem a descrição, o tipo, a modalidade, a competência com ícone de calendário e o botão **Adicionar lançamento**, largo e alto, no fim.
+- A edição de um lançamento no Extrato continua com o formulário compacto.
+
 ## Página inicial pública
 
 A rota `/` apresenta o Fluxo, os benefícios do resumo mensal, a projeção de recorrências e parcelas e as opções de privacidade. O exemplo financeiro usa valores ilustrativos. A página abre sem sessão ou consulta ao Supabase. Os botões de entrada levam a `/login`, e o login bem-sucedido leva a `/dashboard`. Acesso direto ao dashboard, ao extrato ou às configurações continua exigindo autenticação.
@@ -98,6 +129,8 @@ A rota `/` apresenta o Fluxo, os benefícios do resumo mensal, a projeção de r
 ## Extrato financeiro
 
 - O Extrato abre no mês atual ou na competência indicada pelo Dashboard. A navegação por mês inclui projeções. O **Histórico** permite consultar um ano por vez, incluindo as movimentações passadas, as compras parceladas e os lançamentos futuros já cadastrados. Ocorrências futuras de recorrências abertas após a competência de início são consultadas na visão **Por mês**.
+- No topo ficam a escolha entre **Por mês** e **Histórico** em pílula, a navegação de período, a busca pela descrição e um botão **Filtros**. O botão abre mês ou ano, natureza, modalidade, categoria e tipo, e vem aberto e destacado quando algum desses filtros está aplicado.
+- Cada movimentação é uma pílula com o ícone da categoria, a descrição, categoria · tipo · modalidade ou parcela, e o valor com sinal: verde para receita, vermelho para despesa. As pílulas ficam agrupadas sob o mês de competência.
 - A lista exibe descrição, valor em reais, natureza, tipo, categoria, competência, modalidade e posição da parcela quando houver. **Ver detalhes** abre as informações da série e as ações do lançamento. Ao gerenciar um registro no Histórico, a competência considerada é a da ocorrência aberta.
 - Natureza, categoria, tipo, modalidade e descrição se combinam com a competência ou o ano em consulta. A busca na descrição encontra trechos sem distinção de maiúsculas ou acentos. O filtro considera os dados efetivos da ocorrência após seus ajustes, e o período seguinte ou anterior conserva os filtros. **Limpar filtros** mantém o período em consulta.
 - Filtros inválidos ou de itens que já não existem no espaço são ignorados. Se os filtros não encontrarem registros, a tela informa o resultado e oferece uma forma de limpar os filtros. A sessão e as políticas de isolamento continuam sendo aplicadas antes de ler os dados. Exclusões, pontuais ou de uma série, pedem confirmação.
@@ -144,6 +177,16 @@ O Fluxo é desenhado primeiro para o celular e se adapta a tablets e computadore
 - A troca de mês e os filtros navegam sem recarregar a página inteira. As gravações atualizam os dados por Server Actions.
 - Ao trocar de tela, o conteúdo aparece com uma transição curta de opacidade e deslocamento, sem mover o cabeçalho nem a barra inferior. Com `prefers-reduced-motion`, as animações são desligadas.
 - O carregamento das páginas mostra um esqueleto no tema do usuário. Cada rota privada tem o próprio `loading.tsx`. Como o Next inclui os parâmetros da URL na chave do segmento da página, trocar de mês ou de filtro também mostra o esqueleto na hora, sem bloquear a navegação. Os itens do menu indicam a navegação em andamento. Botões de gravação mostram o estado de envio e ficam bloqueados até a resposta.
+- Links para seções da mesma página, como os das Configurações e da página inicial, rolam de forma suave. A troca de rota continua instantânea: o `<html>` tem `data-scroll-behavior="smooth"`, como pede o guia de atualização do Next 16. Com `prefers-reduced-motion`, a rolagem é imediata.
+
+### Padrões de interface
+
+- Toda a interface é composta com componentes do shadcn/ui. Componentes novos entram pelo CLI e usam os pacotes `@radix-ui/*` separados que o projeto já tem. As animações de entrada dos componentes usam `tw-animate-css`.
+- Ações irreversíveis pedem confirmação num `AlertDialog`: excluir lançamento, categoria ou tipo, substituir categoria, encerrar recorrência e remover a imagem de fundo. O diálogo abre dentro do espaço pessoal, com o tema e a cor do usuário. Ele diz o que será feito, oferece **Cancelar** e devolve o foco ao botão de origem.
+- Itens que abrem detalhes, como as categorias, os tipos e os detalhes de um lançamento no Extrato, usam `Collapsible` com um botão que indica se está aberto.
+- Os resultados das ações aparecem em `Alert`: sucesso no estilo padrão, falha no estilo destrutivo. Os erros de campo ficam junto ao campo correspondente.
+- Exceção justificada: a cor personalizada usa o seletor nativo do navegador, porque o shadcn/ui não oferece seletor de cor.
+- Em toda a plataforma, os botões têm formato de pílula e os cartões têm cantos mais arredondados, como no layout de referência. As variantes `dark:` dos componentes seguem o tema escolhido no Fluxo (`data-theme`), e não o tema do sistema operacional.
 
 ## Integridade financeira
 
@@ -163,6 +206,7 @@ Cada conta tem preferências visuais próprias, gravadas no espaço pessoal do S
 - Os temas disponíveis são **Escuro** e **Claro**. Uma conta nova começa no tema escuro. Contas que usavam a opção antiga "seguir o dispositivo" passam para o escuro.
 - O cabeçalho do Dashboard, do Extrato e de Configurações tem um botão de alternância rápida. Ele mostra o sol no tema escuro, para ativar o claro, e a lua no tema claro, para ativar o escuro. O rótulo acessível informa o tema que será ativado.
 - Em **Configurações → Aparência**, o mesmo tema pode ser escolhido num seletor de duas opções operável por teclado.
+- O tema claro segue a referência mobile aprovada: fundo verde-limão suave em degradê a partir do topo, cartões brancos, texto quase preto, receitas em verde-oliva e despesas em vermelho. Todos os textos têm contraste mínimo de 4,5:1, e as bordas de campos têm 3:1. O tema escuro mantém as cores atuais.
 
 ### Cor principal
 

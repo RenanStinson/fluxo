@@ -1,8 +1,12 @@
 "use client";
 
 import { useId, useState } from "react";
-import { ChevronDown } from "lucide-react";
+import { ChevronDown, CircleCheck } from "lucide-react";
+import { Alert, AlertDescription } from "@/components/ui/alert";
+import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader } from "@/components/ui/card";
+import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/components/ui/collapsible";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { NativeSelect, NativeSelectOption } from "@/components/ui/native-select";
@@ -66,9 +70,13 @@ function CategoryReplacement({ category, categories, onSaved }: {
   const options = categories.filter((item) => item.id !== category.id && item.active);
   if (!options.length) return null;
   const replacement = options.find((option) => option.id === target);
-  return <details className="border-t pt-3">
-    <summary className="cursor-pointer text-sm font-medium">Substituir categoria</summary>
-    <div className="mt-2 [&_[data-slot=native-select-wrapper]]:w-full">
+  return <Collapsible className="group/replace border-t pt-3">
+    <CollapsibleTrigger asChild>
+      <Button type="button" variant="link" size="sm" className="h-auto min-h-10 px-0">
+        Substituir categoria <ChevronDown aria-hidden="true" className="transition-transform group-data-[state=open]/replace:rotate-180" />
+      </Button>
+    </CollapsibleTrigger>
+    <CollapsibleContent className="mt-2 [&_[data-slot=native-select-wrapper]]:w-full">
       <ActionForm action={async (form) => {
         const result = await replaceCategory(form);
         if (result.ok) onSaved(result.message);
@@ -88,8 +96,8 @@ function CategoryReplacement({ category, categories, onSaved }: {
           <p id={prefix + "-hint"} className="text-sm text-muted-foreground">Escolha uma categoria compatível com as movimentações vinculadas.</p>
         </div>
       </ActionForm>
-    </div>
-  </details>;
+    </CollapsibleContent>
+  </Collapsible>;
 }
 
 export function CategorySettings({ categories }: { categories: Category[] }) {
@@ -98,21 +106,23 @@ export function CategorySettings({ categories }: { categories: Category[] }) {
     <CardHeader><h2 className="text-lg font-semibold">Categorias</h2></CardHeader>
     <CardContent className="space-y-5">
       <div className="max-w-sm"><CategoryForm onSaved={setNotice} /></div>
-      <p role="status" className={notice ? "text-sm text-positive" : "sr-only"}>{notice}</p>
+      <div role="status">{notice && <Alert role="presentation"><CircleCheck aria-hidden="true" /><AlertDescription>{notice}</AlertDescription></Alert>}</div>
       <div className="grid items-start gap-4 sm:grid-cols-2 lg:grid-cols-3">
         {Object.entries(categoryUsages).map(([usage, heading]) => {
           const items = categories.filter((item) => item.usage_scope === usage);
           return <section key={usage} className="min-w-0 space-y-2" aria-labelledby={`categorias-${usage}`}>
             <h3 id={`categorias-${usage}`} className="font-semibold">{heading}</h3>
             {!items.length && <p className="text-sm text-muted-foreground">Nenhuma categoria cadastrada.</p>}
-            {items.map((item) => <details key={item.id} className="group rounded-md border">
-              <summary className="flex min-h-11 cursor-pointer items-center gap-2 rounded-md px-3 py-2 focus-visible:outline-2 focus-visible:outline-ring">
-                <CategoryMark category={item} />
-                <span className="min-w-0 flex-1 break-words font-medium">{item.name}</span>
-                {!item.active && <span className="text-xs text-muted-foreground">Desativada</span>}
-                <ChevronDown className="size-4 shrink-0 group-open:rotate-180" aria-hidden="true" />
-              </summary>
-              <div className="space-y-3 border-t p-3">
+            {items.map((item) => <Collapsible key={item.id} className="group rounded-md border">
+              <CollapsibleTrigger asChild>
+                <Button type="button" variant="ghost" className="h-auto min-h-11 w-full justify-start gap-2 rounded-md px-3 py-2 text-left font-normal whitespace-normal">
+                  <CategoryMark category={item} />
+                  <span className="min-w-0 flex-1 break-words font-medium">{item.name}</span>
+                  {!item.active && <Badge variant="outline" className="text-muted-foreground">Desativada</Badge>}
+                  <ChevronDown className="size-4 shrink-0 transition-transform group-data-[state=open]:rotate-180" aria-hidden="true" />
+                </Button>
+              </CollapsibleTrigger>
+              <CollapsibleContent className="space-y-3 border-t p-3">
                 <CategoryForm key={`${item.name}:${item.usage_scope}:${item.color}:${item.icon}`} category={item} onSaved={setNotice} />
                 <div className="flex flex-wrap items-start gap-3">
                   <ActionForm action={async (form) => {
@@ -127,8 +137,8 @@ export function CategorySettings({ categories }: { categories: Category[] }) {
                     confirm={`Excluir a categoria ${item.name}?`} />
                 </div>
                 <CategoryReplacement category={item} categories={categories} onSaved={setNotice} />
-              </div>
-            </details>)}
+              </CollapsibleContent>
+            </Collapsible>)}
           </section>;
         })}
       </div>

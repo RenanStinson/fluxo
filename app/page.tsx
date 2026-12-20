@@ -250,14 +250,14 @@ export default function LandingPage() {
                 <h2 id="rodape-pagina" className="mb-2 text-sm font-semibold">Nesta página</h2>
                 <ul>
                   {sections.map(({ href, label }) => (
-                    <li key={href}><a href={href} className="inline-flex min-h-11 items-center rounded-sm text-sm text-muted-foreground hover:text-foreground">{label}</a></li>
+                    <li key={href}><Button asChild variant="link" className="h-11 px-0 text-muted-foreground hover:text-foreground"><a href={href}>{label}</a></Button></li>
                   ))}
                 </ul>
               </nav>
               <nav aria-labelledby="rodape-conta">
                 <h2 id="rodape-conta" className="mb-2 text-sm font-semibold">Conta</h2>
                 <ul>
-                  <li><Link href="/login" className="inline-flex min-h-11 items-center rounded-sm text-sm text-muted-foreground hover:text-foreground">Entrar ou criar conta</Link></li>
+                  <li><Button asChild variant="link" className="h-11 px-0 text-muted-foreground hover:text-foreground"><Link href="/login">Entrar ou criar conta</Link></Button></li>
                 </ul>
               </nav>
             </div>

@@ -1,12 +1,14 @@
 "use client";
 
 import { useEffect, useRef, useState, useTransition, type ChangeEvent } from "react";
+import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { removeBackground, uploadBackground } from "@/lib/personal/actions";
 import { prepareBackgroundImage } from "@/lib/personal/background-image";
 import { useAppearance } from "./appearance-provider";
+import { ConfirmDialog } from "./confirm-dialog";
 
 type Message = { ok: boolean; message: string };
 type Preview = { url: string; image: Blob };
@@ -18,6 +20,8 @@ export function BackgroundSettings() {
   const [message, setMessage] = useState<Message>();
   const [pending, startTransition] = useTransition();
   const previewUrl = useRef<string>(undefined);
+  const removeButton = useRef<HTMLButtonElement>(null);
+  const [confirmingRemoval, setConfirmingRemoval] = useState(false);
 
   function showPreview(next: Preview | undefined) {
     if (previewUrl.current) URL.revokeObjectURL(previewUrl.current);
@@ -62,7 +66,7 @@ export function BackgroundSettings() {
   }
 
   function remove() {
-    if (pending || !window.confirm("Remover a imagem de fundo e restaurar o fundo padrão?")) return;
+    if (pending) return;
     startTransition(async () => {
       const result = await removeBackground();
       startTransition(() => setMessage(result.ok ? { ok: true, message: "Imagem removida. O fundo padrão foi restaurado." } : result));
@@ -106,14 +110,20 @@ export function BackgroundSettings() {
           <Button type="button" size="sm" variant="outline" onClick={() => { showPreview(undefined); setMessage(undefined); }}
             disabled={pending}>Cancelar</Button>
         </>}
-        {!preview && savedBackgroundUrl && <Button type="button" size="sm" variant="destructive" onClick={remove} disabled={busy}>
+        {!preview && savedBackgroundUrl && <Button ref={removeButton} type="button" size="sm" variant="destructive"
+          onClick={() => setConfirmingRemoval(true)} disabled={busy}>
           {pending ? "Removendo…" : "Remover imagem"}
         </Button>}
       </div>
+      <ConfirmDialog open={confirmingRemoval} onOpenChange={setConfirmingRemoval} title="Remover imagem de fundo?"
+        description="A imagem será apagada e o fundo padrão do tema volta a ser usado." confirmLabel="Remover imagem"
+        returnFocus={removeButton} onConfirm={() => { setConfirmingRemoval(false); remove(); }} />
 
-      <p aria-live="polite" className={message?.ok === false ? "text-sm font-semibold text-destructive" : "text-sm"}>
-        {reading ? "Preparando a imagem…" : message?.message}
-      </p>
+      <div aria-live="polite">
+        {(reading || message?.message) && <Alert role="presentation" variant={message?.ok === false && !reading ? "destructive" : "default"}>
+          <AlertDescription>{reading ? "Preparando a imagem…" : message?.message}</AlertDescription>
+        </Alert>}
+      </div>
     </div>
   );
 }

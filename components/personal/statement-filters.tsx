@@ -1,7 +1,8 @@
 import Form from "next/form";
 import Link from "next/link";
-import { ArrowLeft, ArrowRight } from "lucide-react";
+import { ArrowLeft, ArrowRight, Search, SlidersHorizontal } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/components/ui/collapsible";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { NativeSelect, NativeSelectOption } from "@/components/ui/native-select";
@@ -28,29 +29,48 @@ export function StatementFilters({ month, currentYear, history, filters, categor
     ? history.year < history.latest && statementHref(month, filters, history.year + 1)
     : nextMonth && statementHref(nextMonth, filters);
 
+  const { descricao, ...others } = filters;
+  const refined = Object.values(others).some(Boolean);
+
   return <div className="space-y-4">
     <div className="flex flex-wrap items-center justify-between gap-3">
-      <nav aria-label="Visão do extrato" className="flex flex-wrap gap-2">
-        <Button asChild size="sm" variant={history ? "outline" : "secondary"}>
+      <nav aria-label="Visão do extrato" className="flex gap-1 rounded-full border bg-card/90 p-1 shadow-sm">
+        <Button asChild size="sm" variant={history ? "ghost" : "default"} className="h-9 px-4">
           <Link href={statementHref(month, filters)} aria-current={history ? undefined : "page"} prefetch={false}>Por mês</Link>
         </Button>
-        <Button asChild size="sm" variant={history ? "secondary" : "outline"}>
+        <Button asChild size="sm" variant={history ? "default" : "ghost"} className="h-9 px-4">
           <Link href={statementHref(month, filters, year ?? currentYear)} aria-current={history ? "page" : undefined} prefetch={false}>Histórico</Link>
         </Button>
       </nav>
       <nav aria-label={history ? "Navegação anual" : "Navegação mensal"} className="flex flex-wrap gap-2">
-        <Button asChild={!!previous} variant="outline" size="sm" disabled={!previous}>
+        <Button asChild={!!previous} variant="outline" size="sm" disabled={!previous} className="h-10 bg-card/90">
           {previous ? <Link href={previous} prefetch={false}><ArrowLeft aria-hidden="true" />{history ? "Ano anterior" : "Anterior"}</Link>
             : <><ArrowLeft aria-hidden="true" />{history ? "Ano anterior" : "Anterior"}</>}
         </Button>
-        <Button asChild={!!next} variant="outline" size="sm" disabled={!next}>
+        <Button asChild={!!next} variant="outline" size="sm" disabled={!next} className="h-10 bg-card/90">
           {next ? <Link href={next} prefetch={false}>{history ? "Ano seguinte" : "Seguinte"}<ArrowRight aria-hidden="true" /></Link>
             : <>{history ? "Ano seguinte" : "Seguinte"}<ArrowRight aria-hidden="true" /></>}
         </Button>
       </nav>
     </div>
-    <Form key={href} action="/extrato" prefetch={false} aria-label="Filtros do extrato"
-      className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3 [&_[data-slot=native-select-wrapper]]:w-full">
+    <Form key={href} action="/extrato" prefetch={false} aria-label="Filtros do extrato">
+      <Collapsible defaultOpen={refined} className="space-y-3">
+      <div className="flex items-center gap-2">
+        <div className="relative min-w-0 flex-1">
+          <Label htmlFor="extrato-descricao" className="sr-only">Buscar pela descrição</Label>
+          <Search aria-hidden="true" className="pointer-events-none absolute top-1/2 left-4 size-4 -translate-y-1/2 text-muted-foreground" />
+          <Input id="extrato-descricao" name="descricao" type="search" defaultValue={descricao} maxLength={120}
+            placeholder="Buscar pela descrição" enterKeyHint="search" className="h-12 rounded-full pl-10" />
+        </div>
+        <CollapsibleTrigger asChild>
+          <Button type="button" variant={refined ? "default" : "outline"} size="icon"
+            className={`size-12 shrink-0 ${refined ? "" : "bg-card/90"}`} aria-label={refined ? "Filtros, com filtros aplicados" : "Filtros"}>
+            <SlidersHorizontal aria-hidden="true" />
+          </Button>
+        </CollapsibleTrigger>
+      </div>
+      <CollapsibleContent forceMount className="grid gap-3 rounded-2xl border bg-card/90 p-4 shadow-sm data-[state=closed]:hidden
+        sm:grid-cols-2 lg:grid-cols-3 [&_[data-slot=native-select-wrapper]]:w-full">
       {history ? <div className="space-y-1.5">
         <input type="hidden" name="mes" value={month} />
         <Label htmlFor="extrato-ano">Ano do histórico</Label>
@@ -98,16 +118,14 @@ export function StatementFilters({ month, currentYear, history, filters, categor
           </NativeSelectOption>)}
         </NativeSelect>
       </div>
-      <div className="space-y-1.5">
-        <Label htmlFor="extrato-descricao">Descrição</Label>
-        <Input id="extrato-descricao" name="descricao" type="search" defaultValue={filters.descricao} maxLength={120} />
-      </div>
       <div className="flex flex-wrap gap-2 sm:col-span-2 lg:col-span-3">
         <Button type="submit">Aplicar filtros</Button>
         {Object.values(filters).some(Boolean) && <Button variant="ghost" asChild>
           <Link href={statementHref(month, undefined, year)} prefetch={false}>Limpar filtros</Link>
         </Button>}
       </div>
+      </CollapsibleContent>
+      </Collapsible>
     </Form>
   </div>;
 }

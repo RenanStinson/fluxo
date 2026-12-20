@@ -10,10 +10,11 @@ const icons = {
   salary: Wallet, commission: Percent, investment: TrendingUp, rent: KeyRound, sales: Tag, extra: Coins, other: Shapes,
 } satisfies Record<Category["icon"], typeof Shapes>;
 
-export function CategoryMark({ category }: { category: Pick<Category, "icon" | "color"> }) {
+export function CategoryMark({ category, large = false }: { category: Pick<Category, "icon" | "color">; large?: boolean }) {
   const Icon = icons[category.icon];
-  return <span aria-hidden="true" className="relative inline-flex size-6 shrink-0 items-center justify-center rounded-md border bg-background align-middle text-foreground">
-    <Icon className="size-3.5" />
+  return <span aria-hidden="true" className={`relative inline-flex shrink-0 items-center justify-center border bg-background align-middle
+    text-foreground ${large ? "size-10 rounded-full" : "size-6 rounded-md"}`}>
+    <Icon className={large ? "size-4.5" : "size-3.5"} />
     <span className="absolute -right-0.5 -bottom-0.5 size-2 rounded-full border border-foreground/45"
       style={{ backgroundColor: category.color }} />
   </span>;

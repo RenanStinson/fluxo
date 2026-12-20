@@ -1,8 +1,12 @@
 "use client";
 
 import { useState } from "react";
-import { ChevronDown } from "lucide-react";
+import { ChevronDown, CircleCheck } from "lucide-react";
+import { Alert, AlertDescription } from "@/components/ui/alert";
+import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader } from "@/components/ui/card";
+import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/components/ui/collapsible";
 import { setEntryTypeStatus } from "@/lib/personal/actions";
 import type { EntryType } from "@/lib/personal/model";
 import { ActionForm } from "./action-form";
@@ -19,22 +23,24 @@ export function EntryTypeSettings({ types }: { types: EntryType[] }) {
       <div className="max-w-sm">
         <EntryTypeForm onSaved={setNotice} />
       </div>
-      <p role="status" className={notice ? "text-sm text-positive" : "sr-only"}>{notice}</p>
+      <div role="status">{notice && <Alert role="presentation"><CircleCheck aria-hidden="true" /><AlertDescription>{notice}</AlertDescription></Alert>}</div>
       <div className="grid gap-4 md:grid-cols-2">
         {natures.map(({ value, label }) => {
           const items = types.filter((item) => item.direction === value);
           return <section key={value} aria-labelledby={`tipos-${value}`} className="min-w-0 space-y-2">
             <h3 id={`tipos-${value}`} className="font-semibold">{label}</h3>
             {!items.length && <p className="text-sm text-muted-foreground">Nenhum tipo cadastrado.</p>}
-            {items.map((item) => <details key={item.id} className="group rounded-md border">
-              <summary className="flex min-h-11 cursor-pointer items-center justify-between gap-3 rounded-md px-3 py-2 focus-visible:outline-2 focus-visible:outline-ring">
-                <span className="min-w-0 break-words font-medium">{item.name}</span>
-                <span className="flex shrink-0 items-center gap-2 text-sm text-muted-foreground">
-                  {item.active ? "Ativo" : "Desativado"}
-                  <ChevronDown aria-hidden="true" className="size-4 group-open:rotate-180" />
-                </span>
-              </summary>
-              <div className="space-y-3 border-t p-3">
+            {items.map((item) => <Collapsible key={item.id} className="group rounded-md border">
+              <CollapsibleTrigger asChild>
+                <Button type="button" variant="ghost" className="h-auto min-h-11 w-full justify-start gap-2 rounded-md px-3 py-2 text-left font-normal whitespace-normal justify-between">
+                  <span className="min-w-0 break-words font-medium">{item.name}</span>
+                  <span className="flex shrink-0 items-center gap-2 text-sm text-muted-foreground">
+                    <Badge variant={item.active ? "secondary" : "outline"}>{item.active ? "Ativo" : "Desativado"}</Badge>
+                    <ChevronDown aria-hidden="true" className="size-4 transition-transform group-data-[state=open]:rotate-180" />
+                  </span>
+                </Button>
+              </CollapsibleTrigger>
+              <CollapsibleContent className="space-y-3 border-t p-3">
                 <EntryTypeForm key={`${item.name}:${item.direction}`} item={item} onSaved={setNotice} />
                 <div className="flex flex-wrap items-start gap-3">
                   <ActionForm action={async (form) => {
@@ -49,8 +55,8 @@ export function EntryTypeSettings({ types }: { types: EntryType[] }) {
                   <DeleteForm id={item.id} kind="type" label="Excluir tipo" onSaved={setNotice}
                     confirm={`Excluir o tipo ${item.name} de ${value === "expense" ? "despesa" : "receita"}?`} />
                 </div>
-              </div>
-            </details>)}
+              </CollapsibleContent>
+            </Collapsible>)}
           </section>;
         })}
       </div>

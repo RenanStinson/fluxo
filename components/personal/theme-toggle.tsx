@@ -26,7 +26,7 @@ export function ThemeToggle() {
   const dark = preferences.theme === "dark";
   const label = dark ? "Ativar tema claro" : "Ativar tema escuro";
   return (
-    <Button type="button" variant="outline" size="icon-sm" aria-label={label} title={label}
+    <Button type="button" variant="outline" size="icon" className="size-12 bg-card/90 shadow-sm backdrop-blur" aria-label={label} title={label}
       onClick={() => update({ theme: dark ? "light" : "dark" }, "header")}>
       {dark ? <Sun aria-hidden="true" /> : <Moon aria-hidden="true" />}
     </Button>

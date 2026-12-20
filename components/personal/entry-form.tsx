@@ -1,6 +1,7 @@
 "use client";
 
 import { useId, useRef, useState } from "react";
+import { ArrowDownLeft, ArrowUpRight, CalendarDays } from "lucide-react";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { NativeSelect, NativeSelectOption } from "@/components/ui/native-select";
@@ -16,6 +17,10 @@ const monthNames = new Intl.DateTimeFormat("pt-BR", { month: "long", timeZone: "
 const monthOptions = Array.from({ length: 12 }, (_, index) => ({
   value: String(index + 1).padStart(2, "0"), label: monthNames.format(new Date(Date.UTC(2026, index, 1))),
 }));
+const natures = [
+  { value: "expense", label: "Despesa", icon: ArrowUpRight, tone: "text-negative" },
+  { value: "income", label: "Receita", icon: ArrowDownLeft, tone: "text-positive" },
+] as const;
 const incomeSchedules = [
   { value: "once", label: "Única" },
   { value: "monthly", label: "Recorrente" },
@@ -24,12 +29,14 @@ const expenseSchedules = [
   ...incomeSchedules,
   { value: "installments", label: "Parcelamento" },
 ] as const;
-export function EntryForm({ entry, categories, types, month, onSaved }: {
+export function EntryForm({ entry, categories, types, month, onSaved, hero }: {
   entry?: Entry;
   categories: Category[];
   types: EntryType[];
   month: string;
   onSaved?: (message: string) => void;
+  /** Layout of the new-entry screen: nature pills, highlighted amount and a wide submit button. */
+  hero?: boolean;
 }) {
   const prefix = useId();
   const draft = useRef<{ id: string; payload: string } | null>(null);
@@ -92,24 +99,26 @@ export function EntryForm({ entry, categories, types, month, onSaved }: {
 
   return (
     <ActionForm action={submit} label={entry ? "Salvar alterações" : "Adicionar lançamento"} reset={!entry}
-      disabled={!direction || !!installmentError}>
+      disabled={!direction || !!installmentError} wide={hero}>
       {entry && <input type="hidden" name="id" value={entry.id} />}
       <div className="space-y-2">
         <p id={prefix + "-natureza"} className="text-sm font-medium">Natureza do lançamento</p>
         <RadioGroup name="direction" value={direction} onValueChange={chooseDirection}
           aria-labelledby={prefix + "-natureza"} required className="grid-cols-2 gap-2">
-          <Label htmlFor={prefix + "-expense"} className="min-h-11 cursor-pointer rounded-md border bg-background px-3">
-            <RadioGroupItem id={prefix + "-expense"} value="expense" /> Despesa
-          </Label>
-          <Label htmlFor={prefix + "-income"} className="min-h-11 cursor-pointer rounded-md border bg-background px-3">
-            <RadioGroupItem id={prefix + "-income"} value="income" /> Receita
-          </Label>
+          {natures.map(({ value, label, icon: Icon, tone }) => <Label key={value} htmlFor={prefix + "-" + value}
+            data-active={direction === value}
+            className={hero ? `min-h-12 cursor-pointer justify-center rounded-full border bg-transparent px-4 focus-within:ring-[3px]
+              focus-within:ring-ring/50 data-[active=true]:border-transparent data-[active=true]:bg-card data-[active=true]:shadow-sm`
+              : "min-h-11 cursor-pointer rounded-md border bg-background px-3"}>
+            <RadioGroupItem id={prefix + "-" + value} value={value} className={hero ? "sr-only" : undefined} />
+            {hero && <Icon aria-hidden="true" className={`size-4 ${tone}`} />}{label}
+          </Label>)}
         </RadioGroup>
       </div>
       {direction && <div className="space-y-4">
         <EntryFields prefix={prefix} entry={entry} direction={direction} categories={categories} types={types}
           amount={amount} onAmountChange={setAmount} type={type} onTypeChange={setType}
-          category={category} onCategoryChange={setCategory} total={isInstallment} />
+          category={category} onCategoryChange={setCategory} total={isInstallment} hero={hero} />
         <div className="space-y-1.5">
           <p id={prefix + "-schedule-label"} className="text-sm font-medium">Modalidade</p>
           <RadioGroup name="schedule" value={schedule} onValueChange={(value) => setSchedule(value as Entry["schedule"])}
@@ -150,7 +159,7 @@ export function EntryForm({ entry, categories, types, month, onSaved }: {
               onChange={(event) => setCompetence(event.target.value + "-" + startMonth)} required />
           </div>
         </div> : <div className="space-y-1.5">
-          <Label htmlFor={prefix + "-competence"}>Competência</Label>
+          <Label htmlFor={prefix + "-competence"}>{hero && <CalendarDays aria-hidden="true" className="size-4 text-muted-foreground" />}Competência</Label>
           <Input id={prefix + "-competence"} name="competence" type="month" placeholder="AAAA-MM"
             pattern="(19[0-9]{2}|[2-9][0-9]{3})-(0[1-9]|1[0-2])"
             value={competence} onChange={(event) => setCompetence(event.target.value || "-")} min={firstMonth} max={lastMonth} required />

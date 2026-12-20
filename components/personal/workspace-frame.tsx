@@ -2,23 +2,23 @@ import type { ReactNode } from "react";
 import { Skeleton } from "@/components/ui/skeleton";
 import type { readAppearance } from "@/lib/personal/data";
 import { AppearanceProvider } from "./appearance-provider";
-import { BottomNavigation, WorkspaceHeader } from "./workspace-navigation";
+import { BottomNavigation, WorkspaceHeader, type HeaderProfile } from "./workspace-navigation";
 
 const frameClass = "workspace relative isolate min-h-dvh px-3 pt-3 pb-[calc(6rem+env(safe-area-inset-bottom))]"
   + " sm:px-6 sm:pt-6 md:px-8 md:pb-8";
 
 /** Shared private frame: appearance, header, bottom menu. Kept mounted by the (espaco) layout. */
-export function WorkspaceFrame({ appearance, email, children }: {
+export function WorkspaceFrame({ appearance, profile, children }: {
   appearance: Awaited<ReturnType<typeof readAppearance>>;
-  email?: string;
+  profile: HeaderProfile;
   children: ReactNode;
 }) {
   const { backgroundVersion, theme, accent_color, card_opacity } = appearance;
   return (
     <AppearanceProvider appearance={{ theme, accent_color, card_opacity }} backgroundVersion={backgroundVersion ?? undefined}
       className={frameClass}>
-      <div className="mx-auto max-w-6xl space-y-4 sm:space-y-6">
-        <WorkspaceHeader email={email} />
+      <div className="mx-auto max-w-7xl space-y-4 sm:space-y-6">
+        <WorkspaceHeader profile={profile} />
         {children}
       </div>
       <BottomNavigation />
@@ -30,8 +30,15 @@ export function WorkspaceFrame({ appearance, email, children }: {
 export function WorkspaceFrameSkeleton() {
   return (
     <main className={frameClass} data-theme="dark" aria-busy="true">
-      <div className="mx-auto max-w-6xl space-y-4 sm:space-y-6">
-        <div className="rounded-xl border bg-background px-4 py-4"><Skeleton className="h-3 w-14" /><Skeleton className="mt-2 h-7 w-48" /></div>
+      <div className="mx-auto max-w-7xl space-y-4 sm:space-y-6">
+        <div className="space-y-4 sm:space-y-6">
+          <div className="flex items-center justify-between">
+            <Skeleton className="h-12 w-32 rounded-full" />
+            <Skeleton className="hidden h-12 w-[28rem] rounded-full md:block" />
+            <div className="flex gap-2"><Skeleton className="size-12 rounded-full" /><Skeleton className="size-12 rounded-full" /></div>
+          </div>
+          <Skeleton className="h-9 w-52" />
+        </div>
         <PageSkeleton />
       </div>
     </main>

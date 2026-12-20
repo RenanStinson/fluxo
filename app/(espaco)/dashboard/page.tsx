@@ -1,75 +1,127 @@
-import Link from "next/link";
-import { ArrowRight, Eye, EyeOff, Plus } from "lucide-react";
-import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardHeader } from "@/components/ui/card";
+import { Eye, EyeOff } from "lucide-react";
+import { Alert, AlertDescription } from "@/components/ui/alert";
+import { Badge } from "@/components/ui/badge";
+import { Card, CardAction, CardContent, CardDescription, CardHeader } from "@/components/ui/card";
+import { CashFlowChart, ExpensesDonut } from "@/components/personal/dashboard-charts";
+import {
+  dashboardCard, ExpensesBySchedule, HiddenValuesNotice, IndicatorCard, MobileSummary, RecentEntries, RecentEntriesActions,
+  SectionHeading,
+} from "@/components/personal/dashboard-overview";
+import { DashboardRail } from "@/components/personal/dashboard-rail";
 import { PageReveal } from "@/components/personal/page-content";
 import { PendingButton } from "@/components/personal/pending-button";
-import { FinancialAmount, PeriodEntries } from "@/components/personal/period-entries";
-import { PeriodNavigation } from "@/components/personal/period-navigation";
+import { MonthSwitcher } from "@/components/personal/period-navigation";
+import { readAccountProfile } from "@/lib/auth/profile";
 import { dashboardValuesHidden, setDashboardValuesHidden } from "@/lib/personal/dashboard-visibility";
 import { personalWorkspace, readFinancialData } from "@/lib/personal/data";
-import { currentFinancialDate, monthlySummary, selectedMonth } from "@/lib/personal/period";
+import {
+  currentHourInBrazil, expensesByCategory, expensesBySchedule, greeting, monthHeadline, monthlyHistory,
+} from "@/lib/personal/overview";
+import { currentFinancialDate, formatCompetence, monthAtOffset, monthlySummary, selectedMonth } from "@/lib/personal/period";
+
+const monthName = new Intl.DateTimeFormat("pt-BR", { month: "long", timeZone: "UTC" });
 
 export default async function DashboardPage({ searchParams }: PageProps<"/dashboard">) {
   const workspace = await personalWorkspace();
   const month = selectedMonth((await searchParams).mes, currentFinancialDate());
+  const nextMonth = monthAtOffset(month, 1);
+  // Series changes up to the next month feed the forecast; each month only applies the changes due by then.
   const [data, hidden] = await Promise.all([
-    readFinancialData(workspace, month), dashboardValuesHidden(workspace.user.id),
+    readFinancialData(workspace, nextMonth), dashboardValuesHidden(workspace.user.id),
   ]);
   const { income, expense, balance, occurrences } = monthlySummary(data.entries, month, data.adjustments);
+  const forecast = monthlySummary(data.entries, nextMonth, data.adjustments).balance;
+  const history = monthlyHistory(data.entries, data.adjustments, month);
+  const previousMonth = monthAtOffset(month, -1);
+  const previous = history.find((item) => item.month === previousMonth) ?? { income: 0, expense: 0, balance: 0 };
+  const categories = expensesByCategory(occurrences, data.categories);
   const statement = `/extrato?mes=${month}`;
-  const balanceTone = hidden || balance === 0 ? "" : balance > 0 ? "text-positive" : "text-negative";
-  const balanceStatus = hidden || balance === 0 ? "" : balance > 0 ? "Positivo" : "Negativo";
+  const competence = formatCompetence(month);
+  const toggleHidden = setDashboardValuesHidden.bind(null, !hidden);
 
   return <PageReveal>
-    <Card>
-      <CardHeader className="gap-4">
-        <div className="flex flex-wrap items-center justify-between gap-3">
-          <h2 className="text-lg font-semibold">Resumo mensal</h2>
-          <form action={setDashboardValuesHidden.bind(null, !hidden)}>
-            <PendingButton variant="outline" pendingLabel={hidden ? "Exibindo…" : "Ocultando…"}>
-              {hidden ? <Eye aria-hidden="true" /> : <EyeOff aria-hidden="true" />}
-              {hidden ? "Exibir valores" : "Ocultar valores"}
-            </PendingButton>
-          </form>
+    <div className="xl:grid xl:grid-cols-[3rem_minmax(0,1fr)] xl:gap-6">
+      <DashboardRail />
+      <div className="space-y-4 sm:space-y-6">
+        <h1 className="px-1 text-3xl font-medium tracking-tight max-md:sr-only sm:text-4xl">Visão geral</h1>
+        <section aria-labelledby="saudacao" className="flex flex-wrap items-end justify-between gap-4 px-1">
+          <div className="min-w-0">
+            <p id="saudacao" className="text-sm text-muted-foreground sm:text-base">
+              {greeting(currentHourInBrazil(), readAccountProfile(workspace.user).name)} <span aria-hidden="true">👋</span>
+            </p>
+            <p className="mt-1 max-w-xl text-2xl leading-tight font-medium tracking-tight text-balance sm:text-[1.75rem]">
+              {monthHeadline({ balance, entries: occurrences.length, monthName: monthName.format(new Date(month + "-01")), hidden })}
+            </p>
+          </div>
+          <div className="flex w-full flex-wrap items-center gap-2 sm:w-auto">
+            <MonthSwitcher month={month} path="/dashboard" />
+            <form action={toggleHidden} className="hidden md:block">
+              <PendingButton variant="outline" className="h-12 bg-card/90 px-4 shadow-sm" pendingLabel={hidden ? "Exibindo…" : "Ocultando…"}>
+                {hidden ? <Eye aria-hidden="true" /> : <EyeOff aria-hidden="true" />}
+                {hidden ? "Exibir valores" : "Ocultar valores"}
+              </PendingButton>
+            </form>
+          </div>
+        </section>
+
+        <MobileSummary month={month} balance={balance} income={income} expense={expense} forecast={forecast}
+          previous={previous} previousMonth={previousMonth} nextMonth={nextMonth} hidden={hidden} toggleHidden={toggleHidden} />
+
+        <div id="indicadores" className="hidden scroll-mt-6 gap-4 md:grid md:grid-cols-2 xl:grid-cols-4">
+          <IndicatorCard label="Saldo do mês" kind="balance" cents={balance} previous={previous.balance} previousMonth={previousMonth}
+            href={statement} linkLabel="Ver o extrato do mês" hidden={hidden} />
+          <IndicatorCard label="Receitas" kind="income" cents={income} previous={previous.income} previousMonth={previousMonth}
+            href={`${statement}&natureza=income`} linkLabel="Ver as receitas no extrato" hidden={hidden} />
+          <IndicatorCard label="Despesas" kind="expense" cents={expense} previous={previous.expense} previousMonth={previousMonth}
+            href={`${statement}&natureza=expense`} linkLabel="Ver as despesas no extrato" hidden={hidden} />
+          <IndicatorCard label="Saldo previsto" detail={`Em ${formatCompetence(nextMonth)}`} kind="balance" cents={forecast}
+            previous={balance} previousMonth={month} href={`/dashboard?mes=${nextMonth}`}
+            linkLabel={`Abrir o resumo de ${formatCompetence(nextMonth)}`} hidden={hidden} />
         </div>
-        <PeriodNavigation month={month} path="/dashboard" />
-      </CardHeader>
-      <CardContent>
-        <dl className="grid gap-3 sm:grid-cols-3">
-          <div className="rounded-lg border bg-background p-4">
-            <dt className="text-sm font-medium text-muted-foreground">Saldo do mês</dt>
-            <dd className={`mt-1 text-2xl font-semibold tabular-nums ${balanceTone}`}>
-              <FinancialAmount cents={balance} hidden={hidden} />
-              {balanceStatus && <span className="mt-1 block text-sm font-medium">{balanceStatus}</span>}
-            </dd>
-          </div>
-          <div className="rounded-lg border bg-background p-4">
-            <dt className="text-sm font-medium text-muted-foreground">Total de receitas</dt>
-            <dd className="mt-1 text-2xl font-semibold tabular-nums"><FinancialAmount cents={income} hidden={hidden} /></dd>
-          </div>
-          <div className="rounded-lg border bg-background p-4">
-            <dt className="text-sm font-medium text-muted-foreground">Total de despesas</dt>
-            <dd className="mt-1 text-2xl font-semibold tabular-nums"><FinancialAmount cents={expense} hidden={hidden} /></dd>
-          </div>
-        </dl>
-      </CardContent>
-    </Card>
-    <Card>
-      <CardHeader className="flex flex-row flex-wrap items-center justify-between gap-3">
-        <h2 className="text-lg font-semibold">Últimos lançamentos</h2>
-        <div className="flex flex-wrap gap-2">
-          <Button asChild variant="outline">
-            <Link href={`/lancamentos/novo?mes=${month}`}><Plus aria-hidden="true" /> Novo lançamento</Link>
-          </Button>
-          <Button asChild variant="outline">
-            <Link href={statement}>Ver todos <ArrowRight aria-hidden="true" /></Link>
-          </Button>
+
+        <div className="grid gap-4 lg:grid-cols-[1.35fr_1fr]">
+          <Card id="fluxo" className={`${dashboardCard} scroll-mt-6`} role="region" aria-labelledby="fluxo-titulo">
+            <CardHeader className="px-5">
+              <SectionHeading id="fluxo-titulo">Fluxo dos últimos meses</SectionHeading>
+              <CardDescription>Até {competence}, com recorrências e parcelas previstas.</CardDescription>
+            </CardHeader>
+            <CardContent className="px-5">
+              {hidden ? <HiddenValuesNotice /> : <CashFlowChart history={history} month={month} />}
+            </CardContent>
+          </Card>
+          <Card id="categorias" className={`${dashboardCard} scroll-mt-6`} role="region" aria-labelledby="categorias-titulo">
+            <CardHeader className="px-5">
+              <SectionHeading id="categorias-titulo">Despesas por categoria</SectionHeading>
+              <CardAction><Badge variant="outline" className="h-9 rounded-full px-4 text-sm capitalize">
+                {monthName.format(new Date(month + "-01"))}
+              </Badge></CardAction>
+            </CardHeader>
+            <CardContent className="px-5">
+              {hidden ? <HiddenValuesNotice /> : categories.length ? <ExpensesDonut slices={categories} />
+                : <Alert><AlertDescription>Nenhuma despesa neste mês.</AlertDescription></Alert>}
+            </CardContent>
+          </Card>
         </div>
-      </CardHeader>
-      <CardContent>
-        <PeriodEntries entries={occurrences.slice(0, 5)} categories={data.categories} types={data.types} hidden={hidden} />
-      </CardContent>
-    </Card>
+
+        <div className="grid gap-4 lg:grid-cols-[1fr_1.6fr]">
+          <Card id="modalidades" className={`${dashboardCard} scroll-mt-6`} role="region" aria-labelledby="modalidades-titulo">
+            <CardHeader className="px-5">
+              <SectionHeading id="modalidades-titulo">Despesas por modalidade</SectionHeading>
+              <CardDescription>Participação no total de despesas do mês.</CardDescription>
+            </CardHeader>
+            <CardContent className="px-5"><ExpensesBySchedule items={expensesBySchedule(occurrences)} hidden={hidden} /></CardContent>
+          </Card>
+          <Card id="ultimos" className={`${dashboardCard} scroll-mt-6`} role="region" aria-labelledby="ultimos-titulo">
+            <CardHeader className="flex flex-wrap items-center justify-between gap-3 px-5">
+              <SectionHeading id="ultimos-titulo">Últimos lançamentos</SectionHeading>
+              <RecentEntriesActions month={month} />
+            </CardHeader>
+            <CardContent className="px-3">
+              <RecentEntries entries={occurrences.slice(0, 5)} categories={data.categories} types={data.types} hidden={hidden} />
+            </CardContent>
+          </Card>
+        </div>
+      </div>
+    </div>
   </PageReveal>;
 }
