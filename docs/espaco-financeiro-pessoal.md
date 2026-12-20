@@ -111,7 +111,7 @@ O Fluxo é desenhado primeiro para o celular e se adapta a tablets e computadore
 - A página se ajusta ao teclado virtual (`interactive-widget=resizes-content`). Enquanto um campo de texto está em foco, a barra inferior é recolhida, e os campos deixam margem ao rolar para o foco, de modo que o teclado não cubra o campo nem o botão de confirmação.
 - A troca de mês e os filtros navegam sem recarregar a página inteira. As gravações atualizam os dados por Server Actions.
 - Ao trocar de tela, o conteúdo aparece com uma transição curta de opacidade e deslocamento, sem mover o cabeçalho nem a barra inferior. Com `prefers-reduced-motion`, as animações são desligadas.
-- O carregamento das páginas mostra um esqueleto no tema do usuário. Os itens do menu indicam a navegação em andamento. Botões de gravação mostram o estado de envio e ficam bloqueados até a resposta.
+- O carregamento das páginas mostra um esqueleto no tema do usuário. Cada rota privada tem o próprio `loading.tsx`. Como o Next inclui os parâmetros da URL na chave do segmento da página, trocar de mês ou de filtro também mostra o esqueleto na hora, sem bloquear a navegação. Os itens do menu indicam a navegação em andamento. Botões de gravação mostram o estado de envio e ficam bloqueados até a resposta.
 
 ## Integridade financeira
 
@@ -165,6 +165,22 @@ Cada conta tem preferências visuais próprias, gravadas no espaço pessoal do S
 - Arrastar o controle de transparência atualiza os cards em tempo real, e a prévia mostra o efeito sobre a imagem. **Restaurar padrão** volta a 100%. O valor é salvo sem clique adicional.
 - Enviar, trocar e remover a imagem funciona. Cancelar a prévia preserva o fundo anterior. Uma imagem de outra conta continua inacessível.
 - Valores fora das regras são rejeitados pelo servidor e pelo banco. Uma falha de rede ou de gravação mostra a mensagem e restaura os valores salvos.
+
+## Segurança e persistência
+
+- **Serviços:** Supabase Auth faz o login com Google (e por e-mail e senha). Supabase Database guarda os dados financeiros e as preferências. Supabase Storage guarda a imagem de fundo no bucket privado `personal-backgrounds`, limitado a JPEG, PNG e WebP de até 2 MB.
+- **RLS:** toda tabela do schema `public` tem RLS e a política `owner_access`, restrita ao papel `authenticated` e à condição `auth.uid() = user_id` na leitura e na gravação. O papel `anon` não tem permissão em nenhuma tabela. A política de Storage só permite o caminho `<UUID da sessão>/background`.
+- **Dono derivado da sessão:** páginas, Server Actions e a rota da imagem obtêm o usuário com `supabase.auth.getUser()` no servidor. Nenhum formulário envia o dono. O servidor grava o `user_id` da sessão, a coluna usa `auth.uid()` como padrão e a política rejeita qualquer outro valor.
+- **Validação no servidor:** toda Server Action valida a entrada com zod antes de gravar. O banco repete as regras com restrições, chaves estrangeiras compostas e gatilhos, então um envio que contorne a interface também é rejeitado.
+- **Credenciais:** o navegador recebe apenas a URL do projeto e a chave publicável. As URLs do Postgres ficam só no servidor (`server-only`) e na Vercel como variáveis sensíveis. Não há chave `service_role` no projeto. As funções do banco não usam `SECURITY DEFINER`, têm `search_path` vazio e não podem ser executadas por `anon`.
+- **Rotas privadas:** Dashboard, Extrato, Novo lançamento e Configurações exigem sessão e levam ao login. O `proxy` renova a sessão nessas rotas e responde com `Cache-Control: private, no-store`. A rota da imagem responde 401 sem sessão. Cada Server Action verifica a sessão por conta própria.
+- **Sincronização:** dados e preferências visuais ficam no banco e são lidos no servidor a cada página, por isso aparecem iguais em qualquer dispositivo. A única exceção é **Ocultar valores**, que por decisão de privacidade vale só para o navegador em uso.
+- **Isolamento das preferências:** cada conta tem a própria linha em `personal_workspaces` e o próprio arquivo de imagem. Alterações usam o `user_id` da sessão e a política impede atingir ou assumir a linha de outra conta.
+
+### Verificação
+
+- `supabase/tests/personal_security_baseline.sql` só lê o banco e pode rodar em produção. Ele falha se houver tabela sem RLS ou sem a política do dono, permissão para `anon`, função insegura, ou bucket e política de Storage fora do padrão.
+- Os demais testes em `supabase/tests/` exercitam o isolamento com duas identidades e devem rodar numa instância isolada.
 
 ## Publicação e verificação
 
