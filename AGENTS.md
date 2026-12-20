@@ -1,3 +1,30 @@
+# Regras do projeto Fluxo
+
+## Arquitetura e desenvolvimento
+
+- Desenvolva o Fluxo como um monólito modular, com uma aplicação Next.js e uma unidade de deploy. Organize as funcionalidades por domínio. Cada módulo é responsável por suas regras de negócio e expõe operações explícitas para os demais módulos.
+- Aplique SOLID ao definir responsabilidades e dependências. Mantenha páginas, ações e handlers focados na entrada e saída de dados. Centralize as regras de negócio no módulo responsável e introduza abstrações quando houver uma necessidade concreta.
+- Use desenvolvimento orientado por especificação (SDD). Antes de implementar uma funcionalidade ou mudar um comportamento, registre o objetivo, as regras, os critérios de aceitação e os casos de erro. A especificação pode estar na própria tarefa. Verifique a entrega contra esses critérios.
+- No fluxo pessoal, derive a identidade da sessão no servidor e restrinja cada operação ao espaço do usuário autenticado. Valide as permissões da administração geral separadamente.
+
+## Frameworks e rotas
+
+- Siga os recursos e convenções do Next.js App Router da versão instalada. Antes de escrever código, leia o guia local pertinente em `node_modules/next/dist/docs/`. Consulte também a documentação oficial das bibliotecas e frameworks envolvidos sempre que precisar confirmar APIs, compatibilidade ou comportamento.
+- Ao criar ou alterar rotas, verifique como os segmentos e layouts se aninham, quais parâmetros chegam à página e quais estados de carregamento, erro e página inexistente se aplicam. Escolha Server Components, Client Components, Server Actions, Route Handlers e Proxy conforme a responsabilidade de cada um.
+
+## Interface e usabilidade
+
+- Construa a interface com componentes do shadcn/ui. Consulte primeiro os componentes já instalados e o catálogo oficial. Prefira compor ou adaptar essas peças. Crie um componente próprio quando as opções do shadcn/ui não atenderem melhor ao caso e explique o motivo na revisão.
+- Siga as boas práticas de frontend e as heurísticas de Nielsen. Use linguagem familiar, mantenha os padrões consistentes e torne visíveis o estado da operação e seu resultado. Previna erros e ofereça meios claros de corrigi-los ou de cancelar uma ação.
+- Verifique os fluxos alterados em telas pequenas e grandes, incluindo navegação por teclado, foco visível, rótulos acessíveis e mensagens de erro associadas aos respectivos campos.
+
+## Aprovação e publicação
+
+- Após cada alteração proposta, apresente ao usuário o escopo, as verificações realizadas e eventuais pendências. Pergunte se aprova e aguarde a resposta antes de fazer commit, push ou deploy.
+- Com a aprovação explícita, faça imediatamente o commit das mudanças revisadas, envie-o ao GitHub e acompanhe o deploy do mesmo commit na Vercel. Quando o push disparar o deploy integrado, acompanhe essa publicação até o resultado. Informe o identificador do commit, o status e o link do deploy quando disponível.
+- Inclua apenas arquivos aprovados. Preserve alterações locais de outros trabalhos e mantenha credenciais fora do Git.
+- Se faltar acesso, identifique a operação bloqueada, a conta, o recurso e a permissão necessária. Guie o usuário para concedê-la pelo fluxo oficial do GitHub ou da Vercel e retome a operação já aprovada assim que houver acesso. Senhas e tokens devem permanecer no gerenciador de credenciais.
+
 <!-- BEGIN:nextjs-agent-rules -->
 
 ## This is NOT the Next.js you know
