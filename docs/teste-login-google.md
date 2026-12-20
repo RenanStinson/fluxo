@@ -14,12 +14,18 @@ O fluxo estará aprovado quando uma conta de teste conseguir entrar pela página
 | Acessar o callback da aplicação sem código e com `error=access_denied` | Nos dois casos a Vercel retornou 307 para `/login?erro=callback`. O cancelamento pelo usuário na tela real do Google ainda precisa ser testado. |
 | Executar uma leitura pelo Prisma com a configuração local | `SELECT 1` passou. A conexão do ambiente Vercel e a execução de migrações têm validação separada. |
 
+## Reteste após configurar a Vercel
+
+No novo deploy de produção, o visitante chegou a `/login` ao abrir a raiz. No navegador, o botão Google recebeu 200 de `/auth/v1/settings` e 302 de `/auth/v1/authorize` no Supabase. O Google ainda respondeu com `redirect_uri_mismatch`. Consentimento, sessão e saída seguem pendentes. [Deploy verificado](https://vercel.com/renansantossud87-1594/fluxo/2YvHYhm4izY2a9s3W2KcSFfTpJCN)
+
+A variável sensível `DATABASE_URL` foi cadastrada para o próximo deploy de Production. A consulta local com o certificado público em `prisma/certs/supabase-ca.crt` passou. Falta publicar o certificado e validar a consulta no runtime da Vercel.
+
 ## 1. Configurar as variáveis públicas na Vercel
 
-- [ ] Abrir o projeto **fluxo** na equipe **renansantossud87-1594**. Em **Settings → Environment Variables**, selecionar **Production** e conferir as duas variáveis abaixo. Para fazer isso pelo terminal, autenticar a Vercel CLI com uma conta que tenha acesso ao projeto e vincular a pasta ao projeto existente.
-- [ ] Definir `NEXT_PUBLIC_SUPABASE_URL` como `https://wkusbnenexoomfbxjuov.supabase.co`.
-- [ ] Definir `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` com a chave **publishable** do mesmo projeto, disponível no painel **Connect** do Supabase. As duas variáveis são usadas pelo navegador.
-- [ ] Após salvar, iniciar um novo deploy de **Production** com o commit aprovado. Abrir o domínio de produção e conferir na aba de rede do navegador que o clique em Google consulta `/auth/v1/settings` no domínio do **Supabase** e recebe 200. [Variáveis de ambiente na Vercel](https://vercel.com/docs/environment-variables/managing-environment-variables)
+- [x] Abrir o projeto **fluxo** na equipe **renansantossud87-1594**. Em **Settings → Environment Variables**, selecionar **Production** e conferir as duas variáveis abaixo. Para fazer isso pelo terminal, autenticar a Vercel CLI com uma conta que tenha acesso ao projeto e vincular a pasta ao projeto existente.
+- [x] Definir `NEXT_PUBLIC_SUPABASE_URL` como `https://wkusbnenexoomfbxjuov.supabase.co`.
+- [x] Definir `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` com a chave **publishable** do mesmo projeto, disponível no painel **Connect** do Supabase. As duas variáveis são usadas pelo navegador.
+- [x] Após salvar, iniciar um novo deploy de **Production** com o commit aprovado. Abrir o domínio de produção e conferir na aba de rede do navegador que o clique em Google consulta `/auth/v1/settings` no domínio do **Supabase** e recebe 200. [Variáveis de ambiente na Vercel](https://vercel.com/docs/environment-variables/managing-environment-variables)
 
 ## 2. Corrigir o retorno no Google Cloud e conferir o Supabase
 
@@ -35,7 +41,7 @@ O fluxo estará aprovado quando uma conta de teste conseguir entrar pela página
 
 ## 3. Validar o fluxo completo em produção
 
-- [ ] Em uma janela privada, abrir a raiz do Fluxo. Confirmar que o visitante chega ao login sem erro 500.
+- [x] Em uma janela privada, abrir a raiz do Fluxo. Confirmar que o visitante chega ao login sem erro 500.
 - [ ] Clicar em **Continuar com Google**. Confirmar que aparece a seleção de conta ou o pedido de consentimento, sem o erro 400.
 - [ ] Selecionar uma conta de teste e concluir o consentimento. Confirmar o retorno ao Fluxo, a abertura de **Seu espaço pessoal** e o e-mail da conta correta. Em **Supabase → Authentication → Users**, conferir a identidade Google associada.
 - [ ] Atualizar a página e abrir a raiz em outra aba do mesmo navegador. A sessão deve continuar ativa. Usar **Sair da conta**, voltar à raiz e confirmar que ela exige novo login.
