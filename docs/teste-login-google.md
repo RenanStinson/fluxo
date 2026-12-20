@@ -18,7 +18,11 @@ O fluxo estará aprovado quando uma conta de teste conseguir entrar pela página
 
 No novo deploy de produção, o visitante chegou a `/login` ao abrir a raiz. No navegador, o botão Google recebeu 200 de `/auth/v1/settings` e 302 de `/auth/v1/authorize` no Supabase. O Google ainda respondeu com `redirect_uri_mismatch`. Consentimento, sessão e saída seguem pendentes. [Deploy verificado](https://vercel.com/renansantossud87-1594/fluxo/2YvHYhm4izY2a9s3W2KcSFfTpJCN)
 
-A variável sensível `DATABASE_URL` foi cadastrada para o próximo deploy de Production. A consulta local com o certificado público em `prisma/certs/supabase-ca.crt` passou. Falta publicar o certificado e validar a consulta no runtime da Vercel.
+A variável sensível `DATABASE_URL` foi cadastrada em Production. O deploy do commit `457292c` incluiu o certificado público `prisma/certs/supabase-ca.crt`. A consulta local `SELECT 1` com esse certificado passou. A consulta no runtime da Vercel segue pendente. [Deploy do certificado](https://vercel.com/renansantossud87-1594/fluxo/CKAiViGEp8MhvoYf6u8ru14He2Xj)
+
+Nesse deploy, o login abriu a tela de entrada do Google sem `redirect_uri_mismatch`. Um reteste sem sessão confirmou o retorno da raiz para `/login` e a resposta 307 do callback simulado com `error=access_denied`. Na tentativa com uma conta real, o callback da aplicação recebeu `unexpected_failure` com a mensagem `Unable to exchange external code` e voltou para `/login?erro=callback`. A sessão ainda precisa ser validada.
+
+O evento de Auth confirmou `invalid_client` com a mensagem `The provided client secret is invalid`. O provedor Google do projeto deve usar um segredo ativo do mesmo cliente web cujo Client ID está salvo no Supabase. Depois de salvar o segredo no painel do Supabase, inicie uma nova tentativa pelo Fluxo. [Configuração do provedor](https://supabase.com/docs/guides/auth/social-sign-in/auth-google) · [Gerenciar clientes OAuth](https://support.google.com/cloud/answer/15549257)
 
 ## 1. Configurar as variáveis públicas na Vercel
 
@@ -42,8 +46,10 @@ A variável sensível `DATABASE_URL` foi cadastrada para o próximo deploy de Pr
 ## 3. Validar o fluxo completo em produção
 
 - [x] Em uma janela privada, abrir a raiz do Fluxo. Confirmar que o visitante chega ao login sem erro 500.
-- [ ] Clicar em **Continuar com Google**. Confirmar que aparece a seleção de conta ou o pedido de consentimento, sem o erro 400.
-- [ ] Selecionar uma conta de teste e concluir o consentimento. Confirmar o retorno ao Fluxo, a abertura de **Seu espaço pessoal** e o e-mail da conta correta. Em **Supabase → Authentication → Users**, conferir a identidade Google associada.
+- [x] Clicar em **Continuar com Google** e confirmar que a tela de entrada do Google abre sem o erro 400.
+- [x] Consultar o evento de Auth da tentativa e identificar a causa da falha na troca do código. O Google rejeitou o Client Secret com `invalid_client`. [Logs no Supabase](https://supabase.com/docs/guides/observability/logs)
+- [ ] Entrar com uma conta Google, voltar ao Fluxo e abrir **Seu espaço pessoal**.
+- [ ] Conferir o e-mail exibido no espaço e a identidade Google associada em **Supabase → Authentication → Users**.
 - [ ] Atualizar a página e abrir a raiz em outra aba do mesmo navegador. A sessão deve continuar ativa. Usar **Sair da conta**, voltar à raiz e confirmar que ela exige novo login.
 - [ ] Repetir o fluxo em outro perfil do navegador com uma segunda conta permitida. Confirmar que cada espaço exibe apenas o e-mail da própria sessão.
 - [ ] Cancelar um login na tela do Google. Confirmar que o Fluxo volta ao formulário, mostra uma mensagem e permite nova tentativa.
@@ -53,6 +59,6 @@ A variável sensível `DATABASE_URL` foi cadastrada para o próximo deploy de Pr
 
 O login acima usa o Supabase Auth por HTTPS. As próximas verificações cobrem as funcionalidades que consultarem o banco com Prisma.
 
-- [ ] Configurar a variável privada `DATABASE_URL` de produção com o **Transaction pooler** do projeto, porta **6543**, e a senha codificada para URL. Se a string apontar para um certificado local em `sslrootcert`, disponibilizar a CA confiável ao runtime antes de testar. O arquivo de certificado local está fora do Git.
+- [x] Configurar a variável privada `DATABASE_URL` de produção com o **Transaction pooler** do projeto, porta **6543**, e a senha codificada para URL. Incluir no build o certificado público apontado por `sslrootcert`.
 - [ ] Validar uma consulta de leitura pelo Prisma no ambiente Vercel e registrar o resultado sem exibir a URL de conexão.
 - [ ] No ambiente responsável pelas migrações, configurar `DIRECT_URL` com **Session pooler** ou conexão direta, porta **5432**. Repetir o teste de leitura sem VPN quando combinado, antes da primeira migração. [Conectar Prisma ao Supabase](https://supabase.com/docs/guides/database/prisma)
