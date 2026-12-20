@@ -31,6 +31,16 @@ Os cookies persistem entre aberturas do navegador enquanto a sessão estiver vá
 
 A rota `/` apresenta o Fluxo, os benefícios do resumo mensal, a projeção de recorrências e parcelas e as opções de privacidade. O exemplo financeiro usa valores ilustrativos. A página abre sem sessão ou consulta ao Supabase. Os botões de entrada levam a `/login`, e o login bem-sucedido leva a `/dashboard`. Acesso direto ao dashboard, ao extrato ou às configurações continua exigindo autenticação.
 
+### Conceito visual
+
+- O topo tem fundo verde-escuro com uma grade sutil, que se dissolve num degradê até o fundo claro da página. O título é grande e de traço leve. O botão principal usa o verde-limão do Fluxo (`#a3e635`) em formato de pílula, com o ícone de seta num círculo. Um cartão flutuante mostra o resumo do mês.
+- A marca, a fonte de títulos e a paleta verde do Fluxo são mantidas. As peças são componentes do shadcn/ui: `Button`, `Card`, `Badge` e `Separator`. Os desenhos dos exemplos são feitos em CSS e SVG, sem imagens externas.
+- As animações usam Motion (`motion/react`) num Client Component isolado: a abertura entra em sequência, as seções aparecem ao rolar, o cartão de resumo flutua, a linha do gráfico é desenhada e os cartões de categoria sobem com o ponteiro. A página continua estática e o conteúdo vem renderizado do servidor.
+- A sequência de seções é: cabeçalho com navegação em pílula; abertura; três fatos do produto; resumo do mês com cartões de exemplo; grade "Simples e sem planilhas" (recorrências e parcelas, categorias e tipos, começo rápido com espaço privado); personalização da aparência; chamada final em painel verde; rodapé.
+- Os números destacados descrevem o produto: 5 modalidades de lançamento, 2 formas de entrar e 6 cores de destaque. A página não exibe métricas de usuários, depoimentos, logotipos de parceiros nem lojas de aplicativos, porque não correspondem ao Fluxo. Também não anuncia recursos fora do escopo, como cartões, integração bancária ou recomendações automáticas.
+- **Responsivo:** no celular a navegação em pílula dá lugar ao botão **Entrar**, as colunas viram uma só e os cartões do resumo do mês ficam um abaixo do outro, sem sobreposição. Os alvos de toque têm pelo menos 44 px.
+- **Acessibilidade:** a hierarquia de títulos é contínua, os desenhos decorativos usam `aria-hidden` e os exemplos são identificados como ilustrativos. Textos e botões têm contraste mínimo de 4,5:1, o foco é visível em fundos claros e escuros e as animações respeitam `prefers-reduced-motion`.
+
 ## Cadastro de lançamentos
 
 - O cadastro fica na tela **Novo lançamento** (`/lancamentos/novo`), aberta pelo menu principal e pelo Dashboard com a competência em consulta. Após salvar, o formulário fica pronto para outro lançamento e oferece o extrato daquele mês.
