@@ -1,0 +1,185 @@
+"use client";
+
+import { useEffect, useId, useRef, useState } from "react";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { NativeSelect, NativeSelectOption } from "@/components/ui/native-select";
+import { changeSeries } from "@/lib/personal/actions";
+import { entryAmount, installmentCountInput, type Category, type Entry, type EntryType, type SeriesScope } from "@/lib/personal/model";
+import { formatCompetence, installmentPlan, type Occurrence } from "@/lib/personal/period";
+import { ActionForm } from "./action-form";
+import { EntryFields, InstallmentPreview, formatEntryAmount } from "./entry-fields";
+import { EntryForm } from "./entry-form";
+import { DeleteForm } from "./financial-forms";
+import { FinancialAmount, PeriodEntries } from "./period-entries";
+
+type Classifications = { categories: Category[]; types: EntryType[] };
+
+function SeriesMutationForm({ series, occurrence, month, categories, types, editing, onSaved }: Classifications & {
+  series: Entry;
+  occurrence: Occurrence;
+  month: string;
+  editing: boolean;
+  onSaved: (message: string) => void;
+}) {
+  const prefix = useId();
+  const scopeInput = useRef<HTMLSelectElement>(null);
+  const [scope, setScope] = useState<SeriesScope>("month");
+  const [amount, setAmount] = useState(formatEntryAmount(occurrence.amount_cents));
+  const [type, setType] = useState(occurrence.entry_type_id ?? "");
+  const [category, setCategory] = useState(occurrence.category_id ?? "");
+  const [quantity, setQuantity] = useState(series.installment_count?.toString() ?? "");
+
+  const installments = series.schedule === "installments";
+  const entirePlan = editing && installments && scope === "all";
+  const values = scope === "all" ? series : occurrence;
+  const cents = entirePlan ? entryAmount.safeParse(amount) : null;
+  const count = entirePlan ? installmentCountInput.safeParse(quantity) : null;
+  const plan = cents?.success && count?.success ? installmentPlan(cents.data, count.data, series.starts_on.slice(0, 7)) : null;
+  const invalidQuantity = entirePlan && !!quantity && (!count?.success || !!cents?.success && !plan);
+
+  useEffect(() => { scopeInput.current?.focus(); }, []);
+
+  const labels = installments
+    ? { month: "Somente esta parcela", forward: "Esta parcela e as seguintes", all: "Todo o parcelamento" }
+    : { month: "Somente este mês", forward: "Este mês e os próximos", all: "Toda a recorrência" };
+
+  function selectScope(next: SeriesScope) {
+    if (editing && (scope === "all" || next === "all")) {
+      const entry = next === "all" ? series : occurrence;
+      setAmount(formatEntryAmount(entry.amount_cents));
+      setType(entry.entry_type_id ?? "");
+      setCategory(entry.category_id ?? "");
+    }
+    setScope(next);
+  }
+
+  return <ActionForm action={async (form) => {
+    const result = await changeSeries(form);
+    if (result.ok) onSaved(result.message);
+    return result;
+  }} label={editing ? "Salvar alterações" : "Confirmar exclusão"} disabled={invalidQuantity}
+    confirm={editing ? undefined : `Excluir ${occurrence.description}, de ${formatCompetence(month)}? ${labels[scope]}.`}>
+    <input type="hidden" name="id" value={series.id} />
+    <input type="hidden" name="month" value={month} />
+    <input type="hidden" name="operation" value={editing ? "edit" : "delete"} />
+    <div className="space-y-1.5">
+      <Label htmlFor={prefix + "-scope"}>{editing ? "Alcance da alteração" : "Alcance da exclusão"}</Label>
+      <NativeSelect ref={scopeInput} id={prefix + "-scope"} name="scope" className="w-full" value={scope}
+        onChange={(event) => selectScope(event.target.value as SeriesScope)}>
+        <NativeSelectOption value="month">{labels.month}</NativeSelectOption>
+        {(!installments || !editing) && <NativeSelectOption value="forward">{labels.forward}</NativeSelectOption>}
+        <NativeSelectOption value="all">{labels.all}</NativeSelectOption>
+      </NativeSelect>
+    </div>
+    {editing && <>
+      {scope !== "month" && <p className="text-sm text-muted-foreground">
+        A edição substitui outras alterações neste alcance e mantém as exclusões já feitas.
+      </p>}
+      <EntryFields key={scope === "all" ? "series" : "occurrence"} prefix={prefix} entry={values}
+        direction={series.direction} categories={categories} types={types} amount={amount}
+        onAmountChange={setAmount} type={type} onTypeChange={setType} category={category}
+        onCategoryChange={setCategory} total={entirePlan} />
+      {entirePlan && <>
+        <div className="space-y-1.5">
+          <Label htmlFor={prefix + "-quantity"}>Quantidade de parcelas</Label>
+          <Input id={prefix + "-quantity"} name="installment_count" type="number" min={2} step={1} required
+            value={quantity} onChange={(event) => setQuantity(event.target.value)} aria-invalid={invalidQuantity || undefined}
+            aria-describedby={invalidQuantity ? prefix + "-quantity-error" : undefined} />
+          {invalidQuantity && <p id={prefix + "-quantity-error"} role="alert" className="text-sm text-negative">
+            Escolha pelo menos duas parcelas, com valor de pelo menos R$ 0,01 cada, que caibam no calendário.
+          </p>}
+        </div>
+        {!invalidQuantity && <InstallmentPreview plan={plan} hint="Informe o valor total e a quantidade para calcular as parcelas." />}
+      </>}
+    </>}
+  </ActionForm>;
+}
+
+function EntryManagement({ series, occurrence, categories, types, onSaved }: Classifications & {
+  series: Entry;
+  occurrence: Occurrence;
+  onSaved: (message: string) => void;
+}) {
+  const [operation, setOperation] = useState<"edit" | "delete" | null>(null);
+  const prefix = useId();
+  const panel = useRef<HTMLDivElement>(null);
+  const month = occurrence.competence;
+  const competence = formatCompetence(month);
+
+  useEffect(() => {
+    if (series.schedule !== "once" || !operation) return;
+    const field = operation === "edit" ? "[name=amount]" : "button[type=submit]";
+    panel.current?.querySelector<HTMLElement>(field)?.focus();
+  }, [operation, series.schedule]);
+
+  function announce(message: string) {
+    setOperation(null);
+    onSaved(message);
+  }
+
+  return <details className="max-w-md">
+    <Button asChild variant="outline" size="sm" className="list-none cursor-pointer [&::-webkit-details-marker]:hidden">
+      <summary id={prefix} aria-label={`Ver detalhes de ${occurrence.description} em ${competence}`}>Ver detalhes</summary>
+    </Button>
+    <div ref={panel} className="mt-3 space-y-3 rounded-md border bg-background p-3">
+      {!operation && series.schedule !== "once" && <dl className="flex flex-wrap gap-x-5 gap-y-2 text-sm text-muted-foreground">
+        <div><dt>Competência inicial</dt><dd className="font-medium text-foreground">{formatCompetence(series.starts_on.slice(0, 7))}</dd></div>
+        {series.schedule === "installments" && <div><dt>Valor total cadastrado</dt>
+          <dd className="font-medium text-foreground"><FinancialAmount cents={series.amount_cents} /></dd></div>}
+      </dl>}
+      {operation ? <>
+        {series.schedule !== "once" ? <SeriesMutationForm key={operation} series={series} occurrence={occurrence}
+          month={month} editing={operation === "edit"} categories={categories} types={types} onSaved={announce} />
+          : operation === "edit" ? <EntryForm entry={series} categories={categories} types={types} month={month} onSaved={announce} />
+            : <DeleteForm id={series.id} kind="entry" label="Confirmar exclusão" onSaved={announce}
+              confirm={`Excluir ${occurrence.description}, de ${competence}?`} />}
+        <Button type="button" variant="ghost" size="sm" onClick={() => {
+          setOperation(null);
+          document.getElementById(prefix)?.focus();
+        }}>Cancelar</Button>
+      </> : <div className="flex flex-wrap gap-2">
+        <Button type="button" variant="outline" size="sm" onClick={() => setOperation("edit")}>Editar</Button>
+        <Button type="button" variant="outline" size="sm" onClick={() => setOperation("delete")}>Excluir</Button>
+      </div>}
+      {!operation && series.schedule === "monthly" && (series.ends_on
+        ? <p className="text-sm text-muted-foreground">Recorrência válida até {formatCompetence(series.ends_on.slice(0, 7))}.</p>
+        : <ActionForm action={async (form) => {
+          const result = await changeSeries(form);
+          if (result.ok) announce(result.message);
+          return result;
+        }} label="Encerrar recorrência"
+          confirm={`Encerrar após ${competence}? As ocorrências até esse mês serão preservadas.`}>
+          <input type="hidden" name="id" value={series.id} />
+          <input type="hidden" name="month" value={month} />
+          <input type="hidden" name="operation" value="end" />
+          <input type="hidden" name="scope" value="forward" />
+        </ActionForm>)}
+    </div>
+  </details>;
+}
+
+export function StatementEntries({ occurrences, series, categories, types, emptyMessage }: Classifications & {
+  occurrences: Occurrence[];
+  series: Entry[];
+  emptyMessage: string;
+}) {
+  const [notice, setNotice] = useState({ message: "" });
+  const status = useRef<HTMLParagraphElement>(null);
+  const records = new Map(series.map((entry) => [entry.id, entry]));
+  useEffect(() => {
+    if (notice.message) status.current?.focus();
+  }, [notice]);
+
+  return <>
+    <p ref={status} role="status" tabIndex={-1} className={notice.message ? "mb-2 text-sm text-positive" : "sr-only"}>
+      {notice.message}
+    </p>
+    <PeriodEntries entries={occurrences} categories={categories} types={types} showCompetence emptyMessage={emptyMessage} controls={(occurrence) => {
+      const entry = records.get(occurrence.id);
+      return entry && <EntryManagement series={entry} occurrence={occurrence}
+        categories={categories} types={types} onSaved={(message) => setNotice({ message })} />;
+    }} />
+  </>;
+}

@@ -7,9 +7,13 @@ export async function GET(request: NextRequest) {
   if (code) {
     const supabase = await createClient();
     const { error } = await supabase.auth.exchangeCodeForSession(code);
-    if (!error) destination = "/";
+    if (!error) destination = "/dashboard";
   }
-  const response = NextResponse.redirect(new URL(destination, request.url));
-  response.headers.set("Cache-Control", "private, no-store");
-  return response;
+  return new NextResponse(null, {
+    status: 307,
+    headers: {
+      Location: destination,
+      "Cache-Control": "private, no-store",
+    },
+  });
 }

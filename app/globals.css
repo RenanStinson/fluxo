@@ -1,49 +1,87 @@
 @import "tailwindcss";
 
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
-}
-
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-highlight: var(--workspace-accent-text, var(--primary));
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--foreground);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--secondary);
+  --color-accent-foreground: var(--foreground);
+  --color-destructive: var(--destructive);
+  --color-positive: var(--positive);
+  --color-negative: var(--negative);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
   --font-sans: var(--font-geist-sans);
   --font-mono: var(--font-geist-mono);
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+:root, .workspace {
+  --background: #eef3ef;
+  --foreground: #142e26;
+  --card: #ffffff;
+  --primary: #155c44;
+  --primary-foreground: #ffffff;
+  --secondary: #e1ebe4;
+  --muted-foreground: #426154;
+  --border: #bfcec4;
+  --input: #829b8d;
+  --ring: #19654c;
+  --destructive: #a41e32;
+  --positive: #126647;
+  --negative: #a41e32;
+  color-scheme: light;
 }
 
-body {
-  background: #eef3ef;
-  color: #142e26;
+.workspace[data-theme="dark"] {
+  --background: #131f1a;
+  --foreground: #edf6ef;
+  --card: #1a2b22;
+  --secondary: #263c30;
+  --muted-foreground: #b6c8bd;
+  --border: #496256;
+  --input: #7c998b;
+  --ring: #78deb6;
+  --destructive: #b3233a;
+  --positive: #78deb6;
+  --negative: #ffa9b5;
+  color-scheme: dark;
+}
+
+body, .workspace {
+  background-color: var(--background);
+  color: var(--foreground);
   font-family: var(--font-geist-sans), Arial, sans-serif;
 }
 
-.account-card {
-  width: min(calc(100% - 2rem), 26rem);
-  margin: auto;
-  padding: clamp(1.5rem, 5vw, 2.5rem);
-  background: white;
-  border: 1px solid #cddad2;
-  border-radius: 1.25rem;
+.workspace {
+  --primary: var(--workspace-accent);
+  --primary-foreground: var(--workspace-on-accent);
+  --workspace-image-overlay: color-mix(in srgb, var(--background) 56%, transparent);
 }
-.brand { color: #19654c; font-weight: 750; font-size: 1.2rem; }
-.account-card h1 { font-size: 1.8rem; letter-spacing: -.04em; margin: 1rem 0 1.5rem; font-weight: 650; }
-.account-card form, .account-card label { display: grid; gap: .5rem; }
-.account-card form { gap: 1rem; }
-.account-card label, .account-card button { font-weight: 550; }
-.account-card input, .account-card button { border-radius: .5rem; padding: .7rem .9rem; }
-.account-card input, .secondary { border: 1px solid #aabeb3; }
-.account-card button { cursor: pointer; width: 100%; }
-.account-card button:disabled { opacity: .65; cursor: wait; }
-.primary { background: #155c44; color: white; }
-.secondary { margin-top: .75rem; }
-.switch { margin-top: .5rem; color: #155c44; text-decoration: underline; }
-.account-card p[aria-live]:not(:empty), .account-card p[role=alert] { margin-top: 1rem; }
-.account-detail { overflow-wrap: anywhere; }
+
+/* Fills the viewport behind the content, keeping the image proportion on any screen size. */
+.workspace-background {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background-position: center;
+  background-repeat: no-repeat;
+  background-size: cover;
+}
+
+.workspace [data-slot="card"] {
+  background-color: color-mix(in srgb, var(--card) var(--workspace-card-opacity), transparent);
+}
+
+.workspace :is([data-slot="input"], [data-slot="native-select"]) {
+  background-color: var(--background);
+}

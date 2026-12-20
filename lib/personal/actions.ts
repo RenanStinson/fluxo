@@ -1,0 +1,206 @@
+"use server";
+
+import { revalidatePath } from "next/cache";
+import { requireCurrentUser } from "@/lib/auth/session";
+import { backgroundBucket } from "./data";
+import {
+  appearanceInput, categoryInput, directionInput, entryDetailsInput, entryInput, financialMonthInput,
+  identifier, installmentCountInput, namedItem, seriesScopeInput,
+} from "./model";
+
+type Result = { ok: boolean; message: string };
+
+function fail(message: string): Result { return { ok: false, message }; }
+
+function saved(message: string): Result {
+  revalidatePath("/dashboard");
+  revalidatePath("/extrato");
+  revalidatePath("/configuracoes");
+  return { ok: true, message };
+}
+
+export async function saveEntry(form: FormData) {
+  const { supabase, user } = await requireCurrentUser();
+  const result = entryInput.safeParse(Object.fromEntries(form));
+  if (!result.success) return fail("Confira os campos obrigatórios, o valor, a competência e a quantidade de parcelas.");
+  const id = form.get("id");
+  if (id === null) {
+    const submission = identifier.safeParse(form.get("submission_id"));
+    if (!submission.success) return fail("Não foi possível identificar este envio. Tente novamente.");
+    const { error } = await supabase.from("personal_entries")
+      .upsert({ ...result.data, id: submission.data, user_id: user.id }, {
+        onConflict: "user_id,id",
+        ignoreDuplicates: true,
+      });
+    if (error?.code === "23503") return fail("O tipo ou a categoria selecionados não estão disponíveis para este lançamento.");
+    return error ? fail("Não foi possível adicionar. Confira a categoria e o tipo.") : saved("Lançamento adicionado.");
+  }
+  if (!identifier.safeParse(id).success) return fail("Lançamento inválido.");
+  const { data, error } = await supabase.from("personal_entries").update(result.data)
+    .eq("user_id", user.id).eq("id", id).eq("schedule", "once").select("id").maybeSingle();
+  if (error?.code === "23503") return fail("O tipo ou a categoria selecionados não estão disponíveis para este lançamento.");
+  return error || !data ? fail("Não foi possível atualizar este lançamento.") : saved("Lançamento atualizado.");
+}
+
+export async function changeSeries(form: FormData) {
+  const { supabase } = await requireCurrentUser();
+  const id = identifier.safeParse(form.get("id"));
+  const month = financialMonthInput.safeParse(form.get("month"));
+  const scope = seriesScopeInput.safeParse(form.get("scope"));
+  const operation = form.get("operation");
+  if (!id.success || !month.success || !scope.success ||
+    (operation !== "edit" && operation !== "delete" && operation !== "end")) {
+    return fail("Selecione uma ocorrência e um alcance válidos.");
+  }
+  const args = { p_id: id.data, p_month: month.data + "-01", p_operation: operation, p_scope: scope.data };
+  if (operation === "edit") {
+    const values = entryDetailsInput.safeParse(Object.fromEntries(form));
+    if (!values.success) return fail("Confira a descrição, o valor, a categoria e o tipo.");
+    const quantity = form.get("installment_count");
+    const count = installmentCountInput.safeParse(quantity);
+    if (quantity !== null && !count.success) return fail("Informe uma quantidade inteira de pelo menos duas parcelas.");
+    Object.assign(args, {
+      p_description: values.data.description,
+      p_amount_cents: values.data.amount,
+      p_category_id: values.data.category_id,
+      p_entry_type_id: values.data.entry_type_id,
+      p_installment_count: count.success ? count.data : null,
+    });
+  }
+  const { data, error } = await supabase.rpc("change_personal_series", args);
+  if (error?.code === "23503") return fail("Confira se a categoria e o tipo continuam disponíveis.");
+  if (error?.code === "23514") return fail("Confira o valor e a quantidade de parcelas para o calendário da série.");
+  if (error || !data) return fail("A alteração não pôde ser aplicada. Atualize o Extrato e confira a ocorrência selecionada.");
+  return saved({ edit: "Alterações salvas.", delete: "Exclusão concluída.", end: "Recorrência encerrada." }[operation]);
+}
+
+function classificationTable(value: FormDataEntryValue | null) {
+  if (value === "category") return "personal_categories";
+  if (value === "type") return "personal_entry_types";
+}
+
+export async function saveEntryType(form: FormData) {
+  const { supabase, user } = await requireCurrentUser();
+  const result = namedItem.safeParse({ name: form.get("name") });
+  if (!result.success) return fail("Informe um nome de até 72 caracteres.");
+  const direction = directionInput.safeParse(form.get("direction"));
+  if (!direction.success) return fail("Selecione Receita ou Despesa para o tipo.");
+  const row = { ...result.data, direction: direction.data };
+  const duplicate = "Já existe um tipo com esse nome para a natureza selecionada.";
+  const id = form.get("id");
+  if (id === null) {
+    const { error } = await supabase.from("personal_entry_types").insert({ ...row, user_id: user.id });
+    if (error?.code === "23505") return fail(duplicate);
+    return error ? fail("Não foi possível cadastrar este tipo.") : saved("Tipo cadastrado.");
+  }
+  const item = identifier.safeParse(id);
+  if (!item.success) return fail("Item inválido.");
+  const { data, error } = await supabase.from("personal_entry_types").update(row)
+    .eq("user_id", user.id).eq("id", item.data).select("id").maybeSingle();
+  if (error?.code === "23505") return fail(duplicate);
+  if (error?.code === "23503") {
+    return fail("A natureza de um tipo em uso é preservada no histórico. Cadastre outro tipo na natureza desejada.");
+  }
+  return error || !data ? fail("Não foi possível atualizar este tipo.") : saved("Tipo atualizado.");
+}
+
+async function setClassificationStatus(form: FormData, table: "personal_categories" | "personal_entry_types") {
+  const { supabase, user } = await requireCurrentUser();
+  const id = identifier.safeParse(form.get("id"));
+  const status = form.get("active");
+  if (!id.success || (status !== "true" && status !== "false")) return fail("Selecione um item e um estado válidos.");
+  const active = status === "true";
+  const { data, error } = await supabase.from(table).update({ active })
+    .eq("user_id", user.id).eq("id", id.data).select("id").maybeSingle();
+  if (error || !data) return fail("Não foi possível alterar o estado deste item.");
+  return saved(table === "personal_entry_types"
+    ? (active ? "Tipo ativado." : "Tipo desativado.")
+    : (active ? "Categoria ativada." : "Categoria desativada."));
+}
+
+export async function setEntryTypeStatus(form: FormData) {
+  return setClassificationStatus(form, "personal_entry_types");
+}
+
+export async function setCategoryStatus(form: FormData) {
+  return setClassificationStatus(form, "personal_categories");
+}
+
+export async function saveCategory(form: FormData) {
+  const { supabase, user } = await requireCurrentUser();
+  const result = categoryInput.safeParse(Object.fromEntries(form));
+  if (!result.success) return fail("Confira o nome, a utilização, a cor e o ícone da categoria.");
+  const duplicate = "Já existe uma categoria com esse nome para uma das naturezas selecionadas.";
+  const id = form.get("id");
+  if (id === null) {
+    const { error } = await supabase.from("personal_categories").insert({ ...result.data, user_id: user.id });
+    if (error?.code === "23505") return fail(duplicate);
+    return error ? fail("Não foi possível cadastrar a categoria.") : saved("Categoria cadastrada.");
+  }
+  const category = identifier.safeParse(id);
+  if (!category.success) return fail("Categoria inválida.");
+  const { data, error } = await supabase.from("personal_categories").update(result.data)
+    .eq("user_id", user.id).eq("id", category.data).select("id").maybeSingle();
+  if (error?.code === "23505") return fail(duplicate);
+  if (error?.code === "23503") return fail("A utilização escolhida é incompatível com movimentações já vinculadas a esta categoria.");
+  return error || !data ? fail("Não foi possível atualizar a categoria.") : saved("Categoria atualizada.");
+}
+
+export async function replaceCategory(form: FormData) {
+  const { supabase } = await requireCurrentUser();
+  const source = identifier.safeParse(form.get("id"));
+  const target = identifier.safeParse(form.get("replacement"));
+  if (!source.success || !target.success || source.data === target.data) return fail("Escolha outra categoria para a substituição.");
+  const { data, error } = await supabase.rpc("replace_personal_category", { p_source: source.data, p_target: target.data });
+  if (error?.code === "23503") return fail("Escolha uma categoria que aceite a natureza de todas as movimentações vinculadas.");
+  return error || !data ? fail("Não foi possível substituir. Confira se a categoria de destino ainda está ativa.")
+    : saved("Vínculos transferidos e categoria excluída.");
+}
+
+export async function deletePersonalItem(form: FormData) {
+  const { supabase, user } = await requireCurrentUser();
+  const kind = form.get("kind");
+  const table = kind === "entry" ? "personal_entries" : classificationTable(kind);
+  const id = identifier.safeParse(form.get("id"));
+  if (!table || !id.success) return fail("Item inválido.");
+  const query = supabase.from(table).delete().eq("user_id", user.id).eq("id", id.data);
+  const { data, error } = await (kind === "entry" ? query.eq("schedule", "once") : query).select("id").maybeSingle();
+  if (error?.code === "23503") return fail(kind === "type"
+    ? "Este tipo está em uso. Desative-o para retirá-lo dos novos lançamentos e preservar o histórico."
+    : "Esta categoria está em uso. Desative-a ou substitua seus vínculos antes de excluí-la.");
+  return error || !data ? fail("Não foi possível excluir este item.") : saved("Item excluído.");
+}
+
+export async function saveAppearance(form: FormData) {
+  const { supabase, user } = await requireCurrentUser();
+  const values = appearanceInput.safeParse(Object.fromEntries(form));
+  if (!values.success) return fail("Confira a cor e informe uma opacidade entre 40 e 100.");
+  const { data, error } = await supabase.from("personal_workspaces").update(values.data)
+    .eq("user_id", user.id).select("user_id").maybeSingle();
+  return error || !data ? fail("Não foi possível salvar a aparência.") : saved("Aparência salva.");
+}
+
+export async function uploadBackground(form: FormData) {
+  const { supabase, user } = await requireCurrentUser();
+  const image = form.get("image");
+  if (!(image instanceof File) || !image.size || image.size > 2 * 1024 * 1024 ||
+    !["image/jpeg", "image/png", "image/webp"].includes(image.type)) {
+    return fail("Escolha uma imagem JPG, PNG ou WebP de até 2 MB.");
+  }
+  const header = Buffer.from(await image.slice(0, 12).arrayBuffer());
+  const matchesType = {
+    "image/jpeg": header.subarray(0, 3).equals(Buffer.from([0xff, 0xd8, 0xff])),
+    "image/png": header.subarray(0, 8).equals(Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a])),
+    "image/webp": header.toString("ascii", 0, 4) === "RIFF" && header.toString("ascii", 8, 12) === "WEBP",
+  }[image.type];
+  if (!matchesType) return fail("O conteúdo do arquivo não corresponde ao formato da imagem.");
+  const { error } = await supabase.storage.from(backgroundBucket)
+    .upload(`${user.id}/background`, image, { upsert: true, contentType: image.type, cacheControl: "0" });
+  return error ? fail("Não foi possível enviar a imagem.") : saved("Imagem salva.");
+}
+
+export async function removeBackground() {
+  const { supabase, user } = await requireCurrentUser();
+  const { error } = await supabase.storage.from(backgroundBucket).remove([`${user.id}/background`]);
+  return error ? fail("Não foi possível remover a imagem.") : saved("Imagem removida.");
+}

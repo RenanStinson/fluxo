@@ -2,6 +2,10 @@
 
 import { useState, type FormEvent } from "react";
 import { useSearchParams } from "next/navigation";
+import { Alert, AlertDescription } from "@/components/ui/alert";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
 import { createClient } from "@/lib/supabase/client";
 
 export function LoginForm() {
@@ -29,7 +33,7 @@ export function LoginForm() {
         setMessage(register ? "Não foi possível criar a conta. Verifique os dados e tente novamente."
           : "Confira o e-mail, a senha e a confirmação do cadastro.");
       } else if (data.session) {
-        window.location.replace("/");
+        window.location.replace("/dashboard");
       } else {
         setMessage("Confira seu e-mail e abra o link de confirmação neste navegador.");
       }
@@ -53,7 +57,11 @@ export function LoginForm() {
         return;
       }
       const { error } = await createClient().auth.signInWithOAuth({
-        provider: "google", options: { redirectTo: window.location.origin + "/auth/callback" },
+        provider: "google",
+        options: {
+          redirectTo: window.location.origin + "/auth/callback",
+          scopes: "openid email profile",
+        },
       });
       if (error) throw error;
     } catch {
@@ -63,19 +71,25 @@ export function LoginForm() {
     }
   }
 
-  return <>
-    <h1>{register ? "Criar conta pessoal" : "Entrar no Fluxo"}</h1>
-    <form onSubmit={submit}>
-      <label>E-mail<input type="email" name="email" autoComplete="email" required /></label>
-      <label>Senha<input type="password" name="password"
-        autoComplete={register ? "new-password" : "current-password"} minLength={register ? 8 : undefined} required /></label>
-      {register && <small>Use pelo menos 8 caracteres.</small>}
-      <button className="primary" disabled={busy}>{register ? "Criar conta" : "Entrar"}</button>
+  return <div className="space-y-4">
+    <h1 className="text-2xl font-semibold tracking-tight">{register ? "Criar conta pessoal" : "Entrar no Fluxo"}</h1>
+    <Button type="button" className="w-full" variant="outline" onClick={google} disabled={busy}>Continuar com Google</Button>
+    <form onSubmit={submit} className="space-y-3">
+      <div className="space-y-1.5">
+        <Label htmlFor="email">E-mail</Label>
+        <Input id="email" type="email" name="email" autoComplete="email" required />
+      </div>
+      <div className="space-y-1.5">
+        <Label htmlFor="password">Senha</Label>
+        <Input id="password" type="password" name="password" autoComplete={register ? "new-password" : "current-password"}
+          minLength={register ? 8 : undefined} aria-describedby={register ? "password-hint" : undefined} required />
+        {register && <p id="password-hint" className="text-sm text-muted-foreground">Use pelo menos 8 caracteres.</p>}
+      </div>
+      <Button className="w-full" type="submit" disabled={busy}>{register ? "Criar conta" : "Entrar"}</Button>
     </form>
-    <button className="secondary" onClick={google} disabled={busy}>Continuar com Google</button>
-    <button className="switch" disabled={busy} onClick={() => { setRegister(!register); setMessage(""); }}>
+    <Button className="w-full" type="button" variant="link" disabled={busy} onClick={() => { setRegister(!register); setMessage(""); }}>
       {register ? "Já tenho uma conta" : "Criar uma conta pessoal"}
-    </button>
-    <p aria-live="polite">{message}</p>
-  </>;
+    </Button>
+    <div aria-live="polite">{message && <Alert><AlertDescription>{message}</AlertDescription></Alert>}</div>
+  </div>;
 }

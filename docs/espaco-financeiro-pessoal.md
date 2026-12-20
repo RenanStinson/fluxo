@@ -1,0 +1,143 @@
+# Especificação do espaço financeiro pessoal
+
+## Autenticação
+
+O usuário entra com Google usando apenas identificação básica, e-mail e perfil. O identificador permanente é o UUID atribuído pelo Supabase Auth. O primeiro acesso autenticado cria, de forma idempotente, o perfil e um único espaço pessoal. Contas existentes passam pelo mesmo fluxo no próximo acesso.
+
+Os cookies persistem entre aberturas do navegador enquanto a sessão estiver válida. O Supabase SSR tenta renovar a sessão nas rotas privadas. O logout em **Configurações** encerra a sessão daquele navegador e retorna ao login. Em outro dispositivo, entrar com a mesma identidade abre o mesmo espaço.
+
+## Dados e comportamento
+
+- Cada espaço mantém receitas, despesas, categorias, tipos de lançamento e preferências de aparência. Categorias e tipos têm nomes únicos dentro do espaço e podem ser usados em lançamentos do mesmo espaço.
+- O resumo do mês apresenta as ocorrências previstas dos lançamentos. Editar ou excluir uma regra afeta suas ocorrências calculadas.
+- As configurações guardam tema, cor principal, transparência dos cards e uma imagem de fundo opcional. A imagem é enviada pelo dispositivo e armazenada em bucket privado, no caminho reservado para o UUID do dono. As regras estão em **Personalização da aparência**.
+- Os dados financeiros ficam no PostgreSQL do Supabase. O consentimento do Google usa apenas os escopos de identidade.
+
+## Critérios de aceitação
+
+- Sessões ausentes ou inválidas recebem login ao abrir uma página privada. A imagem de fundo exige uma sessão válida. As respostas privadas impedem cache compartilhado.
+- O servidor deriva o proprietário da sessão. Nenhum formulário recebe a identidade de quem é dono do registro. O banco aplica RLS em toda tabela do espaço. Chaves estrangeiras compostas impedem vínculos com categorias ou tipos de outra conta.
+- Com duas identidades de teste, cada uma pode criar, ler, alterar e apagar seus próprios registros. Seleção, inclusão, alteração e exclusão de registros alheios são bloqueadas pelo banco. O teste inclui mudança de proprietário e vínculos com dados de outra conta.
+- Ao recarregar Configurações, a aparência salva é exibida. Uma imagem de outra conta permanece inacessível. Campos inválidos e falhas de gravação recebem mensagens em português.
+
+## Dashboard mensal
+
+- O dashboard em `/dashboard` abre no mês atual de São Paulo quando o endereço não indica um período. Os controles **Anterior**, **Seguinte** e **Mês de referência** mudam o mês e o ano. Um período inválido volta ao mês atual.
+- O total de receitas e o total de despesas somam as ocorrências do período em centavos. O saldo é a diferença entre os dois totais. Sem ocorrências, os três indicadores mostram R$ 0,00. O saldo positivo e o negativo recebem cores e rótulos distintos.
+- O dashboard lista até cinco ocorrências, da data mais recente para a mais antiga, com categoria, tipo, direção e frequência. **Ver todos** abre o extrato do mesmo mês. O extrato reúne a lista completa e os formulários para gerenciar os lançamentos. Categorias e tipos são gerenciados em **Configurações**. Após gravar uma alteração, os indicadores e o extrato usam os dados atualizados. A página não inclui controle de limite financeiro.
+- **Ocultar valores** mascara os três indicadores e os valores da lista, inclusive o destaque que indicaria o sinal do saldo. A escolha é gravada neste navegador para a conta autenticada e é mantida durante a navegação mensal e após atualizar a página.
+
+## Página inicial pública
+
+A rota `/` apresenta o Fluxo, os benefícios do resumo mensal, a projeção de recorrências e parcelas e as opções de privacidade. O exemplo financeiro usa valores ilustrativos. A página abre sem sessão ou consulta ao Supabase. Os botões de entrada levam a `/login`, e o login bem-sucedido leva a `/dashboard`. Acesso direto ao dashboard, ao extrato ou às configurações continua exigindo autenticação.
+
+## Cadastro de lançamentos
+
+- **Despesa** e **Receita** iniciam o formulário. Após a escolha, aparecem valor, descrição, tipo, categoria, modalidade e competência. Parcelas são solicitadas apenas na modalidade parcelada.
+- Receitas podem ser únicas ou recorrentes mensais. Despesas também podem ser parceladas mensalmente. O usuário gerencia os tipos por natureza e pode deixar tipo e categoria em branco.
+- Valor positivo em reais, descrição, natureza, modalidade e competência são obrigatórios. A competência é informada como mês e ano. O primeiro dia é usado internamente como representação do mês, sem significado de vencimento.
+- A interface formata o valor em BRL com vírgula e duas casas decimais. O servidor converte o valor validado para centavos. O banco verifica valor, competência, modalidade e se o tipo escolhido pertence ao espaço e à natureza correta.
+- Cliques durante o envio são bloqueados. Uma nova tentativa com os mesmos dados reutiliza o identificador do envio até receber a confirmação. A combinação de proprietário e identificador é única no banco.
+
+### Modalidades de despesas
+
+- **Única**, **Recorrente** e **Parcelamento** formam um controle horizontal de seleção única operável por teclado. **Única** é o padrão de um novo lançamento. A competência editável começa no mês e ano em consulta.
+- **Única** contribui com o valor integral somente no mês escolhido. **Recorrente** pede mês e ano iniciais e contribui uma única vez por competência a partir do início. A projeção ocorre a partir da regra salva, sem inserções mensais.
+- Uma despesa recorrente começa sem data de término. No gerenciamento do extrato, a ação **Encerrar recorrência** usa a competência em consulta como o último mês incluído e solicita confirmação. Competências anteriores ao início não permitem encerrar a regra. O encerramento mantém as ocorrências até o mês confirmado e remove as posteriores do extrato e do dashboard. Apenas o proprietário pode encerrar uma regra.
+- **Parcelamento** usa o total da compra e uma quantidade inteira de pelo menos duas parcelas. A tela pede quantidade, mês e ano iniciais e calcula a prévia de valores. A divisão em centavos arredonda para baixo nas primeiras parcelas e ajusta o restante na última. A quantidade deve permitir pelo menos um centavo por parcela e todas devem caber no calendário suportado. Valores, competências e quantidades inválidos impedem salvar.
+- O extrato e o dashboard mostram somente o valor e a posição da parcela da competência consultada. Uma compra de R$ 1.200,00 em quatro parcelas de novembro de 2026 a fevereiro de 2027 contribui com R$ 300,00 em cada mês e deixa de aparecer em março. A soma das parcelas deve coincidir com o total mesmo quando a divisão tiver resto.
+
+### Modalidades de receitas
+
+- O seletor horizontal oferece **Única** e **Recorrente**. A modalidade parcelada é rejeitada pelo formulário, pelo servidor e pelo banco.
+- **Única** usa como padrão o mês em consulta, permite definir outra competência e contabiliza o valor integral somente no mês escolhido.
+- **Recorrente** pede mês e ano iniciais. A receita começa por tempo indeterminado e é contabilizada uma única vez em cada competência a partir do início, inclusive nas projeções futuras.
+- No extrato, o proprietário pode usar **Encerrar recorrência** depois de selecionar o mês desejado. O mês confirmado ainda contabiliza a receita. A ação preserva as ocorrências anteriores e remove as posteriores do extrato e do dashboard. Um mês anterior ao início não permite encerrar a regra.
+
+### Gerenciamento de séries
+
+- No Extrato, abra **Ver detalhes** na ocorrência da competência em consulta. A recorrência ou o parcelamento tem um identificador estável. Alterações pontuais, mudanças de recorrência a partir de um mês e exclusões pontuais ficam vinculadas a esse identificador. Uma série gera no máximo uma ocorrência por competência.
+- Em recorrências, **Somente este mês** altera ou exclui apenas a competência em consulta. **Este mês e os próximos** altera as ocorrências do período escolhido em diante ou encerra a série antes dele, preservando o histórico. **Toda a recorrência** edita ou exclui a série inteira. A ação separada **Encerrar recorrência** ainda inclui o mês escolhido como última competência.
+- Em parcelamentos, é possível editar uma parcela ou a compra completa. A parcela individual pode ter descrição, classificação e valor próprios. O total e a quantidade continuam sendo os dados do plano. Alterar a compra completa recalcula as parcelas a partir do valor total e da quantidade, com os centavos restantes na última. A posição original das parcelas é mantida ao excluir uma, e excluir a selecionada e as seguintes preserva os valores e posições anteriores.
+- Uma edição de alcance maior substitui alterações pontuais ou futuras no seu período e mantém as exclusões já feitas. O início, a natureza e a modalidade da série permanecem fixos na edição de uma ocorrência. A edição de uma série encerrada mantém seu limite de competências.
+- Alterações validadas são gravadas numa transação com o proprietário derivado da sessão. Uma ocorrência inexistente, uma seleção desatualizada ou um escopo incompatível gera erro sem alterar a série. Exclusões pedem confirmação com o alcance escolhido. Ao salvar, o Extrato e o Dashboard usam a projeção atualizada, inclusive ao navegar por competências anteriores ou seguintes.
+
+## Extrato financeiro
+
+- O Extrato abre no mês atual ou na competência indicada pelo Dashboard. A navegação por mês inclui projeções. O **Histórico** permite consultar um ano por vez, incluindo as movimentações passadas, as compras parceladas e os lançamentos futuros já cadastrados. Ocorrências futuras de recorrências abertas após a competência de início são consultadas na visão **Por mês**.
+- A lista exibe descrição, valor em reais, natureza, tipo, categoria, competência, modalidade e posição da parcela quando houver. **Ver detalhes** abre as informações da série e as ações do lançamento. Ao gerenciar um registro no Histórico, a competência considerada é a da ocorrência aberta.
+- Natureza, categoria, tipo, modalidade e descrição se combinam com a competência ou o ano em consulta. A busca na descrição encontra trechos sem distinção de maiúsculas ou acentos. O filtro considera os dados efetivos da ocorrência após seus ajustes, e o período seguinte ou anterior conserva os filtros. **Limpar filtros** mantém o período em consulta.
+- Filtros inválidos ou de itens que já não existem no espaço são ignorados. Se os filtros não encontrarem registros, a tela informa o resultado e oferece uma forma de limpar os filtros. A sessão e as políticas de isolamento continuam sendo aplicadas antes de ler os dados. Exclusões, pontuais ou de uma série, pedem confirmação.
+
+## Tipos de lançamento
+
+- A seção **Tipos de lançamento**, em **Configurações**, lista os tipos de despesas e receitas com seu estado. É possível cadastrar, renomear, ativar, desativar e excluir tipos. A natureza pode ser alterada enquanto o tipo estiver sem vínculos. Excluir um tipo em uso é bloqueado no banco para preservar o histórico. Desativá-lo o retira das novas seleções e mantém sua identificação nos lançamentos, nas séries e nos filtros do Extrato.
+- Após a escolha de **Receita** ou **Despesa**, o cadastro oferece apenas os tipos ativos daquela natureza. A troca de natureza limpa um tipo incompatível. Ao editar uma ocorrência, seu tipo desativado ainda pode ser mantido. Novos vínculos com tipos desativados, de outra natureza ou de outra conta são rejeitados pelo banco. Tipo, categoria e modalidade são classificações independentes.
+- O nome deve ter de um a 72 caracteres. Nomes iguais dentro da mesma natureza são rejeitados, mesmo com diferenças de maiúsculas, minúsculas e espaços nas pontas. O mesmo nome pode existir como receita e despesa. Nomes e vínculos inválidos recebem mensagens no formulário.
+- O primeiro acesso cria **Fixa**, **Variável**, **Eventual**, **Investimento** e **Outros** para despesas, e **Salário**, **Renda extra**, **Comissão**, **Rendimentos** e **Outros** para receitas. Os tipos iniciais têm as mesmas regras de personalização que os demais.
+
+## Categorias
+
+- **Configurações → Categorias** permite editar o nome, a cor, o ícone e o uso em receitas, despesas ou ambas. O primeiro acesso cadastra as categorias sugeridas, com cor e ícone editáveis. O Extrato e o Dashboard exibem a identificação da categoria com o ícone e a cor escolhidos.
+- Nomes iguais com diferenças apenas de maiúsculas, minúsculas ou espaços nas pontas são considerados duplicados quando os usos se sobrepõem. Uma categoria **Ambas** ocupa os dois usos. O mesmo nome pode existir em uma categoria só de receita e outra só de despesa.
+- Novos lançamentos oferecem apenas categorias ativas compatíveis com a natureza escolhida. Ao editar um lançamento, uma categoria desativada já vinculada pode ser mantida. Categorias desativadas continuam no histórico e nos filtros. A ampliação de uso é permitida. A redução é bloqueada quando for incompatível com uma movimentação já vinculada.
+- Categorias sem vínculos podem ser excluídas diretamente. Para categorias em uso, o usuário pode desativar ou escolher uma substituta ativa e compatível com todas as movimentações vinculadas. Após confirmação, a substituição atualiza os vínculos de lançamentos e ajustes de série e exclui a antiga numa única transação. Valores, datas, modalidades e demais campos financeiros são preservados.
+- O servidor e o banco validam propriedade, situação, natureza e dados de aparência. Erros de duplicidade, categoria indisponível ou destino incompatível recebem mensagens no formulário sem modificar o histórico.
+
+## Configurações
+
+- **Configurações** é a entrada para as preferências do espaço pessoal e oferece navegação para **Perfil do usuário**, **Aparência**, **Categorias**, **Tipos de lançamento**, **Conta e segurança** e **Sair**. Tema, cor, opacidade e imagem de fundo ficam juntos em **Aparência**.
+- O perfil mostra nome, e-mail e foto da conta autenticada. Quando a conta está vinculada ao Google, o nome e a foto usam os dados do perfil trazidos pelo login. O e-mail vem da identidade da conta no Supabase Auth. Se um campo estiver ausente, a tela indica isso. Se a foto não estiver disponível ou tiver falha de carregamento, a interface apresenta as iniciais ou um ícone de perfil.
+- **Conta e segurança** mostra os métodos vinculados e o estado da verificação do e-mail com base na sessão autenticada. **Sair** encerra a sessão neste dispositivo e retorna ao login. Uma falha mantém o usuário em Configurações e exibe uma mensagem na seção **Sair**.
+- O perfil é somente leitura. Nome, e-mail e foto não são editados no Fluxo e acompanham os dados da autenticação.
+- A sessão é validada no servidor antes de ler as configurações. Nome e foto são usados para exibição. O acesso ao espaço financeiro continua derivado do identificador autenticado do usuário.
+
+## Personalização da aparência
+
+Cada conta tem preferências visuais próprias, gravadas no espaço pessoal do Supabase. Elas são lidas no servidor a cada página privada, por isso acompanham o usuário em qualquer dispositivo e voltam automaticamente após o login. A preferência de **Ocultar valores** continua sendo deste navegador.
+
+### Tema
+
+- Os temas disponíveis são **Escuro** e **Claro**. Uma conta nova começa no tema escuro. Contas que usavam a opção antiga "seguir o dispositivo" passam para o escuro.
+- O cabeçalho do Dashboard, do Extrato e de Configurações tem um botão de alternância rápida. Ele mostra o sol no tema escuro, para ativar o claro, e a lua no tema claro, para ativar o escuro. O rótulo acessível informa o tema que será ativado.
+- Em **Configurações → Aparência**, o mesmo tema pode ser escolhido num seletor de duas opções operável por teclado.
+
+### Cor principal
+
+- Seis cores predefinidas aparecem em seletores circulares lado a lado: **Verde-limão** (`#a3e635`, padrão), **Esmeralda**, **Azul**, **Violeta**, **Rosa** e **Laranja**. Ao lado delas, um seletor circular de cor personalizada aceita qualquer cor. Cada opção tem nome acessível, e a escolhida fica marcada.
+- A cor é aplicada aos elementos de destaque: botões principais, item ativo da navegação, marca do Fluxo no cabeçalho e seleções. Os indicadores financeiros mantêm as cores próprias de receita, despesa e saldo.
+- O texto sobre a cor principal usa preto ou branco, o que tiver mais contraste. Quando a cor aparece como texto, ela é escurecida no tema claro ou clareada no escuro até atingir contraste de pelo menos 4,5:1 com o fundo dos cards.
+- Contas que mantinham a cor padrão anterior (`#19654c`) passam para o verde-limão.
+
+### Transparência dos cards
+
+- Um controle deslizante ajusta, de 1 em 1 ponto, a opacidade do fundo dos cards entre 40% e 100%. O mínimo de 40% preserva a leitura sobre imagens. O padrão é 100%, e **Restaurar padrão** volta a esse valor.
+- Somente a cor de fundo dos cards muda. Textos, ícones, valores e bordas continuam opacos.
+
+### Gravação automática
+
+- Tema, cor e transparência mudam a interface no mesmo instante e são gravados automaticamente, sem botão de salvar. Mudanças seguidas, como arrastar o controle, são agrupadas numa única gravação depois de uma pausa curta.
+- A seção **Aparência** informa **Salvando…** e **Preferências salvas**. Se a gravação falhar, a interface volta aos últimos valores salvos e mostra uma mensagem em português, perto do controle usado.
+
+### Imagem de fundo
+
+- O usuário escolhe uma imagem da galeria ou do dispositivo. O navegador lê a imagem, reduz o maior lado para até 2560 px e a converte para JPEG de até 2 MB antes do envio. Arquivos que o navegador não consegue ler recebem uma mensagem de erro.
+- Antes de aplicar, a imagem aparece numa prévia e também como fundo da página atual. **Aplicar como fundo** envia e grava a imagem. **Cancelar** descarta a prévia sem alterar o fundo salvo.
+- Com uma imagem salva, a seção mostra sua miniatura, permite trocá-la pelo mesmo fluxo e oferece **Remover imagem**. Após confirmação, a remoção apaga o arquivo e restaura o fundo padrão do tema.
+- A imagem cobre toda a área visível, centralizada e sem distorção, em telas pequenas e grandes. O fundo fica fixo atrás do conteúdo, com uma camada da cor do tema para preservar a leitura.
+- O arquivo fica no bucket privado `personal-backgrounds`, em `<UUID do dono>/background`. O servidor confere tipo, tamanho e assinatura do arquivo. A leitura passa por `/configuracoes/fundo`, que exige sessão e responde sem cache compartilhado. A política de Storage impede ler, gravar ou apagar a imagem de outra conta.
+
+### Critérios de aceitação da aparência
+
+- Numa conta nova, o primeiro acesso abre no tema escuro com o verde-limão.
+- O botão sol/lua troca o tema na hora. Ao recarregar a página ou entrar em outro dispositivo, o tema escolhido é mantido.
+- Escolher uma predefinição ou uma cor personalizada muda imediatamente os destaques, e o texto sobre a cor continua legível nos dois temas.
+- Arrastar o controle de transparência atualiza os cards em tempo real, e a prévia mostra o efeito sobre a imagem. **Restaurar padrão** volta a 100%. O valor é salvo sem clique adicional.
+- Enviar, trocar e remover a imagem funciona. Cancelar a prévia preserva o fundo anterior. Uma imagem de outra conta continua inacessível.
+- Valores fora das regras são rejeitados pelo servidor e pelo banco. Uma falha de rede ou de gravação mostra a mensagem e restaura os valores salvos.
+
+## Publicação e verificação
+
+Após aprovação, aplique a migração do Supabase antes de publicar o Next.js. A página privada depende das tabelas e do bucket definidos nela. A conexão administrativa do Prisma fica fora das consultas desse módulo. As páginas e ações usam o cliente Supabase com a sessão do usuário, e o banco valida a propriedade com `auth.uid()`.
+
+Os testes SQL em `supabase/tests/` usam identidades fictícias em transações revertidas. Execute-os em uma instância isolada com o schema do Supabase e a migração aplicada. Para a validação final do deploy, entre com duas contas Google de teste em navegadores ou perfis distintos, crie registros e aparência diferentes em cada um, reabra o navegador e confirme que cada pessoa vê apenas o próprio espaço. Encerre a sessão de uma conta e confira que a outra continua ativa.

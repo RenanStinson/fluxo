@@ -35,6 +35,7 @@ yarn-error.log*
 
 # Prisma Client
 /generated/prisma/
+/supabase/.temp/
 
 # vercel
 .vercel

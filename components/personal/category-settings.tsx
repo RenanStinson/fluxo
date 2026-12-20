@@ -1,0 +1,137 @@
+"use client";
+
+import { useId, useState } from "react";
+import { ChevronDown } from "lucide-react";
+import { Card, CardContent, CardHeader } from "@/components/ui/card";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { NativeSelect, NativeSelectOption } from "@/components/ui/native-select";
+import { replaceCategory, saveCategory, setCategoryStatus } from "@/lib/personal/actions";
+import { categoryIcons, categoryUsages, type Category } from "@/lib/personal/model";
+import { ActionForm } from "./action-form";
+import { CategoryMark } from "./category-mark";
+import { DeleteForm } from "./financial-forms";
+
+const defaultColor = "#19654c";
+type Notice = (message: string) => void;
+
+function CategoryForm({ category, onSaved }: { category?: Category; onSaved: Notice }) {
+  const prefix = useId();
+  const [color, setColor] = useState(category?.color ?? defaultColor);
+  const [icon, setIcon] = useState<Category["icon"]>(category?.icon ?? "other");
+  return <ActionForm action={async (form) => {
+    const result = await saveCategory(form);
+    if (!result.ok) return result;
+    if (!category) {
+      setColor(defaultColor);
+      setIcon("other");
+    }
+    onSaved(result.message);
+    return { ...result, message: "" };
+  }} label={category ? "Salvar categoria" : "Adicionar categoria"} reset={!category}>
+    {category && <input type="hidden" name="id" value={category.id} />}
+    <div className="space-y-1.5">
+      <Label htmlFor={prefix + "-name"}>Nome da categoria</Label>
+      <Input id={prefix + "-name"} name="name" defaultValue={category?.name} maxLength={72} required />
+    </div>
+    <div className="space-y-1.5">
+      <Label htmlFor={prefix + "-usage"}>Utilização</Label>
+      <NativeSelect id={prefix + "-usage"} name="usage_scope" defaultValue={category?.usage_scope ?? "expense"} required>
+        {Object.entries(categoryUsages).map(([value, name]) => <NativeSelectOption key={value} value={value}>{name}</NativeSelectOption>)}
+      </NativeSelect>
+    </div>
+    <div className="flex flex-wrap items-end gap-3">
+      <div className="space-y-1.5">
+        <Label htmlFor={prefix + "-color"}>Cor</Label>
+        <Input id={prefix + "-color"} name="color" type="color" value={color}
+          onChange={(event) => setColor(event.target.value)} className="w-16" />
+      </div>
+      <div className="min-w-0 space-y-1.5">
+        <Label htmlFor={prefix + "-icon"}>Ícone</Label>
+        <NativeSelect id={prefix + "-icon"} name="icon" value={icon}
+          onChange={(event) => setIcon(event.target.value as Category["icon"])}>
+          {Object.entries(categoryIcons).map(([value, name]) => <NativeSelectOption key={value} value={value}>{name}</NativeSelectOption>)}
+        </NativeSelect>
+      </div>
+      <div className="pb-1.5"><CategoryMark category={{ color, icon }} /></div>
+    </div>
+  </ActionForm>;
+}
+
+function CategoryReplacement({ category, categories, onSaved }: {
+  category: Category; categories: Category[]; onSaved: Notice;
+}) {
+  const prefix = useId();
+  const [target, setTarget] = useState("");
+  const options = categories.filter((item) => item.id !== category.id && item.active);
+  if (!options.length) return null;
+  const replacement = options.find((option) => option.id === target);
+  return <details className="border-t pt-3">
+    <summary className="cursor-pointer text-sm font-medium">Substituir categoria</summary>
+    <div className="mt-2 [&_[data-slot=native-select-wrapper]]:w-full">
+      <ActionForm action={async (form) => {
+        const result = await replaceCategory(form);
+        if (result.ok) onSaved(result.message);
+        return result;
+      }} label="Substituir e excluir" disabled={!replacement}
+        confirm={`Transferir os vínculos de ${category.name} para ${replacement?.name ?? "a categoria selecionada"} e excluir ${category.name}? Os valores serão preservados.`}>
+        <input type="hidden" name="id" value={category.id} />
+        <div className="space-y-1.5">
+          <Label htmlFor={prefix + "-replacement"}>Categoria substituta</Label>
+          <NativeSelect id={prefix + "-replacement"} name="replacement" value={target}
+            onChange={(event) => setTarget(event.target.value)} aria-describedby={prefix + "-hint"} required>
+            <NativeSelectOption value="" disabled>Selecione a substituta</NativeSelectOption>
+            {options.map((item) => <NativeSelectOption key={item.id} value={item.id}>
+              {item.name} ({categoryUsages[item.usage_scope]})
+            </NativeSelectOption>)}
+          </NativeSelect>
+          <p id={prefix + "-hint"} className="text-sm text-muted-foreground">Escolha uma categoria compatível com as movimentações vinculadas.</p>
+        </div>
+      </ActionForm>
+    </div>
+  </details>;
+}
+
+export function CategorySettings({ categories }: { categories: Category[] }) {
+  const [notice, setNotice] = useState("");
+  return <Card id="categorias" className="scroll-mt-4 lg:col-span-2">
+    <CardHeader><h2 className="text-lg font-semibold">Categorias</h2></CardHeader>
+    <CardContent className="space-y-5">
+      <div className="max-w-sm"><CategoryForm onSaved={setNotice} /></div>
+      <p role="status" className={notice ? "text-sm text-positive" : "sr-only"}>{notice}</p>
+      <div className="grid items-start gap-4 sm:grid-cols-2 lg:grid-cols-3">
+        {Object.entries(categoryUsages).map(([usage, heading]) => {
+          const items = categories.filter((item) => item.usage_scope === usage);
+          return <section key={usage} className="min-w-0 space-y-2" aria-labelledby={`categorias-${usage}`}>
+            <h3 id={`categorias-${usage}`} className="font-semibold">{heading}</h3>
+            {!items.length && <p className="text-sm text-muted-foreground">Nenhuma categoria cadastrada.</p>}
+            {items.map((item) => <details key={item.id} className="group rounded-md border">
+              <summary className="flex min-h-11 cursor-pointer items-center gap-2 rounded-md px-3 py-2 focus-visible:outline-2 focus-visible:outline-ring">
+                <CategoryMark category={item} />
+                <span className="min-w-0 flex-1 break-words font-medium">{item.name}</span>
+                {!item.active && <span className="text-xs text-muted-foreground">Desativada</span>}
+                <ChevronDown className="size-4 shrink-0 group-open:rotate-180" aria-hidden="true" />
+              </summary>
+              <div className="space-y-3 border-t p-3">
+                <CategoryForm key={`${item.name}:${item.usage_scope}:${item.color}:${item.icon}`} category={item} onSaved={setNotice} />
+                <div className="flex flex-wrap items-start gap-3">
+                  <ActionForm action={async (form) => {
+                    const result = await setCategoryStatus(form);
+                    if (result.ok) setNotice(result.message);
+                    return result.ok ? { ...result, message: "" } : result;
+                  }} label={item.active ? "Desativar" : "Ativar"}>
+                    <input type="hidden" name="id" value={item.id} />
+                    <input type="hidden" name="active" value={String(!item.active)} />
+                  </ActionForm>
+                  <DeleteForm id={item.id} kind="category" label="Excluir categoria" onSaved={setNotice}
+                    confirm={`Excluir a categoria ${item.name}?`} />
+                </div>
+                <CategoryReplacement category={item} categories={categories} onSaved={setNotice} />
+              </div>
+            </details>)}
+          </section>;
+        })}
+      </div>
+    </CardContent>
+  </Card>;
+}
