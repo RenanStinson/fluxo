@@ -1,55 +1,56 @@
 import type { ReactNode } from "react";
-import Link from "next/link";
-import { Button } from "@/components/ui/button";
+import { Skeleton } from "@/components/ui/skeleton";
 import type { readAppearance } from "@/lib/personal/data";
 import { AppearanceProvider } from "./appearance-provider";
-import { AppearanceStatus, ThemeToggle } from "./theme-toggle";
+import { BottomNavigation, WorkspaceHeader } from "./workspace-navigation";
 
-export function WorkspaceFrame({ appearance, email, section = "dashboard", month, children }: {
+const frameClass = "workspace relative isolate min-h-dvh px-3 pt-3 pb-[calc(6rem+env(safe-area-inset-bottom))]"
+  + " sm:px-6 sm:pt-6 md:px-8 md:pb-8";
+
+/** Shared private frame: appearance, header, bottom menu. Kept mounted by the (espaco) layout. */
+export function WorkspaceFrame({ appearance, email, children }: {
   appearance: Awaited<ReturnType<typeof readAppearance>>;
   email?: string;
-  section?: "dashboard" | "statement" | "settings";
-  month?: string;
   children: ReactNode;
 }) {
-  const period = month ? `?mes=${month}` : "";
-  const navigation = [
-    { section: "dashboard", href: "/dashboard" + period, label: "Dashboard" },
-    { section: "statement", href: "/extrato" + period, label: "Extrato" },
-    { section: "settings", href: "/configuracoes", label: "Configurações" },
-  ];
-  const title = { dashboard: "Seu espaço pessoal", statement: "Extrato", settings: "Configurações" }[section];
   const { backgroundVersion, theme, accent_color, card_opacity } = appearance;
-
   return (
     <AppearanceProvider appearance={{ theme, accent_color, card_opacity }} backgroundVersion={backgroundVersion ?? undefined}
-      className="workspace relative isolate min-h-screen px-4 py-6 sm:px-8">
-      <div className="mx-auto max-w-6xl space-y-6">
-        <header className="rounded-xl border bg-background px-5 py-4 sm:flex sm:items-center sm:justify-between">
-          <div className="min-w-0">
-            <p className="text-sm font-semibold tracking-widest text-highlight">FLUXO</p>
-            <h1 className="mt-1 text-2xl font-semibold tracking-tight sm:text-3xl">
-              {title}
-            </h1>
-            {email && <p className="mt-1 break-all text-sm text-muted-foreground">{email}</p>}
-          </div>
-          <div className="mt-3 space-y-1 sm:mt-0 sm:text-right">
-            <div className="flex flex-wrap items-center gap-2 sm:justify-end">
-              <nav aria-label="Espaço pessoal" className="flex flex-wrap gap-2">
-                {navigation.map((item) => <Button key={item.section} asChild size="sm"
-                  variant={section === item.section ? "default" : "outline"}>
-                  <Link href={item.href} prefetch={false} aria-current={section === item.section ? "page" : undefined}>
-                    {item.label}
-                  </Link>
-                </Button>)}
-              </nav>
-              <ThemeToggle />
-            </div>
-            <AppearanceStatus source="header" quiet />
-          </div>
-        </header>
+      className={frameClass}>
+      <div className="mx-auto max-w-6xl space-y-4 sm:space-y-6">
+        <WorkspaceHeader email={email} />
         {children}
       </div>
+      <BottomNavigation />
     </AppearanceProvider>
+  );
+}
+
+/** Placeholder of the whole frame while the session and preferences load (dark is the default theme). */
+export function WorkspaceFrameSkeleton() {
+  return (
+    <main className={frameClass} data-theme="dark" aria-busy="true">
+      <div className="mx-auto max-w-6xl space-y-4 sm:space-y-6">
+        <div className="rounded-xl border bg-background px-4 py-4"><Skeleton className="h-3 w-14" /><Skeleton className="mt-2 h-7 w-48" /></div>
+        <PageSkeleton />
+      </div>
+    </main>
+  );
+}
+
+export function PageSkeleton({ label = "Carregando…" }: { label?: string }) {
+  return (
+    <div role="status" aria-live="polite" className="space-y-4 sm:space-y-6">
+      <span className="sr-only">{label}</span>
+      <div className="space-y-4 rounded-xl border bg-card p-4 sm:p-6">
+        <Skeleton className="h-6 w-40" />
+        <div className="grid gap-3 sm:grid-cols-3">
+          {[0, 1, 2].map((item) => <Skeleton key={item} className="h-20" />)}
+        </div>
+      </div>
+      <div className="space-y-3 rounded-xl border bg-card p-4 sm:p-6">
+        {[0, 1, 2, 3].map((item) => <Skeleton key={item} className="h-12" />)}
+      </div>
+    </div>
   );
 }

@@ -24,7 +24,7 @@ Os cookies persistem entre aberturas do navegador enquanto a sessão estiver vá
 
 - O dashboard em `/dashboard` abre no mês atual de São Paulo quando o endereço não indica um período. Os controles **Anterior**, **Seguinte** e **Mês de referência** mudam o mês e o ano. Um período inválido volta ao mês atual.
 - O total de receitas e o total de despesas somam as ocorrências do período em centavos. O saldo é a diferença entre os dois totais. Sem ocorrências, os três indicadores mostram R$ 0,00. O saldo positivo e o negativo recebem cores e rótulos distintos.
-- O dashboard lista até cinco ocorrências, da data mais recente para a mais antiga, com categoria, tipo, direção e frequência. **Ver todos** abre o extrato do mesmo mês. O extrato reúne a lista completa e os formulários para gerenciar os lançamentos. Categorias e tipos são gerenciados em **Configurações**. Após gravar uma alteração, os indicadores e o extrato usam os dados atualizados. A página não inclui controle de limite financeiro.
+- O dashboard lista até cinco ocorrências, da data mais recente para a mais antiga, com categoria, tipo, direção e frequência. **Ver todos** abre o extrato do mesmo mês. O extrato reúne a lista completa e as ações para editar e excluir os lançamentos. A inclusão fica na tela **Novo lançamento**. Categorias e tipos são gerenciados em **Configurações**. Após gravar uma alteração, os indicadores e o extrato usam os dados atualizados. A página não inclui controle de limite financeiro.
 - **Ocultar valores** mascara os três indicadores e os valores da lista, inclusive o destaque que indicaria o sinal do saldo. A escolha é gravada neste navegador para a conta autenticada e é mantida durante a navegação mensal e após atualizar a página.
 
 ## Página inicial pública
@@ -33,6 +33,7 @@ A rota `/` apresenta o Fluxo, os benefícios do resumo mensal, a projeção de r
 
 ## Cadastro de lançamentos
 
+- O cadastro fica na tela **Novo lançamento** (`/lancamentos/novo`), aberta pelo menu principal e pelo Dashboard com a competência em consulta. Após salvar, o formulário fica pronto para outro lançamento e oferece o extrato daquele mês.
 - **Despesa** e **Receita** iniciam o formulário. Após a escolha, aparecem valor, descrição, tipo, categoria, modalidade e competência. Parcelas são solicitadas apenas na modalidade parcelada.
 - Receitas podem ser únicas ou recorrentes mensais. Despesas também podem ser parceladas mensalmente. O usuário gerencia os tipos por natureza e pode deixar tipo e categoria em branco.
 - Valor positivo em reais, descrição, natureza, modalidade e competência são obrigatórios. A competência é informada como mês e ano. O primeiro dia é usado internamente como representação do mês, sem significado de vencimento.
@@ -91,6 +92,35 @@ A rota `/` apresenta o Fluxo, os benefícios do resumo mensal, a projeção de r
 - **Conta e segurança** mostra os métodos vinculados e o estado da verificação do e-mail com base na sessão autenticada. **Sair** encerra a sessão neste dispositivo e retorna ao login. Uma falha mantém o usuário em Configurações e exibe uma mensagem na seção **Sair**.
 - O perfil é somente leitura. Nome, e-mail e foto não são editados no Fluxo e acompanham os dados da autenticação.
 - A sessão é validada no servidor antes de ler as configurações. Nome e foto são usados para exibição. O acesso ao espaço financeiro continua derivado do identificador autenticado do usuário.
+
+## Navegação e experiência de uso
+
+O Fluxo é desenhado primeiro para o celular e se adapta a tablets e computadores.
+
+### Menu principal
+
+- As páginas privadas compartilham um layout. O cabeçalho, o menu e as preferências de aparência permanecem montados durante a navegação, e só o conteúdo da página muda.
+- Em telas menores que 768 px, uma barra inferior fixa oferece **Início**, **Extrato**, **Novo lançamento** e **Configurações**. **Novo lançamento** fica no centro da barra, num botão circular maior, na cor principal. Os itens têm pelo menos 48 px de altura e respeitam a área segura da tela.
+- A partir de 768 px, os mesmos destinos ficam no cabeçalho, com **Novo lançamento** como botão principal. O item da página atual é marcado com `aria-current`.
+- Os links do menu levam a competência em consulta (`?mes=AAAA-MM`). Por isso o mês escolhido acompanha a navegação entre Início, Extrato, Novo lançamento e Configurações.
+
+### Comportamento responsivo
+
+- Nenhuma tela deve ter rolagem horizontal entre 320 px e 1440 px. Os comandos principais ficam ao alcance do polegar.
+- O campo de valor abre o teclado decimal. Quantidade de parcelas e anos abrem o teclado numérico.
+- A página se ajusta ao teclado virtual (`interactive-widget=resizes-content`). Enquanto um campo de texto está em foco, a barra inferior é recolhida, e os campos deixam margem ao rolar para o foco, de modo que o teclado não cubra o campo nem o botão de confirmação.
+- A troca de mês e os filtros navegam sem recarregar a página inteira. As gravações atualizam os dados por Server Actions.
+- Ao trocar de tela, o conteúdo aparece com uma transição curta de opacidade e deslocamento, sem mover o cabeçalho nem a barra inferior. Com `prefers-reduced-motion`, as animações são desligadas.
+- O carregamento das páginas mostra um esqueleto no tema do usuário. Os itens do menu indicam a navegação em andamento. Botões de gravação mostram o estado de envio e ficam bloqueados até a resposta.
+
+## Integridade financeira
+
+- Valores são inteiros em centavos no formulário, no servidor e no banco. A conversão do texto digitado é feita por manipulação de dígitos, sem multiplicar números de ponto flutuante. A formatação usa BRL em português do Brasil.
+- O mês atual é calculado no fuso America/Sao_Paulo. A competência é mês/ano. Internamente ela é guardada como o primeiro dia do mês, e o banco rejeita outros dias.
+- Cada lançamento gera no máximo uma ocorrência por competência, calculada a partir da regra salva. Consultar vários períodos não cria registros. Parcelas só aparecem entre a primeira e a última competência do plano, e recorrências só a partir da competência inicial.
+- Dashboard e Extrato usam o mesmo cálculo mensal. Toda gravação revalida as duas páginas.
+- Alterações que valem "deste mês em diante" e encerramentos preservam as competências anteriores.
+- Um parcelamento é um único registro com total e quantidade. As parcelas são derivadas dele, por isso não há gravação parcial. Alterações de séries e a substituição de categorias rodam numa única função transacional do banco.
 
 ## Personalização da aparência
 

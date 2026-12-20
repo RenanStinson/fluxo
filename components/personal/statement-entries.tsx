@@ -84,7 +84,8 @@ function SeriesMutationForm({ series, occurrence, month, categories, types, edit
       {entirePlan && <>
         <div className="space-y-1.5">
           <Label htmlFor={prefix + "-quantity"}>Quantidade de parcelas</Label>
-          <Input id={prefix + "-quantity"} name="installment_count" type="number" min={2} step={1} required
+          <Input id={prefix + "-quantity"} name="installment_count" type="text" inputMode="numeric" pattern="[0-9]*"
+            autoComplete="off" enterKeyHint="done" required
             value={quantity} onChange={(event) => setQuantity(event.target.value)} aria-invalid={invalidQuantity || undefined}
             aria-describedby={invalidQuantity ? prefix + "-quantity-error" : undefined} />
           {invalidQuantity && <p id={prefix + "-quantity-error"} role="alert" className="text-sm text-negative">

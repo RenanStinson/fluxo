@@ -85,3 +85,45 @@ body, .workspace {
 .workspace :is([data-slot="input"], [data-slot="native-select"]) {
   background-color: var(--background);
 }
+
+/* Navigation: header and bottom menu stay still while the page content changes. */
+.workspace-header { view-transition-name: workspace-header; }
+.workspace-bottom-nav { view-transition-name: workspace-bottom-nav; }
+
+::view-transition { pointer-events: none; }
+::view-transition-group(workspace-header),
+::view-transition-group(workspace-bottom-nav) { animation: none; z-index: 100; }
+::view-transition-old(workspace-header),
+::view-transition-old(workspace-bottom-nav) { display: none; }
+::view-transition-new(workspace-header),
+::view-transition-new(workspace-bottom-nav) { animation: none; }
+
+::view-transition-old(.page-exit) { animation: 120ms ease-out both page-fade reverse; }
+::view-transition-new(.page-enter) {
+  animation: 200ms ease-out 80ms both page-fade, 280ms ease-out both page-rise;
+}
+
+@keyframes page-fade { from { opacity: 0; } to { opacity: 1; } }
+@keyframes page-rise { from { transform: translateY(8px); } to { transform: translateY(0); } }
+
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-old(*),
+  ::view-transition-new(*),
+  ::view-transition-group(*) {
+    animation-duration: 0s !important;
+    animation-delay: 0s !important;
+  }
+}
+
+/* Pending navigation hint inside menu links (useLinkStatus). */
+.nav-pending { opacity: 0; background-color: currentColor; transition: opacity 150ms; }
+.nav-pending[data-pending="true"] { opacity: 0.7; animation: nav-pulse 900ms ease-in-out infinite; }
+@keyframes nav-pulse { 50% { opacity: 0.2; } }
+
+/* Virtual keyboard: fields keep room above the keyboard and the bottom menu steps aside while typing. */
+.workspace :is(input, select, textarea, button) { scroll-margin-block: 5rem 7rem; }
+
+@media (max-width: 767px) {
+  .workspace:has(:is(input:not([type="radio"], [type="checkbox"], [type="file"], [type="range"], [type="color"], [type="hidden"]), textarea):focus)
+    .workspace-bottom-nav { display: none; }
+}

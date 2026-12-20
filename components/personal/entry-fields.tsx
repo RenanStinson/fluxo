@@ -38,7 +38,7 @@ export function EntryFields({ prefix, entry, direction, categories, types, amoun
   return <>
     <div className="space-y-1.5">
       <Label htmlFor={prefix + "-amount"}>{total ? "Valor total da compra (R$)" : "Valor (R$)"}</Label>
-      <Input id={prefix + "-amount"} name="amount" inputMode="decimal" placeholder="0,00" value={amount}
+      <Input id={prefix + "-amount"} name="amount" inputMode="decimal" enterKeyHint="next" autoComplete="off" placeholder="0,00" value={amount}
         maxLength={18} aria-invalid={amountError ? true : undefined}
         aria-describedby={amountError ? prefix + "-amount-error" : undefined} required
         onChange={(event) => {

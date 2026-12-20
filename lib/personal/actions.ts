@@ -16,6 +16,7 @@ function saved(message: string): Result {
   revalidatePath("/dashboard");
   revalidatePath("/extrato");
   revalidatePath("/configuracoes");
+  revalidatePath("/lancamentos/novo");
   return { ok: true, message };
 }
 

@@ -1,16 +1,18 @@
 import "server-only";
 
+import { cache } from "react";
 import { requireCurrentUser } from "@/lib/auth/session";
 import type { Appearance, Category, Entry, EntryType, NamedItem, SeriesAdjustment } from "./model";
 
 export const backgroundBucket = "personal-backgrounds";
 
-export async function personalWorkspace() {
+/** Session and workspace of the request, shared by the (espaco) layout and its page. */
+export const personalWorkspace = cache(async () => {
   const context = await requireCurrentUser();
   const { error } = await context.supabase.rpc("ensure_personal_workspace");
   if (error) throw new Error("Não foi possível preparar o espaço pessoal.");
   return context;
-}
+});
 
 export type WorkspaceContext = Awaited<ReturnType<typeof personalWorkspace>>;
 

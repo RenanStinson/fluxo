@@ -1,4 +1,3 @@
-import { Suspense } from "react";
 import { redirect } from "next/navigation";
 import { UserRound } from "lucide-react";
 import { Alert, AlertDescription } from "@/components/ui/alert";
@@ -9,10 +8,11 @@ import { AppearanceSettings } from "@/components/personal/appearance-settings";
 import { BackgroundSettings } from "@/components/personal/background-settings";
 import { CategorySettings } from "@/components/personal/category-settings";
 import { EntryTypeSettings } from "@/components/personal/entry-type-settings";
-import { WorkspaceFrame } from "@/components/personal/workspace-frame";
+import { PageReveal } from "@/components/personal/page-content";
+import { PendingButton } from "@/components/personal/pending-button";
 import { readAccountProfile } from "@/lib/auth/profile";
 import { requireCurrentUser } from "@/lib/auth/session";
-import { personalWorkspace, readAppearance, readCategories, readEntryTypes } from "@/lib/personal/data";
+import { personalWorkspace, readCategories, readEntryTypes } from "@/lib/personal/data";
 
 const sections = [
   { id: "perfil", title: "Perfil do usuário" },
@@ -30,13 +30,13 @@ async function signOut() {
   redirect(error ? "/configuracoes?erro=saida#sair" : "/login");
 }
 
-async function Settings({ searchParams }: PageProps<"/configuracoes">) {
+export default async function SettingsPage({ searchParams }: PageProps<"/configuracoes">) {
   const workspace = await personalWorkspace();
-  const [appearance, categories, types, params] = await Promise.all([
-    readAppearance(workspace), readCategories(workspace), readEntryTypes(workspace), searchParams,
+  const [categories, types, params] = await Promise.all([
+    readCategories(workspace), readEntryTypes(workspace), searchParams,
   ]);
   const profile = readAccountProfile(workspace.user);
-  return <WorkspaceFrame appearance={appearance} section="settings">
+  return <PageReveal>
     <nav aria-label="Seções de configurações" className="flex flex-wrap gap-2">
       {sections.map(({ id, title }) => <Button key={id} asChild variant="outline" size="sm">
         <a href={`#${id}`}>{title}</a>
@@ -84,16 +84,10 @@ async function Settings({ searchParams }: PageProps<"/configuracoes">) {
         <CardHeader><h2 id="sair-titulo" className="text-lg font-semibold">Sair</h2></CardHeader>
         <CardContent className="space-y-3">
           <p className="text-sm text-muted-foreground">Encerre a sessão neste dispositivo.</p>
-          <form action={signOut}><Button type="submit" variant="outline">Sair da conta</Button></form>
+          <form action={signOut}><PendingButton variant="outline" pendingLabel="Saindo…">Sair da conta</PendingButton></form>
           {params.erro === "saida" && <Alert variant="destructive"><AlertDescription>Não foi possível sair. Tente novamente.</AlertDescription></Alert>}
         </CardContent>
       </Card>
     </div>
-  </WorkspaceFrame>;
-}
-
-export default function Preferences(props: PageProps<"/configuracoes">) {
-  return <Suspense fallback={<main className="mx-auto p-8">Carregando configurações…</main>}>
-    <Settings {...props} />
-  </Suspense>;
+  </PageReveal>;
 }

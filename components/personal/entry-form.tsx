@@ -124,7 +124,8 @@ export function EntryForm({ entry, categories, types, month, onSaved }: {
         </div>
         {isInstallment && <div className="space-y-1.5">
           <Label htmlFor={prefix + "-installments"}>Quantidade de parcelas</Label>
-          <Input id={prefix + "-installments"} name="installment_count" type="number" min={2} step={1}
+          <Input id={prefix + "-installments"} name="installment_count" type="text" inputMode="numeric" pattern="[0-9]*"
+            autoComplete="off" enterKeyHint="next"
             value={quantity} onChange={(event) => setQuantity(event.target.value)} required
             aria-invalid={installmentError ? true : undefined}
             aria-describedby={installmentError ? prefix + "-installment-error" : undefined} />
@@ -144,7 +145,8 @@ export function EntryForm({ entry, categories, types, month, onSaved }: {
           </div>
           <div className="space-y-1.5">
             <Label htmlFor={prefix + "-start-year"}>Ano inicial</Label>
-            <Input id={prefix + "-start-year"} type="number" min={1900} max={9999} step={1} value={startYear}
+            <Input id={prefix + "-start-year"} type="text" inputMode="numeric" pattern="(19|[2-9][0-9])[0-9]{2}" maxLength={4}
+              autoComplete="off" value={startYear}
               onChange={(event) => setCompetence(event.target.value + "-" + startMonth)} required />
           </div>
         </div> : <div className="space-y-1.5">
