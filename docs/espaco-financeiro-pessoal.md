@@ -230,6 +230,13 @@ A implementação está concluída quando todos os itens abaixo forem atendidos.
 | Sair pelas configurações | **Configurações > Sair** encerra a sessão deste navegador e volta ao login. |
 | Sem Google Apps Script ou Google Planilhas | Nenhuma dependência, chamada ou referência a essas ferramentas no código. Dados no PostgreSQL do Supabase. |
 
+## Diretriz de implementação
+
+- Antes de implementar, compare a regra com o que já existe em rotas, componentes, módulos de `lib/personal`, tabelas, funções do banco e autenticação. Implemente só o que falta ou o que diverge da regra.
+- Reaproveite os padrões do projeto: componentes do shadcn/ui, Server Actions com validação zod, sessão derivada no servidor, RLS por `user_id` e valores em centavos.
+- Mudanças no banco entram como novas migrações compatíveis com os dados existentes. Converta os valores antigos em vez de apagá-los. Não edite uma migração já aplicada em produção.
+- Mantenha a identidade visual do Fluxo e o escopo financeiro descrito aqui: receitas, despesas, recorrências, parcelas, saldo mensal, extrato, categorias e tipos. Orçamentos, metas, contas bancárias, cartões e investimentos como funcionalidade ficam fora do escopo.
+
 ## Publicação e verificação
 
 Após aprovação, aplique a migração do Supabase antes de publicar o Next.js. A página privada depende das tabelas e do bucket definidos nela. A conexão administrativa do Prisma fica fora das consultas desse módulo. As páginas e ações usam o cliente Supabase com a sessão do usuário, e o banco valida a propriedade com `auth.uid()`.
