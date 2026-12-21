@@ -35,9 +35,12 @@ jobs:
             postgres://*|postgresql://*) ;;
             *) echo "::error title=Segredo inválido::DIRECT_URL deve ser uma URL postgresql:// (conexão de sessão do Supabase, porta 5432)."; exit 1 ;;
           esac
-          cert=$(printf '%s' "$DIRECT_URL" | sed -n 's/.*[?&]sslrootcert=\([^&]*\).*/\1/p')
+          # Only the sslrootcert path is read and shown (never the password). It is decoded (%2F → /) and stripped of
+          # spaces, line breaks and quotes that often come along when the value is pasted.
+          raw=$(printf '%s' "$DIRECT_URL" | tr -d '\r\n' | sed -n 's/.*[?&]sslrootcert=\([^&#]*\).*/\1/p')
+          cert=$(printf '%b' "$(printf '%s' "$raw" | sed 's/%\([0-9A-Fa-f][0-9A-Fa-f]\)/\\x\1/g')" | tr -d "\"' \t")
           if [ -n "$cert" ] && [ ! -f "$cert" ]; then
-            echo "::error title=Certificado não encontrado::O sslrootcert de DIRECT_URL aponta para um arquivo que não está no repositório. Use sslrootcert=prisma/certs/supabase-ca.crt."
+            echo "::error title=Certificado não encontrado::O sslrootcert de DIRECT_URL aponta para \"$cert\", que não está no repositório. Use sslrootcert=prisma/certs/supabase-ca.crt."
             exit 1
           fi
           echo "Segredo DIRECT_URL presente e no formato esperado."
