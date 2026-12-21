@@ -76,7 +76,7 @@ export function MobileSummary({ month, balance, income, expense, forecast, previ
         </form>
       </div>
       <h2 id="saldo-destaque" className="mt-10 text-sm text-white/80">Saldo do mês</h2>
-      <p className="mt-1 text-[2.5rem] leading-none font-medium tracking-tight tabular-nums">
+      <p className="mt-1 text-[clamp(1.75rem,10vw,2.5rem)] leading-none font-medium tracking-tight break-words tabular-nums">
         <FinancialAmount cents={balance} hidden={hidden} />
       </p>
       {!hidden && balance !== 0 && <p className="mt-2 text-sm text-white/80">{balance > 0 ? "Positivo" : "Negativo"}</p>}
@@ -107,13 +107,14 @@ export function IndicatorCard({ label, detail, cents, previous, previousMonth, k
   const id = `indicador-${label.normalize("NFD").replace(/[^a-z]/gi, "").toLowerCase()}`;
   const tone = kind !== "balance" || hidden || cents === 0 ? "" : cents > 0 ? "text-positive" : "text-negative";
   return <section className="relative" aria-labelledby={id}>
-    <Card className={`${dashboardCard} card-notch h-full`}>
+    <Card className={`${dashboardCard} card-notch @container h-full`}>
       <CardHeader className="pr-16 pl-5">
         <h2 id={id} className="text-sm text-muted-foreground">{label}</h2>
         {detail && <p className="text-xs text-muted-foreground">{detail}</p>}
       </CardHeader>
       <CardContent className="space-y-2 px-5">
-        <p className={`flex flex-wrap items-center gap-x-3 gap-y-1 text-3xl font-medium tracking-tight tabular-nums ${tone}`}>
+        {/* Four cards share a row on wide screens: below 19rem of card width the amount steps down a size. */}
+        <p className={`flex flex-wrap items-center gap-x-3 gap-y-1 text-2xl font-medium tracking-tight tabular-nums @[19rem]:text-3xl ${tone}`}>
           <FinancialAmount cents={cents} hidden={hidden} />
           {tone && <Badge variant="outline" className={`text-xs ${tone}`}>{cents > 0 ? "Positivo" : "Negativo"}</Badge>}
         </p>

@@ -184,6 +184,13 @@ O Fluxo é desenhado primeiro para o celular e se adapta a tablets e computadore
 ### Comportamento responsivo
 
 - Nenhuma tela deve ter rolagem horizontal entre 320 px e 1440 px. Os comandos principais ficam ao alcance do polegar.
+- Nada se corta nem se sobrepõe em larguras intermediárias. Os pontos de quebra seguem o espaço que cada bloco tem de fato:
+  - Entre 768 px e 1024 px, o menu do cabeçalho mostra só os ícones. O nome de cada destino continua acessível a leitores de tela e aparece na dica ao passar o mouse. A partir de 1024 px, os nomes voltam a aparecer.
+  - Abaixo de 640 px, o botão **Consultar** da troca de mês vira um ícone de busca, para o campo do mês caber por inteiro.
+  - O saldo em destaque no celular reduz a fonte conforme a largura da tela.
+  - Os valores dos indicadores diminuem um tamanho quando o cartão fica estreito, como nas quatro colunas de telas largas.
+  - A legenda de **Despesas por categoria** fica ao lado da rosca só quando o próprio cartão tem pelo menos 32rem de largura. Em cartões mais estreitos, ela fica abaixo.
+  - Na página inicial, os dois cartões de **Resumo** só se sobrepõem em colagem a partir de 1024 px. Abaixo disso, ficam empilhados. Os cartões da prévia de recorrências encolhem com o espaço disponível.
 - O campo de valor abre o teclado decimal. Quantidade de parcelas e anos abrem o teclado numérico.
 - A página se ajusta ao teclado virtual (`interactive-widget=resizes-content`). Enquanto um campo de texto está em foco, a barra inferior é recolhida, e os campos deixam margem ao rolar para o foco, de modo que o teclado não cubra o campo nem o botão de confirmação.
 - A troca de mês e os filtros navegam sem recarregar a página inteira. As gravações atualizam os dados por Server Actions.

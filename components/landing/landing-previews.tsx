@@ -114,11 +114,11 @@ export function UpcomingEntriesPreview() {
 export function SeriesPreview() {
   return (
     <div className="relative h-52" aria-hidden="true">
-      <Card className={cn(styles.greenCard, "absolute bottom-[-1.5rem] left-0 w-60 gap-3 rounded-3xl border-0 py-5 text-white shadow-lg")}>
+      <Card className={cn(styles.greenCard, "absolute bottom-[-1.5rem] left-0 w-[min(15rem,85%)] gap-3 rounded-3xl border-0 py-5 text-white shadow-lg")}>
         <CardHeader className="px-5"><Repeat className="size-5" /><CardTitle className="text-sm">Internet</CardTitle></CardHeader>
         <CardContent className="px-5 text-sm"><p className="text-lg font-semibold">R$ 120,00</p><p className="text-white/85">Todo mês, sem data final</p></CardContent>
       </Card>
-      <Card className={cn(styles.passCard, "absolute top-0 right-[-1rem] w-64 gap-3 rounded-3xl border-white/60 py-5 text-[#10241c] sm:right-4")}>
+      <Card className={cn(styles.passCard, "absolute top-0 right-[-1rem] w-[min(16rem,85%)] gap-3 rounded-3xl border-white/60 py-5 text-[#10241c] sm:right-4")}>
         <CardHeader className="px-5"><CalendarClock className="size-5" /><CardTitle className="text-sm">Notebook</CardTitle></CardHeader>
         <CardContent className="px-5 text-sm"><p className="text-lg font-semibold">R$ 420,00</p><p className="text-[#3c5446]">Parcela 3 de 10</p></CardContent>
       </Card>

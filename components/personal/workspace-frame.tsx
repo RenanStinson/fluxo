@@ -34,7 +34,7 @@ export function WorkspaceFrameSkeleton() {
         <div className="space-y-4 sm:space-y-6">
           <div className="flex items-center justify-between">
             <Skeleton className="h-12 w-32 rounded-full" />
-            <Skeleton className="hidden h-12 w-[28rem] rounded-full md:block" />
+            <Skeleton className="hidden h-12 w-44 rounded-full md:block lg:w-[33rem]" />
             <div className="flex gap-2"><Skeleton className="size-12 rounded-full" /><Skeleton className="size-12 rounded-full" /></div>
           </div>
           <Skeleton className="h-9 w-52" />

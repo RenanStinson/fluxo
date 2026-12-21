@@ -61,16 +61,17 @@ export function WorkspaceHeader({ profile }: { profile: HeaderProfile }) {
           text-lg font-semibold tracking-tight outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50`}>
           <BrandMark />Fluxo
         </Link>
+        {/* Between md and lg the four labels do not fit beside the brand and the account buttons: icons only there. */}
         <nav aria-label="Espaço pessoal" className="hidden md:block">
           <ul className={`${surface} flex items-center gap-1 rounded-full p-1.5`}>
             {destinations.map(({ path, label, icon: Icon, primary }) => {
               const active = current?.path === path;
               return <li key={path}>
                 <Button asChild size="sm" variant={active ? "default" : "ghost"}
-                  className={`h-9 px-4 ${active ? "" : "text-muted-foreground hover:text-foreground"} ${primary && !active ? "text-highlight" : ""}`}>
-                  <Link href={href(path)} aria-current={active ? "page" : undefined} className="relative">
-                    <Icon aria-hidden="true" />{label}
-                    <PendingHint className="nav-pending absolute inset-x-4 bottom-0.5 h-0.5 rounded-full" />
+                  className={`h-9 px-3 lg:px-4 ${active ? "" : "text-muted-foreground hover:text-foreground"} ${primary && !active ? "text-highlight" : ""}`}>
+                  <Link href={href(path)} aria-current={active ? "page" : undefined} title={label} className="relative">
+                    <Icon aria-hidden="true" /><span className="sr-only lg:not-sr-only">{label}</span>
+                    <PendingHint className="nav-pending absolute inset-x-3 bottom-0.5 lg:inset-x-4 h-0.5 rounded-full" />
                   </Link>
                 </Button>
               </li>;

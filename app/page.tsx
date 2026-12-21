@@ -149,11 +149,12 @@ export default function LandingPage() {
               <StartButton>Experimentar o Fluxo</StartButton>
             </Reveal>
             <figure className="grid gap-3">
-              <div className="relative grid gap-4 md:block md:h-[26rem]">
-                <Reveal className="md:absolute md:top-0 md:right-0 md:w-[20rem]"><BalanceChartPreview /></Reveal>
-                <Reveal className="md:absolute md:bottom-0 md:left-0 md:z-10 md:w-[20rem]"><UpcomingEntriesPreview /></Reveal>
+              {/* Overlapping collage only from lg: in the narrower md column the two cards would cover each other. */}
+              <div className="relative grid gap-4 lg:block lg:h-[26rem]">
+                <Reveal className="lg:absolute lg:top-0 lg:right-0 lg:w-[20rem]"><BalanceChartPreview /></Reveal>
+                <Reveal className="lg:absolute lg:bottom-0 lg:left-0 lg:z-10 lg:w-[20rem]"><UpcomingEntriesPreview /></Reveal>
               </div>
-              <figcaption className="text-center text-xs text-muted-foreground md:text-right">Exemplo com valores ilustrativos</figcaption>
+              <figcaption className="text-center text-xs text-muted-foreground lg:text-right">Exemplo com valores ilustrativos</figcaption>
             </figure>
           </section>
 

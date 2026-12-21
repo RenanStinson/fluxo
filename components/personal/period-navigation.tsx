@@ -1,6 +1,6 @@
 import Form from "next/form";
 import Link from "next/link";
-import { ChevronLeft, ChevronRight } from "lucide-react";
+import { ChevronLeft, ChevronRight, Search } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -24,7 +24,10 @@ export function MonthSwitcher({ month, path }: { month: string; path: "/dashboar
         <Label htmlFor="mes" className="sr-only">Mês de referência</Label>
         <Input key={month} id="mes" name="mes" type="month" min={firstMonth} max={lastMonth} defaultValue={month} required
           className="h-10 min-w-0 flex-1 rounded-full border-0 px-3 shadow-none sm:w-[10.5rem] sm:flex-none" />
-        <Button type="submit" size="sm" variant="secondary" className="h-9">Consultar</Button>
+        {/* On narrow phones the label gives way to an icon, so the month field keeps room for the month name. */}
+        <Button type="submit" size="sm" variant="secondary" className="h-9 max-sm:w-9 max-sm:px-0" title="Consultar">
+          <Search aria-hidden="true" className="sm:hidden" /><span className="max-sm:sr-only">Consultar</span>
+        </Button>
       </Form>
       {next ? <Button asChild size="icon" variant="ghost" className={step}>
         <Link href={`${path}?mes=${next}`} aria-label={`Seguinte: ${describe(next)}`}><ChevronRight aria-hidden="true" /></Link>

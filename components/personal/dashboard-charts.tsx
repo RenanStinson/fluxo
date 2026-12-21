@@ -103,39 +103,42 @@ export function ExpensesDonut({ slices }: { slices: CategorySlice[] }) {
   const top = slices[0];
 
   return (
-    <div className="grid items-center gap-6 sm:grid-cols-[minmax(0,15rem)_1fr]">
-      <ChartContainer config={config} className="mx-auto aspect-square w-full max-w-60">
-        <PieChart accessibilityLayer>
-          <ChartTooltip cursor={false} content={<ChartTooltipContent hideLabel nameKey="key"
-            formatter={(value, _, item) => (
-              <span className="flex w-full justify-between gap-3">
-                <span className="text-muted-foreground">{item.payload.name}</span>
-                <span className="font-medium tabular-nums">{money(Number(value))}</span>
-              </span>
-            )} />} />
-          <Pie data={data} dataKey="reais" nameKey="key" innerRadius="58%" outerRadius="100%" paddingAngle={1.5}
-            stroke="var(--card)" strokeWidth={3}>
-            <Label content={({ viewBox }) => viewBox && "cx" in viewBox && "cy" in viewBox ? (
-              <text x={viewBox.cx} y={viewBox.cy} textAnchor="middle" dominantBaseline="middle">
-                <tspan x={viewBox.cx} y={(viewBox.cy ?? 0) - 11} className="fill-muted-foreground text-[0.72rem]">Maior categoria</tspan>
-                <tspan x={viewBox.cx} y={(viewBox.cy ?? 0) + 12} className="fill-foreground text-base font-medium">
-                  {top.name.length > 16 ? top.name.slice(0, 15) + "…" : top.name}
-                </tspan>
-              </text>
-            ) : null} />
-          </Pie>
-        </PieChart>
-      </ChartContainer>
-      <ul className="grid gap-3 text-sm">
-        {slices.map(({ key, name, color, cents, share }) => (
-          <li key={key} className="grid grid-cols-[auto_minmax(0,1fr)_auto_4rem] items-center gap-2.5">
-            <span aria-hidden="true" className="size-2.5 rounded-full" style={{ backgroundColor: color }} />
-            <span className="truncate">{name}</span>
-            <span className="tabular-nums">{currency.format(cents / 100)}</span>
-            <span className="text-right text-muted-foreground tabular-nums">({percent.format(share)})</span>
-          </li>
-        ))}
-      </ul>
+    // The legend sits beside the donut only when the card itself is wide enough (not the viewport), else below it.
+    <div className="@container">
+      <div className="grid items-center gap-6 @lg:grid-cols-[minmax(0,15rem)_1fr]">
+        <ChartContainer config={config} className="mx-auto aspect-square w-full max-w-60">
+          <PieChart accessibilityLayer>
+            <ChartTooltip cursor={false} content={<ChartTooltipContent hideLabel nameKey="key"
+              formatter={(value, _, item) => (
+                <span className="flex w-full justify-between gap-3">
+                  <span className="text-muted-foreground">{item.payload.name}</span>
+                  <span className="font-medium tabular-nums">{money(Number(value))}</span>
+                </span>
+              )} />} />
+            <Pie data={data} dataKey="reais" nameKey="key" innerRadius="58%" outerRadius="100%" paddingAngle={1.5}
+              stroke="var(--card)" strokeWidth={3}>
+              <Label content={({ viewBox }) => viewBox && "cx" in viewBox && "cy" in viewBox ? (
+                <text x={viewBox.cx} y={viewBox.cy} textAnchor="middle" dominantBaseline="middle">
+                  <tspan x={viewBox.cx} y={(viewBox.cy ?? 0) - 11} className="fill-muted-foreground text-[0.72rem]">Maior categoria</tspan>
+                  <tspan x={viewBox.cx} y={(viewBox.cy ?? 0) + 12} className="fill-foreground text-base font-medium">
+                    {top.name.length > 16 ? top.name.slice(0, 15) + "…" : top.name}
+                  </tspan>
+                </text>
+              ) : null} />
+            </Pie>
+          </PieChart>
+        </ChartContainer>
+        <ul className="grid gap-3 text-sm">
+          {slices.map(({ key, name, color, cents, share }) => (
+            <li key={key} className="grid grid-cols-[auto_minmax(0,1fr)_auto_4rem] items-center gap-2.5">
+              <span aria-hidden="true" className="size-2.5 rounded-full" style={{ backgroundColor: color }} />
+              <span className="truncate">{name}</span>
+              <span className="tabular-nums">{currency.format(cents / 100)}</span>
+              <span className="text-right text-muted-foreground tabular-nums">({percent.format(share)})</span>
+            </li>
+          ))}
+        </ul>
+      </div>
     </div>
   );
 }
