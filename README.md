@@ -77,7 +77,9 @@ O Prisma controla o esquema. Para mudar o banco:
 1. Altere `prisma/schema.prisma`.
 2. Rode `npm run db:diff` para gerar o SQL e crie `prisma/migrations/<AAAAMMDDhhmmss>_<nome>/migration.sql` com ele, mais o que o Prisma não modela: RLS com a política `owner_access`, permissões, funções (`security invoker` e `search_path` vazio), gatilhos, restrições `check` e índices de expressão.
 3. Confirme com `npm run db:check` e `npm run db:test`.
-4. Depois da aprovação, aplique em produção pelo workflow manual **Migrações do banco** (`prisma migrate deploy` com o segredo `DIRECT_URL`) antes de publicar o código que depende da mudança.
+4. Depois da aprovação, aplique a mudança em produção pelo workflow manual **Migrações do banco**, que roda `prisma migrate deploy`. Faça isso antes de publicar o código que depende da mudança.
+   - **Segredo:** o workflow usa o segredo `DIRECT_URL`, que fica no ambiente `production` do GitHub (**Settings → Environments → production → Environment secrets**). O valor é a conexão de sessão do Supabase, na porta 5432, com `sslrootcert=prisma/certs/supabase-ca.crt`.
+   - **Primeira etapa:** o workflow confere o segredo sem imprimir o valor. Se o segredo faltar, não for uma URL PostgreSQL ou apontar para um certificado fora do repositório, o workflow para com uma mensagem que diz o que corrigir.
 
 As migrações precisam ser compatíveis com os dados existentes. Nunca edite uma migração já aplicada, porque o Prisma confere o checksum de cada arquivo. O histórico do Prisma fica no esquema `prisma_migrations`, fora da API pública do Supabase.
 

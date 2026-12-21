@@ -24,6 +24,23 @@ jobs:
       DIRECT_URL: ${{ secrets.DIRECT_URL }}
     steps:
       - uses: actions/checkout@v5
+      # Falha cedo e com mensagem clara quando o segredo falta ou não serve, sem nunca imprimir o valor.
+      - name: Confere o segredo DIRECT_URL
+        run: |
+          if [ -z "$DIRECT_URL" ]; then
+            echo "::error title=Segredo ausente::Crie o segredo DIRECT_URL no ambiente production (Settings → Environments → production → Environment secrets)."
+            exit 1
+          fi
+          case "$DIRECT_URL" in
+            postgres://*|postgresql://*) ;;
+            *) echo "::error title=Segredo inválido::DIRECT_URL deve ser uma URL postgresql:// (conexão de sessão do Supabase, porta 5432)."; exit 1 ;;
+          esac
+          cert=$(printf '%s' "$DIRECT_URL" | sed -n 's/.*[?&]sslrootcert=\([^&]*\).*/\1/p')
+          if [ -n "$cert" ] && [ ! -f "$cert" ]; then
+            echo "::error title=Certificado não encontrado::O sslrootcert de DIRECT_URL aponta para um arquivo que não está no repositório. Use sslrootcert=prisma/certs/supabase-ca.crt."
+            exit 1
+          fi
+          echo "Segredo DIRECT_URL presente e no formato esperado."
       - uses: actions/setup-node@v5
         with:
           node-version: 24
