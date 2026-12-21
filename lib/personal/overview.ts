@@ -1,8 +1,15 @@
 import type { Category, Entry, SeriesAdjustment } from "./model.ts";
-import { firstMonth, monthAtOffset, monthlySummary, type Occurrence } from "./period.ts";
+import { firstMonth, lastMonth, monthAtOffset, monthlySummary, type FinancialPeriod, type Occurrence } from "./period.ts";
 
 export const historyLength = 12;
 export const categoryLimit = 5;
+
+/** Months the dashboard reads: the history window ending at `month` plus the forecast month. */
+export function dashboardPeriod(month: string): FinancialPeriod {
+  const from = monthAtOffset(month, 1 - historyLength);
+  const to = monthAtOffset(month, 1);
+  return { from: from < firstMonth ? firstMonth : from, to: month === lastMonth ? lastMonth : to };
+}
 
 export type MonthTotals = { month: string; income: number; expense: number; balance: number };
 

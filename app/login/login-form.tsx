@@ -1,11 +1,13 @@
 "use client";
 
-import { useState, type FormEvent } from "react";
+import { useEffect, useRef, useState, type FormEvent } from "react";
 import { useSearchParams } from "next/navigation";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
+import { Field, FieldDescription, FieldError, FieldGroup, FieldLabel } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
+import { signInInput, signUpInput } from "@/lib/auth/credentials";
+import { formInput, validateForm, type FieldErrors } from "@/lib/forms";
 import { createClient } from "@/lib/supabase/client";
 
 export function LoginForm() {
@@ -14,14 +16,39 @@ export function LoginForm() {
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState(params.get("erro") === "callback"
     ? "O link expirou ou foi cancelado. Entre novamente." : "");
+  const [errors, setErrors] = useState<FieldErrors>({});
+  const formRef = useRef<HTMLFormElement>(null);
+  const focusInvalid = useRef(false);
+
+  useEffect(() => {
+    if (!focusInvalid.current) return;
+    focusInvalid.current = false;
+    formRef.current?.querySelector<HTMLElement>("[aria-invalid=true]")?.focus();
+  }, [errors]);
+
+  function field(name: "email" | "password", description?: string) {
+    const invalid = Boolean(errors[name]?.length);
+    return {
+      invalid,
+      control: {
+        "aria-invalid": invalid || undefined,
+        "aria-describedby": [invalid && name + "-error", description].filter(Boolean).join(" ") || undefined,
+      },
+      error: invalid && <FieldError id={name + "-error"} errors={errors[name]?.map((message) => ({ message }))} />,
+    };
+  }
 
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    const form = new FormData(event.currentTarget);
-    const credentials = {
-      email: String(form.get("email")).trim(),
-      password: String(form.get("password")),
-    };
+    const checked = validateForm(register ? signUpInput : signInInput, formInput(new FormData(event.currentTarget)));
+    if (!checked.success) {
+      focusInvalid.current = true;
+      setErrors(checked.fieldErrors);
+      setMessage("");
+      return;
+    }
+    setErrors({});
+    const credentials = checked.data;
     setBusy(true);
     setMessage("");
     try {
@@ -71,23 +98,36 @@ export function LoginForm() {
     }
   }
 
+  const email = field("email");
+  const password = field("password", register ? "password-hint" : undefined);
+
   return <div className="space-y-4">
     <h1 className="text-2xl font-semibold tracking-tight">{register ? "Criar conta pessoal" : "Entrar no Fluxo"}</h1>
     <Button type="button" className="w-full" variant="outline" onClick={google} disabled={busy}>Continuar com Google</Button>
-    <form onSubmit={submit} className="space-y-3">
-      <div className="space-y-1.5">
-        <Label htmlFor="email">E-mail</Label>
-        <Input id="email" type="email" name="email" autoComplete="email" required />
-      </div>
-      <div className="space-y-1.5">
-        <Label htmlFor="password">Senha</Label>
-        <Input id="password" type="password" name="password" autoComplete={register ? "new-password" : "current-password"}
-          minLength={register ? 8 : undefined} aria-describedby={register ? "password-hint" : undefined} required />
-        {register && <p id="password-hint" className="text-sm text-muted-foreground">Use pelo menos 8 caracteres.</p>}
-      </div>
-      <Button className="w-full" type="submit" disabled={busy}>{register ? "Criar conta" : "Entrar"}</Button>
+    <form ref={formRef} onSubmit={submit} noValidate
+      onChange={(event) => {
+        const { name } = event.target as EventTarget & { name?: string };
+        if (!name) return;
+        if (errors[name]) setErrors((current) => ({ ...current, [name]: undefined }));
+      }}>
+      <FieldGroup className="gap-4 [&_[data-slot=field]]:gap-2">
+        <Field data-invalid={email.invalid || undefined}>
+          <FieldLabel htmlFor="email">E-mail</FieldLabel>
+          <Input id="email" type="email" name="email" autoComplete="email" required {...email.control} />
+          {email.error}
+        </Field>
+        <Field data-invalid={password.invalid || undefined}>
+          <FieldLabel htmlFor="password">Senha</FieldLabel>
+          <Input id="password" type="password" name="password" autoComplete={register ? "new-password" : "current-password"}
+            minLength={register ? 8 : undefined} required {...password.control} />
+          {register && <FieldDescription id="password-hint">Use pelo menos 8 caracteres.</FieldDescription>}
+          {password.error}
+        </Field>
+        <Button className="w-full" type="submit" disabled={busy}>{register ? "Criar conta" : "Entrar"}</Button>
+      </FieldGroup>
     </form>
-    <Button className="w-full" type="button" variant="link" disabled={busy} onClick={() => { setRegister(!register); setMessage(""); }}>
+    <Button className="w-full" type="button" variant="link" disabled={busy}
+      onClick={() => { setRegister(!register); setMessage(""); setErrors({}); }}>
       {register ? "Já tenho uma conta" : "Criar uma conta pessoal"}
     </Button>
     <div aria-live="polite">{message && <Alert><AlertDescription>{message}</AlertDescription></Alert>}</div>

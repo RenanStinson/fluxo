@@ -2,16 +2,18 @@
 
 import { useId, useRef, useState } from "react";
 import { ArrowDownLeft, ArrowUpRight, CalendarDays } from "lucide-react";
+import { Field, FieldLabel } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { NativeSelect, NativeSelectOption } from "@/components/ui/native-select";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import { saveEntry } from "@/lib/personal/actions";
-import { categorySupports, directionInput, entryAmount, financialMonthInput, installmentCountInput,
+import { categorySupports, directionInput, entryAmount, entryInput, financialMonthInput, installmentCountInput,
   type Category, type Entry, type EntryType } from "@/lib/personal/model";
 import { firstMonth, installmentPlan, lastMonth } from "@/lib/personal/period";
 import { ActionForm } from "./action-form";
 import { EntryFields, InstallmentPreview, formatEntryAmount } from "./entry-fields";
+import { ValidatedField } from "./form-errors";
 
 const monthNames = new Intl.DateTimeFormat("pt-BR", { month: "long", timeZone: "UTC" });
 const monthOptions = Array.from({ length: 12 }, (_, index) => ({
@@ -99,11 +101,10 @@ export function EntryForm({ entry, categories, types, month, onSaved, hero }: {
 
   return (
     <ActionForm action={submit} label={entry ? "Salvar alterações" : "Adicionar lançamento"} reset={!entry}
-      disabled={!direction || !!installmentError} wide={hero}>
+      disabled={!direction || !!installmentError} wide={hero} schema={entryInput}>
       {entry && <input type="hidden" name="id" value={entry.id} />}
-      <div className="space-y-2">
-        <p id={prefix + "-natureza"} className="text-sm font-medium">Natureza do lançamento</p>
-        <RadioGroup name="direction" value={direction} onValueChange={chooseDirection}
+      <ValidatedField name="direction" labelId={prefix + "-natureza"} label="Natureza do lançamento">
+        {(control) => <RadioGroup name="direction" value={direction} onValueChange={chooseDirection} {...control}
           aria-labelledby={prefix + "-natureza"} required className="grid-cols-2 gap-2">
           {natures.map(({ value, label, icon: Icon, tone }) => <Label key={value} htmlFor={prefix + "-" + value}
             data-active={direction === value}
@@ -113,57 +114,50 @@ export function EntryForm({ entry, categories, types, month, onSaved, hero }: {
             <RadioGroupItem id={prefix + "-" + value} value={value} className={hero ? "sr-only" : undefined} />
             {hero && <Icon aria-hidden="true" className={`size-4 ${tone}`} />}{label}
           </Label>)}
-        </RadioGroup>
-      </div>
-      {direction && <div className="space-y-4">
+        </RadioGroup>}
+      </ValidatedField>
+      {direction && <div className="flex flex-col gap-4">
         <EntryFields prefix={prefix} entry={entry} direction={direction} categories={categories} types={types}
           amount={amount} onAmountChange={setAmount} type={type} onTypeChange={setType}
           category={category} onCategoryChange={setCategory} total={isInstallment} hero={hero} />
-        <div className="space-y-1.5">
-          <p id={prefix + "-schedule-label"} className="text-sm font-medium">Modalidade</p>
-          <RadioGroup name="schedule" value={schedule} onValueChange={(value) => setSchedule(value as Entry["schedule"])}
-            orientation="horizontal" aria-labelledby={prefix + "-schedule-label"} required
+        <ValidatedField name="schedule" labelId={prefix + "-schedule-label"} label="Modalidade">
+          {(control) => <RadioGroup name="schedule" value={schedule} onValueChange={(value) => setSchedule(value as Entry["schedule"])}
+            orientation="horizontal" aria-labelledby={prefix + "-schedule-label"} required {...control}
             className={`gap-0.5 rounded-lg border bg-muted p-1 ${direction === "expense" ? "grid-cols-[1fr_1fr_1.2fr]" : "grid-cols-2"}`}>
             {availableSchedules.map(({ value, label }) => <Label key={value} htmlFor={prefix + "-schedule-" + value}
               data-active={schedule === value}
               className="relative min-h-11 cursor-pointer justify-center rounded-md px-0.5 text-center text-[13px] hover:bg-background focus-within:outline-2 focus-within:outline-ring data-[active=true]:bg-primary data-[active=true]:text-primary-foreground">
               <RadioGroupItem className="sr-only" id={prefix + "-schedule-" + value} value={value} />{label}
             </Label>)}
-          </RadioGroup>
-        </div>
-        {isInstallment && <div className="space-y-1.5">
-          <Label htmlFor={prefix + "-installments"}>Quantidade de parcelas</Label>
-          <Input id={prefix + "-installments"} name="installment_count" type="text" inputMode="numeric" pattern="[0-9]*"
-            autoComplete="off" enterKeyHint="next"
-            value={quantity} onChange={(event) => setQuantity(event.target.value)} required
-            aria-invalid={installmentError ? true : undefined}
-            aria-describedby={installmentError ? prefix + "-installment-error" : undefined} />
-          {installmentError && <p id={prefix + "-installment-error"} role="alert" className="text-sm text-negative">
-            {installmentError}
-          </p>}
-        </div>}
-        {hasStartFields ? <div className="grid grid-cols-2 gap-3">
+          </RadioGroup>}
+        </ValidatedField>
+        {isInstallment && <ValidatedField name="installment_count" htmlFor={prefix + "-installments"}
+          label="Quantidade de parcelas" local={installmentError || undefined}>
+          {(control) => <Input id={prefix + "-installments"} name="installment_count" type="text" inputMode="numeric" pattern="[0-9]*"
+            autoComplete="off" enterKeyHint="next" required {...control}
+            value={quantity} onChange={(event) => setQuantity(event.target.value)} />}
+        </ValidatedField>}
+        {hasStartFields ? <div className="grid grid-cols-2 items-start gap-3">
           <input type="hidden" name="competence" value={competence} />
-          <div className="min-w-0 space-y-1.5">
-            <Label htmlFor={prefix + "-start-month"}>Mês inicial</Label>
-            <NativeSelect id={prefix + "-start-month"} className="w-full capitalize" value={startMonth}
+          <Field className="min-w-0">
+            <FieldLabel htmlFor={prefix + "-start-month"}>Mês inicial</FieldLabel>
+            <NativeSelect id={prefix + "-start-month"} data-field="competence" className="w-full capitalize" value={startMonth}
               onChange={(event) => setCompetence(startYear + "-" + event.target.value)} required>
               <NativeSelectOption value="" disabled>Selecione</NativeSelectOption>
               {monthOptions.map(({ value, label }) => <NativeSelectOption key={value} value={value}>{label}</NativeSelectOption>)}
             </NativeSelect>
-          </div>
-          <div className="space-y-1.5">
-            <Label htmlFor={prefix + "-start-year"}>Ano inicial</Label>
-            <Input id={prefix + "-start-year"} type="text" inputMode="numeric" pattern="(19|[2-9][0-9])[0-9]{2}" maxLength={4}
-              autoComplete="off" value={startYear}
-              onChange={(event) => setCompetence(event.target.value + "-" + startMonth)} required />
-          </div>
-        </div> : <div className="space-y-1.5">
-          <Label htmlFor={prefix + "-competence"}>{hero && <CalendarDays aria-hidden="true" className="size-4 text-muted-foreground" />}Competência</Label>
-          <Input id={prefix + "-competence"} name="competence" type="month" placeholder="AAAA-MM"
-            pattern="(19[0-9]{2}|[2-9][0-9]{3})-(0[1-9]|1[0-2])"
-            value={competence} onChange={(event) => setCompetence(event.target.value || "-")} min={firstMonth} max={lastMonth} required />
-        </div>}
+          </Field>
+          <ValidatedField name="competence" htmlFor={prefix + "-start-year"} label="Ano inicial">
+            {(control) => <Input id={prefix + "-start-year"} type="text" inputMode="numeric" pattern="(19|[2-9][0-9])[0-9]{2}"
+              maxLength={4} autoComplete="off" value={startYear} required data-field="competence" {...control}
+              onChange={(event) => setCompetence(event.target.value + "-" + startMonth)} />}
+          </ValidatedField>
+        </div> : <ValidatedField name="competence" htmlFor={prefix + "-competence"}
+          label={<>{hero && <CalendarDays aria-hidden="true" className="size-4 text-muted-foreground" />}Competência</>}>
+          {(control) => <Input id={prefix + "-competence"} name="competence" type="month" placeholder="AAAA-MM"
+            pattern="(19[0-9]{2}|[2-9][0-9]{3})-(0[1-9]|1[0-2])" {...control}
+            value={competence} onChange={(event) => setCompetence(event.target.value || "-")} min={firstMonth} max={lastMonth} required />}
+        </ValidatedField>}
         {schedule === "monthly" && <p className="text-sm text-muted-foreground">O valor se repete mensalmente a partir da competência inicial.</p>}
         {isInstallment && !installmentError && <InstallmentPreview plan={plan} hint={canCalculate
             ? "Selecione o mês e o ano iniciais para calcular as parcelas."

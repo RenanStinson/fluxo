@@ -1,9 +1,12 @@
+"use client";
+
+import { Field, FieldLabel } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
 import { NativeSelect, NativeSelectOption } from "@/components/ui/native-select";
 import { deletePersonalItem, saveEntryType } from "@/lib/personal/actions";
-import type { EntryType } from "@/lib/personal/model";
+import { entryTypeInput, type EntryType } from "@/lib/personal/model";
 import { ActionForm } from "./action-form";
+import { FieldMessage, useFieldError } from "./form-errors";
 
 export function DeleteForm({ id, kind, label = "Excluir", confirm = "Excluir este item?", onSaved }: {
   id: string; kind: "entry" | "category" | "type"; label?: string; confirm?: string; onSaved?: (message: string) => void;
@@ -28,19 +31,29 @@ export function EntryTypeForm({ item, onSaved }: {
     if (!result.ok) return result;
     onSaved(result.message);
     return { ...result, message: "" };
-  }} label={item ? "Salvar tipo" : "Adicionar tipo"} reset={!item}>
+  }} label={item ? "Salvar tipo" : "Adicionar tipo"} reset={!item} schema={entryTypeInput}>
     {item && <input type="hidden" name="id" value={item.id} />}
-    <div className="space-y-1.5">
-      <Label htmlFor={id}>Nome do tipo</Label>
-      <Input id={id} name="name" defaultValue={item?.name} maxLength={72} required />
-    </div>
-    <div className="space-y-1.5">
-      <Label htmlFor={id + "-direction"}>Natureza do tipo</Label>
-      <NativeSelect id={id + "-direction"} name="direction" defaultValue={item?.direction ?? ""} required>
+    <EntryTypeFields id={id} item={item} />
+  </ActionForm>;
+}
+
+function EntryTypeFields({ id, item }: { id: string; item?: EntryType }) {
+  const name = useFieldError("name");
+  const direction = useFieldError("direction");
+  return <>
+    <Field data-invalid={name.invalid || undefined}>
+      <FieldLabel htmlFor={id}>Nome do tipo</FieldLabel>
+      <Input id={id} name="name" defaultValue={item?.name} maxLength={72} required {...name.control} />
+      <FieldMessage name="name" />
+    </Field>
+    <Field data-invalid={direction.invalid || undefined}>
+      <FieldLabel htmlFor={id + "-direction"}>Natureza do tipo</FieldLabel>
+      <NativeSelect id={id + "-direction"} name="direction" defaultValue={item?.direction ?? ""} required {...direction.control}>
         <NativeSelectOption value="" disabled>Selecione a natureza</NativeSelectOption>
         <NativeSelectOption value="expense">Despesa</NativeSelectOption>
         <NativeSelectOption value="income">Receita</NativeSelectOption>
       </NativeSelect>
-    </div>
-  </ActionForm>;
+      <FieldMessage name="direction" />
+    </Field>
+  </>;
 }

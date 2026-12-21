@@ -14,7 +14,8 @@ export default async function StatementPage({ searchParams }: PageProps<"/extrat
   const today = currentFinancialDate();
   const month = selectedMonth(query.mes, today);
   const showHistory = query.ano !== undefined;
-  const data = await readFinancialData(workspace, showHistory ? lastMonth : month);
+  // The history view lists every year with entries, so it reads the whole history; a month reads only itself.
+  const data = await readFinancialData(workspace, showHistory ? { to: lastMonth } : { from: month, to: month });
   const history = showHistory ? statementHistoryYears(data.entries, today, query.ano) : undefined;
   const filters = statementFilters(query, data.categories, data.types);
   const entries = history

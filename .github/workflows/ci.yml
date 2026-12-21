@@ -1,0 +1,43 @@
+name: Verificações
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  verificar:
+    name: Tipos, lint, testes, banco e build
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      # Valores públicos de exemplo: o build não acessa o Supabase; nenhum segredo é usado aqui.
+      NEXT_PUBLIC_SUPABASE_URL: https://exemplo.supabase.co
+      NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: chave-publica-de-exemplo
+      NEXT_TELEMETRY_DISABLED: "1"
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - name: Tipos
+        run: npm run typecheck
+      - name: Lint
+        run: npm run lint
+      - name: Testes de regras
+        run: npm test
+      - name: Esquema do Prisma igual às migrações
+        run: npm run db:check
+      - name: Testes SQL (RLS, isolamento e linha de base de segurança)
+        run: npm run db:test
+      - name: Build
+        run: npm run build

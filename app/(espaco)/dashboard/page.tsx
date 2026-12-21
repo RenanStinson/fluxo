@@ -15,7 +15,7 @@ import { readAccountProfile } from "@/lib/auth/profile";
 import { dashboardValuesHidden, setDashboardValuesHidden } from "@/lib/personal/dashboard-visibility";
 import { personalWorkspace, readFinancialData } from "@/lib/personal/data";
 import {
-  currentHourInBrazil, expensesByCategory, expensesBySchedule, greeting, monthHeadline, monthlyHistory,
+  currentHourInBrazil, dashboardPeriod, expensesByCategory, expensesBySchedule, greeting, monthHeadline, monthlyHistory,
 } from "@/lib/personal/overview";
 import { currentFinancialDate, formatCompetence, monthAtOffset, monthlySummary, selectedMonth } from "@/lib/personal/period";
 
@@ -27,7 +27,7 @@ export default async function DashboardPage({ searchParams }: PageProps<"/dashbo
   const nextMonth = monthAtOffset(month, 1);
   // Series changes up to the next month feed the forecast; each month only applies the changes due by then.
   const [data, hidden] = await Promise.all([
-    readFinancialData(workspace, nextMonth), dashboardValuesHidden(workspace.user.id),
+    readFinancialData(workspace, dashboardPeriod(month)), dashboardValuesHidden(workspace.user.id),
   ]);
   const { income, expense, balance, occurrences } = monthlySummary(data.entries, month, data.adjustments);
   const forecast = monthlySummary(data.entries, nextMonth, data.adjustments).balance;

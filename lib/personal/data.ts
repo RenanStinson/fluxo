@@ -3,6 +3,7 @@ import "server-only";
 import { cache } from "react";
 import { requireCurrentUser } from "@/lib/auth/session";
 import type { Appearance, Category, Entry, EntryType, NamedItem, SeriesAdjustment } from "./model";
+import { entryPeriodFilters, type FinancialPeriod } from "./period";
 
 export const backgroundBucket = "personal-backgrounds";
 
@@ -48,14 +49,19 @@ export function readCategories(workspace: WorkspaceContext) {
   return readNamedItems<Category>(workspace, "personal_categories", "id, name, usage_scope, active, color, icon");
 }
 
-export async function readFinancialData(workspace: WorkspaceContext, month: string) {
+/** Entries that may occur in the period, with the series changes due by its last month. */
+export async function readFinancialData(workspace: WorkspaceContext, period: FinancialPeriod) {
   const { supabase, user } = workspace;
+  const month = period.to;
+  const filters = entryPeriodFilters(period);
   const entries = async () => {
     const items: Entry[] = [];
     for (let offset = 0; ; offset += 100) {
-      const { data, error } = await supabase.from("personal_entries")
+      let query = supabase.from("personal_entries")
         .select("id, created_at, description, direction, amount_cents, starts_on, ends_on, schedule, installment_count, category_id, entry_type_id")
-        .eq("user_id", user.id).order("starts_on", { ascending: false }).order("created_at", { ascending: false }).order("id")
+        .eq("user_id", user.id).lte("starts_on", filters.startsBy);
+      if (filters.overlaps) query = query.or(filters.overlaps);
+      const { data, error } = await query.order("starts_on", { ascending: false }).order("created_at", { ascending: false }).order("id")
         .range(offset, offset + 99).returns<Entry[]>();
       if (error) throw new Error("Não foi possível carregar os lançamentos.");
       items.push(...data);

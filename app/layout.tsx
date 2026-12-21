@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
+import { siteDescription, siteName, siteUrl } from "@/lib/site";
 import "./globals.css";
 
 const geistSans = Geist({
@@ -12,9 +13,26 @@ const geistMono = Geist_Mono({
   subsets: ["latin"],
 });
 
+const title = "Fluxo · Finanças pessoais";
+
+// The share image comes from app/opengraph-image.tsx; these fields complete the link preview.
 export const metadata: Metadata = {
-  title: "Fluxo · Finanças pessoais",
-  description: "Seu espaço de controle financeiro pessoal.",
+  metadataBase: siteUrl(),
+  title,
+  description: siteDescription,
+  applicationName: siteName,
+  openGraph: {
+    type: "website",
+    locale: "pt_BR",
+    siteName,
+    title: "Fluxo · Finanças em dia, meses mais claros",
+    description: siteDescription,
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "Fluxo · Finanças em dia, meses mais claros",
+    description: siteDescription,
+  },
 };
 
 export const viewport: Viewport = {

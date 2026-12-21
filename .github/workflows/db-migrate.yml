@@ -1,0 +1,39 @@
+name: Migrações do banco
+
+# Aplica as migrações pendentes do Prisma na produção. Roda só quando acionado manualmente
+# (Actions → Migrações do banco → Run workflow) e exige o segredo DIRECT_URL do ambiente production:
+# a conexão de sessão do Supabase (porta 5432), que o motor de migração do Prisma precisa.
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: db-migrate
+  cancel-in-progress: false
+
+jobs:
+  migrar:
+    name: prisma migrate deploy
+    runs-on: ubuntu-latest
+    environment: production
+    timeout-minutes: 15
+    env:
+      DIRECT_URL: ${{ secrets.DIRECT_URL }}
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - name: Confere o esquema antes de aplicar
+        run: npm run db:check && npm run db:test
+      - name: Situação antes
+        run: npm run db:status || true
+      - name: Aplica as migrações pendentes
+        run: npm run db:deploy
+      - name: Situação depois
+        run: npm run db:status

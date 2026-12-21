@@ -1,3 +1,11 @@
+// Esquema do banco do Fluxo, controlado pelo Prisma.
+//
+// - Os modelos espelham as tabelas; as migrações ficam em prisma/migrations e são SQL revisado.
+// - RLS, políticas, permissões, funções, gatilhos, restrições check e índices de expressão não são
+//   modelados pelo Prisma: entram no SQL da migração e são verificados por supabase/tests.
+// - O app acessa os dados pelo Supabase com RLS; o Prisma Client fica para tarefas administrativas.
+// - `npm run db:check` confirma que este arquivo e as migrações descrevem o mesmo banco.
+
 generator client {
   provider = "prisma-client"
   output   = "../generated/prisma"
@@ -5,4 +13,129 @@ generator client {
 
 datasource db {
   provider = "postgresql"
+  schemas  = ["auth", "public"]
+}
+
+/// Tabela do Supabase Auth. Modelo parcial, só com a chave usada pelas referências do espaço pessoal:
+/// o Supabase gerencia esta tabela e nenhuma migração deve alterá-la.
+model users {
+  id                String             @id @db.Uuid
+  personal_profiles personal_profiles?
+
+  @@schema("auth")
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+/// This model contains row level security and requires additional setup for migrations. Visit https://pris.ly/d/row-level-security for more info.
+/// This model contains an expression index which requires additional setup for migrations. Visit https://pris.ly/d/expression-indexes for more info.
+model personal_categories {
+  user_id                    String                       @default(dbgenerated("auth.uid()")) @db.Uuid
+  id                         String                       @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  name                       String
+  usage_scope                String                       @default("both")
+  active                     Boolean                      @default(true)
+  color                      String                       @default("#19654c")
+  icon                       String                       @default("other")
+  personal_workspaces        personal_workspaces          @relation(fields: [user_id], references: [user_id], onDelete: Cascade, onUpdate: NoAction)
+  personal_entries           personal_entries[]
+  personal_entry_adjustments personal_entry_adjustments[]
+
+  @@id([user_id, id])
+  @@schema("public")
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+/// This model contains row level security and requires additional setup for migrations. Visit https://pris.ly/d/row-level-security for more info.
+model personal_entries {
+  user_id                    String                       @default(dbgenerated("auth.uid()")) @db.Uuid
+  id                         String                       @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  description                String
+  created_at                 DateTime                     @default(now()) @db.Timestamptz(6)
+  direction                  String
+  amount_cents               Int
+  starts_on                  DateTime                     @db.Date
+  ends_on                    DateTime?                    @db.Date
+  schedule                   String
+  installment_count          Int?
+  category_id                String?                      @db.Uuid
+  entry_type_id              String?                      @db.Uuid
+  personal_categories        personal_categories?         @relation(fields: [user_id, category_id], references: [user_id, id], onDelete: NoAction, onUpdate: NoAction)
+  personal_entry_types       personal_entry_types?        @relation(fields: [user_id, entry_type_id, direction], references: [user_id, id, direction], onDelete: NoAction, onUpdate: NoAction)
+  personal_workspaces        personal_workspaces          @relation(fields: [user_id], references: [user_id], onDelete: Cascade, onUpdate: NoAction)
+  personal_entry_adjustments personal_entry_adjustments[]
+
+  @@id([user_id, id])
+  @@unique([user_id, id, direction, schedule])
+  @@index([user_id, category_id], map: "personal_entries_category_fk")
+  @@index([user_id, starts_on(sort: Desc), id], map: "personal_entries_month_lookup")
+  @@index([user_id, entry_type_id], map: "personal_entries_type_fk")
+  @@schema("public")
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+/// This model contains row level security and requires additional setup for migrations. Visit https://pris.ly/d/row-level-security for more info.
+model personal_entry_adjustments {
+  user_id              String                @default(dbgenerated("auth.uid()")) @db.Uuid
+  entry_id             String                @db.Uuid
+  direction            String
+  schedule             String
+  applies_on           DateTime              @db.Date
+  scope                String
+  deleted              Boolean
+  description          String?
+  amount_cents         Int?
+  category_id          String?               @db.Uuid
+  entry_type_id        String?               @db.Uuid
+  personal_categories  personal_categories?  @relation(fields: [user_id, category_id], references: [user_id, id], onDelete: NoAction, onUpdate: NoAction)
+  personal_entries     personal_entries      @relation(fields: [user_id, entry_id, direction, schedule], references: [user_id, id, direction, schedule], onDelete: Cascade, onUpdate: NoAction)
+  personal_entry_types personal_entry_types? @relation(fields: [user_id, entry_type_id, direction], references: [user_id, id, direction], onDelete: NoAction, onUpdate: NoAction)
+
+  @@id([user_id, entry_id, applies_on, scope])
+  @@index([user_id, category_id], map: "personal_entry_adjustments_category_fk")
+  @@index([user_id, applies_on, entry_id, scope], map: "personal_entry_adjustments_month_lookup")
+  @@index([user_id, entry_type_id], map: "personal_entry_adjustments_type_fk")
+  @@schema("public")
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+/// This model contains row level security and requires additional setup for migrations. Visit https://pris.ly/d/row-level-security for more info.
+/// This model contains an expression index which requires additional setup for migrations. Visit https://pris.ly/d/expression-indexes for more info.
+model personal_entry_types {
+  user_id                    String                       @default(dbgenerated("auth.uid()")) @db.Uuid
+  id                         String                       @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  name                       String
+  direction                  String
+  active                     Boolean                      @default(true)
+  personal_entries           personal_entries[]
+  personal_entry_adjustments personal_entry_adjustments[]
+  personal_workspaces        personal_workspaces          @relation(fields: [user_id], references: [user_id], onDelete: Cascade, onUpdate: NoAction)
+
+  @@id([user_id, id])
+  @@unique([user_id, id, direction])
+  @@schema("public")
+}
+
+/// This model contains row level security and requires additional setup for migrations. Visit https://pris.ly/d/row-level-security for more info.
+model personal_profiles {
+  user_id             String               @id @default(dbgenerated("auth.uid()")) @db.Uuid
+  created_at          DateTime             @default(now()) @db.Timestamptz(6)
+  users               users                @relation(fields: [user_id], references: [id], onDelete: Cascade, onUpdate: NoAction)
+  personal_workspaces personal_workspaces?
+
+  @@schema("public")
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+/// This model contains row level security and requires additional setup for migrations. Visit https://pris.ly/d/row-level-security for more info.
+model personal_workspaces {
+  user_id              String                 @id @default(dbgenerated("auth.uid()")) @db.Uuid
+  theme                String                 @default("dark")
+  accent_color         String                 @default("#a3e635")
+  card_opacity         Int                    @default(100)
+  personal_categories  personal_categories[]
+  personal_entries     personal_entries[]
+  personal_entry_types personal_entry_types[]
+  personal_profiles    personal_profiles      @relation(fields: [user_id], references: [user_id], onDelete: Cascade, onUpdate: NoAction)
+
+  @@schema("public")
 }

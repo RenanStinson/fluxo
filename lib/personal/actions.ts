@@ -2,15 +2,16 @@
 
 import { revalidatePath } from "next/cache";
 import { requireCurrentUser } from "@/lib/auth/session";
+import { formInput, validateForm, type FieldErrors, type FormResult } from "@/lib/forms";
 import { backgroundBucket } from "./data";
 import {
-  appearanceInput, categoryInput, directionInput, entryDetailsInput, entryInput, financialMonthInput,
-  identifier, installmentCountInput, namedItem, seriesScopeInput,
+  appearanceInput, categoryInput, entryInput, entryTypeInput, financialMonthInput, identifier, seriesDetailsInput,
+  seriesScopeInput,
 } from "./model";
 
-type Result = { ok: boolean; message: string };
+type Result = FormResult;
 
-function fail(message: string): Result { return { ok: false, message }; }
+function fail(message: string, fieldErrors?: FieldErrors): Result { return { ok: false, message, fieldErrors }; }
 
 function saved(message: string): Result {
   revalidatePath("/dashboard");
@@ -22,8 +23,8 @@ function saved(message: string): Result {
 
 export async function saveEntry(form: FormData) {
   const { supabase, user } = await requireCurrentUser();
-  const result = entryInput.safeParse(Object.fromEntries(form));
-  if (!result.success) return fail("Confira os campos obrigatórios, o valor, a competência e a quantidade de parcelas.");
+  const result = validateForm(entryInput, formInput(form));
+  if (!result.success) return fail(result.message, result.fieldErrors);
   const id = form.get("id");
   if (id === null) {
     const submission = identifier.safeParse(form.get("submission_id"));
@@ -55,17 +56,14 @@ export async function changeSeries(form: FormData) {
   }
   const args = { p_id: id.data, p_month: month.data + "-01", p_operation: operation, p_scope: scope.data };
   if (operation === "edit") {
-    const values = entryDetailsInput.safeParse(Object.fromEntries(form));
-    if (!values.success) return fail("Confira a descrição, o valor, a categoria e o tipo.");
-    const quantity = form.get("installment_count");
-    const count = installmentCountInput.safeParse(quantity);
-    if (quantity !== null && !count.success) return fail("Informe uma quantidade inteira de pelo menos duas parcelas.");
+    const values = validateForm(seriesDetailsInput, formInput(form));
+    if (!values.success) return fail(values.message, values.fieldErrors);
     Object.assign(args, {
       p_description: values.data.description,
       p_amount_cents: values.data.amount,
       p_category_id: values.data.category_id,
       p_entry_type_id: values.data.entry_type_id,
-      p_installment_count: count.success ? count.data : null,
+      p_installment_count: values.data.installment_count ?? null,
     });
   }
   const { data, error } = await supabase.rpc("change_personal_series", args);
@@ -82,11 +80,9 @@ function classificationTable(value: FormDataEntryValue | null) {
 
 export async function saveEntryType(form: FormData) {
   const { supabase, user } = await requireCurrentUser();
-  const result = namedItem.safeParse({ name: form.get("name") });
-  if (!result.success) return fail("Informe um nome de até 72 caracteres.");
-  const direction = directionInput.safeParse(form.get("direction"));
-  if (!direction.success) return fail("Selecione Receita ou Despesa para o tipo.");
-  const row = { ...result.data, direction: direction.data };
+  const result = validateForm(entryTypeInput, formInput(form));
+  if (!result.success) return fail(result.message, result.fieldErrors);
+  const row = result.data;
   const duplicate = "Já existe um tipo com esse nome para a natureza selecionada.";
   const id = form.get("id");
   if (id === null) {
@@ -129,8 +125,8 @@ export async function setCategoryStatus(form: FormData) {
 
 export async function saveCategory(form: FormData) {
   const { supabase, user } = await requireCurrentUser();
-  const result = categoryInput.safeParse(Object.fromEntries(form));
-  if (!result.success) return fail("Confira o nome, a utilização, a cor e o ícone da categoria.");
+  const result = validateForm(categoryInput, formInput(form));
+  if (!result.success) return fail(result.message, result.fieldErrors);
   const duplicate = "Já existe uma categoria com esse nome para uma das naturezas selecionadas.";
   const id = form.get("id");
   if (id === null) {
@@ -174,8 +170,8 @@ export async function deletePersonalItem(form: FormData) {
 
 export async function saveAppearance(form: FormData) {
   const { supabase, user } = await requireCurrentUser();
-  const values = appearanceInput.safeParse(Object.fromEntries(form));
-  if (!values.success) return fail("Confira a cor e informe uma opacidade entre 40 e 100.");
+  const values = validateForm(appearanceInput, formInput(form));
+  if (!values.success) return fail(values.message, values.fieldErrors);
   const { data, error } = await supabase.from("personal_workspaces").update(values.data)
     .eq("user_id", user.id).select("user_id").maybeSingle();
   return error || !data ? fail("Não foi possível salvar a aparência.") : saved("Aparência salva.");

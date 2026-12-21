@@ -32,7 +32,8 @@ export function DashboardRail() {
 
   return (
     <TooltipProvider delayDuration={150}>
-      <nav aria-label="Seções do painel" className="sticky top-6 hidden self-start xl:block">
+      {/* Sticky at half the viewport height, then shifted up by half its own height: centered while scrolling. */}
+      <nav aria-label="Seções do painel" className="sticky top-[50dvh] hidden -translate-y-1/2 self-start justify-self-center xl:block">
         <ul className="flex flex-col items-center gap-3">
           {dashboardSections.map(({ id, label, icon: Icon }) => {
             const current = active === id;

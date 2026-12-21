@@ -61,8 +61,9 @@ Se uma etapa falhar, registre o horário, o domínio, o caminho, o status HTTP e
 
 ## Banco de dados
 
-A aplicação acessa os dados pelo cliente Supabase com a sessão do usuário, e as políticas RLS filtram pelo `auth.uid()`. O Prisma não participa das consultas do espaço pessoal. Ele fica como conexão administrativa, sem modelos no schema.
+A aplicação acessa os dados pelo cliente Supabase com a sessão do usuário, e as políticas RLS filtram pelo `auth.uid()`. O Prisma controla o esquema e as migrações (`prisma/`), mas não participa das consultas do espaço pessoal.
 
 - `DATABASE_URL` aponta para o **Transaction pooler** (porta 6543) e está cadastrada como variável sensível na Vercel. O build inclui o certificado público `prisma/certs/supabase-ca.crt`.
-- As migrações de `supabase/migrations/` foram aplicadas em produção por `DATABASE_URL`, porque a conexão por `DIRECT_URL` (porta 5432) não responde a partir da rede de desenvolvimento.
-- `supabase/tests/personal_security_baseline.sql` só faz leituras e pode rodar em produção. Os demais testes de `supabase/tests/` usam identidades fictícias e devem rodar numa instância isolada.
+- As duas primeiras migrações, hoje em `prisma/migrations/`, foram aplicadas em produção por `DATABASE_URL`, porque a conexão por `DIRECT_URL` (porta 5432) não responde a partir da rede de desenvolvimento. As próximas são aplicadas pelo workflow **Migrações do banco**, que roda no GitHub com o segredo `DIRECT_URL`.
+- O formulário de login valida e-mail e senha com Zod antes de chamar o Supabase Auth e mostra o erro junto de cada campo.
+- `supabase/tests/personal_security_baseline.sql` só faz leituras e pode rodar em produção. Os demais testes de `supabase/tests/` usam identidades fictícias e rodam numa réplica local com `npm run db:test`.

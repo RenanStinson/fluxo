@@ -6,15 +6,15 @@ import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/components/ui/collapsible";
 import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
 import { NativeSelect, NativeSelectOption } from "@/components/ui/native-select";
 import { changeSeries } from "@/lib/personal/actions";
-import { entryAmount, installmentCountInput, type Category, type Entry, type EntryType, type SeriesScope } from "@/lib/personal/model";
+import { entryAmount, installmentCountInput, seriesDetailsInput, type Category, type Entry, type EntryType, type SeriesScope } from "@/lib/personal/model";
 import { formatCompetence, installmentPlan, type Occurrence } from "@/lib/personal/period";
 import { ActionForm } from "./action-form";
 import { EntryFields, InstallmentPreview, formatEntryAmount } from "./entry-fields";
 import { EntryForm } from "./entry-form";
 import { DeleteForm } from "./financial-forms";
+import { ValidatedField } from "./form-errors";
 import { FinancialAmount, PeriodEntries } from "./period-entries";
 
 type Classifications = { categories: Category[]; types: EntryType[] };
@@ -63,19 +63,19 @@ function SeriesMutationForm({ series, occurrence, month, categories, types, edit
     if (result.ok) onSaved(result.message);
     return result;
   }} label={editing ? "Salvar alterações" : "Confirmar exclusão"} disabled={invalidQuantity}
+    schema={editing ? seriesDetailsInput : undefined}
     confirm={editing ? undefined : `Excluir ${occurrence.description}, de ${formatCompetence(month)}? ${labels[scope]}.`}>
     <input type="hidden" name="id" value={series.id} />
     <input type="hidden" name="month" value={month} />
     <input type="hidden" name="operation" value={editing ? "edit" : "delete"} />
-    <div className="space-y-1.5">
-      <Label htmlFor={prefix + "-scope"}>{editing ? "Alcance da alteração" : "Alcance da exclusão"}</Label>
-      <NativeSelect ref={scopeInput} id={prefix + "-scope"} name="scope" className="w-full" value={scope}
-        onChange={(event) => selectScope(event.target.value as SeriesScope)}>
+    <ValidatedField name="scope" htmlFor={prefix + "-scope"} label={editing ? "Alcance da alteração" : "Alcance da exclusão"}>
+      {(control) => <NativeSelect ref={scopeInput} id={prefix + "-scope"} name="scope" className="w-full" value={scope}
+        {...control} onChange={(event) => selectScope(event.target.value as SeriesScope)}>
         <NativeSelectOption value="month">{labels.month}</NativeSelectOption>
         {(!installments || !editing) && <NativeSelectOption value="forward">{labels.forward}</NativeSelectOption>}
         <NativeSelectOption value="all">{labels.all}</NativeSelectOption>
-      </NativeSelect>
-    </div>
+      </NativeSelect>}
+    </ValidatedField>
     {editing && <>
       {scope !== "month" && <p className="text-sm text-muted-foreground">
         A edição substitui outras alterações neste alcance e mantém as exclusões já feitas.
@@ -85,16 +85,12 @@ function SeriesMutationForm({ series, occurrence, month, categories, types, edit
         onAmountChange={setAmount} type={type} onTypeChange={setType} category={category}
         onCategoryChange={setCategory} total={entirePlan} />
       {entirePlan && <>
-        <div className="space-y-1.5">
-          <Label htmlFor={prefix + "-quantity"}>Quantidade de parcelas</Label>
-          <Input id={prefix + "-quantity"} name="installment_count" type="text" inputMode="numeric" pattern="[0-9]*"
-            autoComplete="off" enterKeyHint="done" required
-            value={quantity} onChange={(event) => setQuantity(event.target.value)} aria-invalid={invalidQuantity || undefined}
-            aria-describedby={invalidQuantity ? prefix + "-quantity-error" : undefined} />
-          {invalidQuantity && <p id={prefix + "-quantity-error"} role="alert" className="text-sm text-negative">
-            Escolha pelo menos duas parcelas, com valor de pelo menos R$ 0,01 cada, que caibam no calendário.
-          </p>}
-        </div>
+        <ValidatedField name="installment_count" htmlFor={prefix + "-quantity"} label="Quantidade de parcelas"
+          local={invalidQuantity ? "Escolha pelo menos duas parcelas, com valor de pelo menos R$ 0,01 cada, que caibam no calendário." : undefined}>
+          {(control) => <Input id={prefix + "-quantity"} name="installment_count" type="text" inputMode="numeric" pattern="[0-9]*"
+            autoComplete="off" enterKeyHint="done" required {...control}
+            value={quantity} onChange={(event) => setQuantity(event.target.value)} />}
+        </ValidatedField>
         {!invalidQuantity && <InstallmentPreview plan={plan} hint="Informe o valor total e a quantidade para calcular as parcelas." />}
       </>}
     </>}

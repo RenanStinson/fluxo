@@ -65,6 +65,36 @@ export function occurrenceInMonth(entry: Entry, month: string) {
 
 export type Occurrence = NonNullable<ReturnType<typeof occurrenceInMonth>>;
 
+/** Months a page reads. Without `from`, the whole history up to `to` is read. */
+export type FinancialPeriod = { from?: string; to: string };
+
+function periodStart({ from, to }: FinancialPeriod) {
+  if (!financialMonthPattern.test(to) || from !== undefined && (!financialMonthPattern.test(from) || from > to)) {
+    throw new Error("Período financeiro inválido.");
+  }
+  return from && `${from}-01`;
+}
+
+/**
+ * Whether an entry may have an occurrence in the period. Mirrors `entryPeriodFilters`, which applies the
+ * same rule in the database query; finished installment series without `ends_on` are kept (harmless extra rows).
+ */
+export function entryMayOccurIn(entry: Pick<Entry, "starts_on" | "ends_on" | "schedule">, period: FinancialPeriod) {
+  const start = periodStart(period);
+  if (entry.starts_on > `${period.to}-01`) return false;
+  if (!start) return true;
+  return entry.starts_on >= start || (entry.ends_on !== null ? entry.ends_on >= start : entry.schedule !== "once");
+}
+
+/** PostgREST filters equivalent to `entryMayOccurIn`: `startsBy` for `.lte("starts_on")`, `overlaps` for `.or()`. */
+export function entryPeriodFilters(period: FinancialPeriod) {
+  const start = periodStart(period);
+  return {
+    startsBy: `${period.to}-01`,
+    overlaps: start ? `starts_on.gte.${start},ends_on.gte.${start},and(ends_on.is.null,schedule.neq.once)` : null,
+  };
+}
+
 export function monthlySummary(entries: Entry[], month: string, adjustments: SeriesAdjustment[] = []) {
   const occurrences: Occurrence[] = [];
   const totals = { income: 0, expense: 0 };

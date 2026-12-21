@@ -32,7 +32,7 @@ Os cookies persistem entre aberturas do navegador enquanto a sessão estiver vá
 O Dashboard segue o layout de referência aprovado: cabeçalho em blocos flutuantes, cartões bem arredondados, botões em pílula, números grandes, gráficos e listas compactas. As cores continuam as do tema do Fluxo e a cor principal escolhida pelo usuário. Tudo usa componentes do shadcn/ui: `Card`, `Button`, `Badge`, `Tabs` (variante em pílula), `Progress`, `Avatar`, `Tooltip`, `NativeSelect` e `Chart`, que usa Recharts.
 
 - **Cabeçalho comum a todas as páginas privadas:** três blocos soltos. À esquerda, a marca Fluxo numa pílula. No centro, o menu em pílula, com o destino ativo na cor principal. À direita, o alternador de tema e a foto do perfil, que leva a **Configurações → Perfil** e mostra as iniciais quando não há foto. Abaixo, o título da página. No celular, o menu fica na barra inferior.
-- **Trilho de seções:** em telas a partir de 1280 px, uma coluna de botões redondos à esquerda leva a Indicadores, Fluxo, Categorias, Modalidades e Últimos lançamentos, com rolagem suave. O botão da seção visível fica na cor principal, e cada botão tem nome acessível e dica ao passar o ponteiro.
+- **Trilho de seções:** em telas a partir de 1280 px, uma coluna de botões redondos à esquerda leva a Indicadores, Fluxo, Categorias, Modalidades e Últimos lançamentos, com rolagem suave. Os botões ficam centralizados na coluna e no meio da altura da tela, e acompanham a rolagem sem sair da área do painel. O botão da seção visível fica na cor principal, e cada botão tem nome acessível e dica ao passar o ponteiro.
 - **Abertura:** uma saudação pelo horário de São Paulo ("Bom dia", "Boa tarde" ou "Boa noite") com o primeiro nome do perfil, ou "Olá" sem nome. Ao lado ficam o seletor de mês em pílula (**Anterior**, **Mês de referência** com **Consultar** e **Seguinte**) e **Ocultar valores**.
 - **Indicadores:** **Saldo do mês**, **Receitas**, **Despesas** e **Saldo previsto** do mês seguinte. Cada cartão tem um recorte redondo no canto superior direito com um botão de atalho. O recorte é uma máscara, então o fundo do usuário aparece através dele. Os três primeiros comparam com o mês anterior, como "R$ 300,00 a mais que em novembro" ou "Igual a novembro". O saldo previsto compara com o saldo do mês em consulta.
   - **Atalhos:** Receitas e Despesas abrem o Extrato com o filtro de natureza. Saldo abre o Extrato do mês. A previsão abre o resumo do mês seguinte.
@@ -71,6 +71,18 @@ A rota `/` apresenta o Fluxo, os benefícios do resumo mensal, a projeção de r
 - Os números destacados descrevem o produto: 5 modalidades de lançamento, 2 formas de entrar e 6 cores de destaque. A página não exibe métricas de usuários, depoimentos, logotipos de parceiros nem lojas de aplicativos, porque não correspondem ao Fluxo. Também não anuncia recursos fora do escopo, como cartões, integração bancária ou recomendações automáticas.
 - **Responsivo:** no celular a navegação em pílula dá lugar ao botão **Entrar**, as colunas viram uma só e os cartões do resumo do mês ficam um abaixo do outro, sem sobreposição. Os alvos de toque têm pelo menos 44 px.
 - **Acessibilidade:** a hierarquia de títulos é contínua, os desenhos decorativos usam `aria-hidden` e os exemplos são identificados como ilustrativos. Textos e botões têm contraste mínimo de 4,5:1, o foco é visível em fundos claros e escuros e as animações respeitam `prefers-reduced-motion`.
+
+### Miniatura de compartilhamento
+
+**Objetivo:** ao colar o link do Fluxo num app de mensagem ou rede social, aparece uma miniatura com a marca e o que o app faz.
+
+- `app/opengraph-image.tsx` gera no build uma imagem PNG de 1200 × 630 com a marca, o selo "Finanças pessoais, mês a mês", o título e o texto da página inicial e quatro recursos: receitas e despesas, recorrências e parcelas, previsão do próximo mês e privacidade. A imagem usa só valores ilustrativos ("Positivo", barras sem números).
+- Os metadados do layout raiz completam a prévia: título, descrição, `og:site_name`, `og:locale` `pt_BR`, `og:type` `website` e cartão `summary_large_image`, com texto alternativo da imagem.
+- `metadataBase` usa o domínio de produção da Vercel na produção, o endereço da própria prévia nos deploys de prévia e `localhost` no desenvolvimento, para que a imagem tenha URL absoluta.
+
+**Critérios de aceite:** a página inicial entrega `og:image` e `twitter:image` com 1200 × 630, `image/png` e texto alternativo, e a imagem fica abaixo de 300 KB.
+
+**Casos de erro:** sem variável de domínio da Vercel, a base cai para `localhost`, e só a prévia local fica com URL local.
 
 ## Cadastro de lançamentos
 
@@ -179,6 +191,20 @@ O Fluxo é desenhado primeiro para o celular e se adapta a tablets e computadore
 - O carregamento das páginas mostra um esqueleto no tema do usuário. Cada rota privada tem o próprio `loading.tsx`. Como o Next inclui os parâmetros da URL na chave do segmento da página, trocar de mês ou de filtro também mostra o esqueleto na hora, sem bloquear a navegação. Os itens do menu indicam a navegação em andamento. Botões de gravação mostram o estado de envio e ficam bloqueados até a resposta.
 - Links para seções da mesma página, como os das Configurações e da página inicial, rolam de forma suave. A troca de rota continua instantânea: o `<html>` tem `data-scroll-behavior="smooth"`, como pede o guia de atualização do Next 16. Com `prefers-reduced-motion`, a rolagem é imediata.
 
+### Validação de formulários
+
+**Objetivo:** cada formulário mostra, junto do campo, o que corrigir, antes de enviar e também quando o servidor recusa.
+
+- O mesmo esquema Zod de `lib/personal/model.ts` (ou `lib/auth/credentials.ts` no login) valida no navegador e de novo na Server Action. A validação do servidor continua sendo a de confiança.
+- `lib/forms.ts` transforma os erros do Zod em mensagens por campo (`fieldErrors`) e uma mensagem geral. As Server Actions devolvem o mesmo formato.
+- Os campos usam `Field` do shadcn/ui: `data-invalid` no campo, `aria-invalid` e `aria-describedby` no controle, e a mensagem em `FieldError` logo abaixo.
+- Ao enviar com erro, o formulário não chama o servidor, mostra "Confira os campos destacados." e leva o foco ao primeiro campo inválido. Editar um campo apaga a mensagem dele.
+- Cobertos: novo lançamento e edição de lançamento único, edição de série, categoria, tipo e login. Formulários sem texto livre (exclusões, estados, aparência) continuam validados só no servidor.
+
+**Critérios de aceite:** um formulário vazio aponta cada campo obrigatório com a própria mensagem; valor, mês, parcelas, tamanho do texto e e-mail têm mensagens que dizem o que fazer; um envio válido no navegador grava exatamente o que o servidor grava (`form-validation.test.mjs`).
+
+**Casos de erro:** se o servidor recusar um envio que passou no navegador (por exemplo, categoria desativada no meio do caminho), a mensagem do servidor aparece no aviso do formulário e, quando ligada a um campo, junto dele.
+
 ### Padrões de interface
 
 - Toda a interface é composta com componentes do shadcn/ui. Componentes novos entram pelo CLI e usam os pacotes `@radix-ui/*` separados que o projeto já tem. As animações de entrada dos componentes usam `tw-animate-css`.
@@ -194,6 +220,9 @@ O Fluxo é desenhado primeiro para o celular e se adapta a tablets e computadore
 - O mês atual é calculado no fuso America/Sao_Paulo. A competência é mês/ano. Internamente ela é guardada como o primeiro dia do mês, e o banco rejeita outros dias.
 - Cada lançamento gera no máximo uma ocorrência por competência, calculada a partir da regra salva. Consultar vários períodos não cria registros. Parcelas só aparecem entre a primeira e a última competência do plano, e recorrências só a partir da competência inicial.
 - Dashboard e Extrato usam o mesmo cálculo mensal. Toda gravação revalida as duas páginas.
+- **Leitura por período:** cada página lê do banco só os lançamentos que podem ocorrer no período que exibe. O Dashboard lê os 12 meses do histórico mais o mês da previsão, o Extrato de um mês lê só aquele mês, e o histórico anual lê tudo, porque lista todos os anos com lançamentos. Um lançamento entra quando começa até o último mês do período e, além disso, começa dentro dele, termina depois do início ou é uma série sem fim definido. Parcelamentos sem fim gravado entram mesmo já concluídos, o que só traz linhas a mais, nunca a menos. A regra fica em `entryMayOccurIn` e o filtro equivalente da consulta em `entryPeriodFilters`, ambos em `lib/personal/period.ts`.
+  - **Critério de aceite:** para cada mês do período, os totais e as ocorrências calculados com os lançamentos filtrados são idênticos aos calculados com o histórico completo (`financial-period.test.mjs`).
+  - **Casos de erro:** um período inválido (mês fora de 1900-01 a 9999-12 ou início depois do fim) é recusado antes da consulta. Nos extremos do calendário, o período do Dashboard é limitado a 1900-01 e 9999-12.
 - Alterações que valem "deste mês em diante" e encerramentos preservam as competências anteriores.
 - Um parcelamento é um único registro com total e quantidade. As parcelas são derivadas dele, por isso não há gravação parcial. Alterações de séries e a substituição de categorias rodam numa única função transacional do banco.
 
@@ -253,10 +282,27 @@ Cada conta tem preferências visuais próprias, gravadas no espaço pessoal do S
 - **Sincronização:** dados e preferências visuais ficam no banco e são lidos no servidor a cada página, por isso aparecem iguais em qualquer dispositivo. A única exceção é **Ocultar valores**, que por decisão de privacidade vale só para o navegador em uso.
 - **Isolamento das preferências:** cada conta tem a própria linha em `personal_workspaces` e o próprio arquivo de imagem. Alterações usam o `user_id` da sessão e a política impede atingir ou assumir a linha de outra conta.
 
+- **Cabeçalhos de segurança:** todas as respostas levam `Content-Security-Policy` (só o próprio site, o Supabase e as fotos do Google; `frame-ancestors 'none'`, `object-src 'none'`, `form-action 'self'`), `X-Frame-Options: DENY`, `X-Content-Type-Options: nosniff`, `Referrer-Policy: strict-origin-when-cross-origin`, `Permissions-Policy` sem câmera, microfone, localização e pagamentos, `Cross-Origin-Opener-Policy: same-origin` e, fora do desenvolvimento, HSTS. A política fica em `lib/security/headers.ts` e é aplicada pelo `next.config.ts`. O CSP não usa nonce, porque um nonce por requisição tornaria todas as páginas dinâmicas e é incompatível com o pré-render parcial. Por isso scripts e estilos inline continuam permitidos.
+
 ### Verificação
 
 - `supabase/tests/personal_security_baseline.sql` só lê o banco e pode rodar em produção. Ele falha se houver tabela sem RLS ou sem a política do dono, permissão para `anon`, função insegura, ou bucket e política de Storage fora do padrão.
-- Os demais testes em `supabase/tests/` exercitam o isolamento com duas identidades e devem rodar numa instância isolada.
+- Os demais testes em `supabase/tests/` exercitam o isolamento com duas identidades. `npm run db:test` roda todos numa réplica local (PGlite) com as migrações aplicadas, também no CI.
+
+## Banco de dados com Prisma
+
+**Objetivo:** o Prisma controla o esquema do banco. Os modelos ficam em `prisma/schema.prisma` e as migrações em `prisma/migrations/`, e o banco de produção segue o histórico do Prisma Migrate.
+
+- **Modelos:** os seis modelos do espaço pessoal (`public`) foram lidos do banco pelo `prisma db pull`. `auth.users` entra como modelo parcial, só com a chave usada pelas referências, porque o Supabase Auth gerencia essa tabela.
+- **SQL revisado:** cada migração é SQL. O que o Prisma não modela (RLS, políticas, permissões, funções, gatilhos, restrições `check`, índices de expressão e Storage) fica no SQL da migração.
+- **Histórico:** a tabela `_prisma_migrations` fica no esquema próprio `prisma_migrations` (parâmetro `schema` da URL do Prisma Migrate), fora do `public` exposto pela API do Supabase. `anon` e `authenticated` não têm acesso a ele.
+- **Conexão:** migrações usam `DIRECT_URL`, a conexão de sessão (porta 5432), porque o pooler de transação não atende o motor de esquema. O app continua acessando os dados pelo Supabase com a sessão do usuário e RLS. O Prisma Client fica para tarefas administrativas.
+- **Banco existente:** a produção recebe um baseline: as duas migrações já aplicadas são registradas como aplicadas, sem rodar o SQL de novo e sem tocar nos dados.
+- **Nova migração:** altere `schema.prisma`, gere o SQL com `npm run db:diff`, crie `prisma/migrations/<data>_<nome>/migration.sql` com esse SQL mais as regras de RLS e permissões, e confirme com `npm run db:check` e `npm run db:test`. Em produção, a migração é aplicada pelo workflow manual **Migrações do banco** (`prisma migrate deploy`), depois de aprovada e antes do deploy do código que depende dela.
+
+**Critérios de aceite:** `npm run db:check` não encontra diferença entre o `schema.prisma` e as migrações, e falha com código 2 quando um modelo muda sem migração; `npm run db:test` passa os cinco testes SQL; depois do baseline, `prisma migrate status` responde que o banco está em dia.
+
+**Casos de erro:** `migrate deploy` num banco sem histórico recusa com P3005, e por isso a produção precisa do baseline antes. Uma migração editada depois de aplicada muda o checksum e aparece no `migrate status`. As migrações ficam em LF (`.gitattributes`) para o checksum ser o mesmo no Windows e no CI. Sem `DIRECT_URL`, os comandos de migração não alcançam a produção, e o workflow falha antes de aplicar qualquer coisa.
 
 ## Critérios de aceite da entrega
 
@@ -288,11 +334,11 @@ A implementação está concluída quando todos os itens abaixo forem atendidos.
 
 - Antes de implementar, compare a regra com o que já existe em rotas, componentes, módulos de `lib/personal`, tabelas, funções do banco e autenticação. Implemente só o que falta ou o que diverge da regra.
 - Reaproveite os padrões do projeto: componentes do shadcn/ui, Server Actions com validação zod, sessão derivada no servidor, RLS por `user_id` e valores em centavos.
-- Mudanças no banco entram como novas migrações compatíveis com os dados existentes. Converta os valores antigos em vez de apagá-los. Não edite uma migração já aplicada em produção.
+- Mudanças no banco começam no Prisma (`prisma/schema.prisma`) e entram como novas migrações SQL em `prisma/migrations/`, compatíveis com os dados existentes. Converta os valores antigos em vez de apagá-los. Não edite uma migração já aplicada em produção.
 - Mantenha a identidade visual do Fluxo e o escopo financeiro descrito aqui: receitas, despesas, recorrências, parcelas, saldo mensal, extrato, categorias e tipos. Orçamentos, metas, contas bancárias, cartões e investimentos como funcionalidade ficam fora do escopo.
 
 ## Publicação e verificação
 
-Após aprovação, aplique a migração do Supabase antes de publicar o Next.js. A página privada depende das tabelas e do bucket definidos nela. A conexão administrativa do Prisma fica fora das consultas desse módulo. As páginas e ações usam o cliente Supabase com a sessão do usuário, e o banco valida a propriedade com `auth.uid()`.
+Após aprovação, aplique as migrações pendentes do Prisma (workflow **Migrações do banco**) antes de publicar o Next.js. A página privada depende das tabelas e do bucket definidos nelas. O Prisma fica fora das consultas desse módulo. As páginas e ações usam o cliente Supabase com a sessão do usuário, e o banco valida a propriedade com `auth.uid()`.
 
-Os testes SQL em `supabase/tests/` usam identidades fictícias em transações revertidas. Execute-os em uma instância isolada com o schema do Supabase e a migração aplicada. Para a validação final do deploy, entre com duas contas Google de teste em navegadores ou perfis distintos, crie registros e aparência diferentes em cada um, reabra o navegador e confirme que cada pessoa vê apenas o próprio espaço. Encerre a sessão de uma conta e confira que a outra continua ativa.
+Os testes SQL em `supabase/tests/` usam identidades fictícias em transações revertidas. `npm run db:test` os executa numa réplica local com as migrações aplicadas, e o CI repete isso a cada push. Para a validação final do deploy, entre com duas contas Google de teste em navegadores ou perfis distintos, crie registros e aparência diferentes em cada um, reabra o navegador e confirme que cada pessoa vê apenas o próprio espaço. Encerre a sessão de uma conta e confira que a outra continua ativa.
