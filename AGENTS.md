@@ -12,6 +12,14 @@
 - Siga os recursos e convenções do Next.js App Router da versão instalada. Antes de escrever código, leia o guia local pertinente em `node_modules/next/dist/docs/`. Consulte também a documentação oficial das bibliotecas e frameworks envolvidos sempre que precisar confirmar APIs, compatibilidade ou comportamento.
 - Ao criar ou alterar rotas, verifique como os segmentos e layouts se aninham, quais parâmetros chegam à página e quais estados de carregamento, erro e página inexistente se aplicam. Escolha Server Components, Client Components, Server Actions, Route Handlers e Proxy conforme a responsabilidade de cada um.
 
+## Stack obrigatória
+
+- Use o Prisma para os esquemas do banco de dados e os demais recursos de banco: modelos em `prisma/schema.prisma` e migrações em `prisma/migrations/`. Regras que o Prisma não modela (RLS, políticas, permissões, funções, gatilhos, restrições `check` e índices de expressão) entram no SQL da migração. O acesso aos dados do espaço pessoal continua pelo Supabase com RLS.
+- Use o Zod para tratar os dados de todos os formulários. O mesmo esquema valida no cliente, para orientar o usuário por campo, e no servidor, que continua sendo a validação de confiança.
+- Use o shadcn/ui para compor o frontend e o Motion (`motion/react`) para animações.
+- Use os recursos do Next.js da versão instalada para compor páginas, navegação e segurança (layouts, estados de rota, Server Actions, Proxy, metadados e cabeçalhos).
+- Consulte a documentação oficial de cada um desses recursos sempre que precisar deles.
+
 ## Interface e usabilidade
 
 - Construa a interface com componentes do shadcn/ui. Consulte primeiro os componentes já instalados e o catálogo oficial. Prefira compor ou adaptar essas peças. Crie um componente próprio quando as opções do shadcn/ui não atenderem melhor ao caso e explique o motivo na revisão.
