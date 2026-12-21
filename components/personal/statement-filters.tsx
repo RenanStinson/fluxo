@@ -69,7 +69,7 @@ export function StatementFilters({ month, currentYear, history, filters, categor
           </Button>
         </CollapsibleTrigger>
       </div>
-      <CollapsibleContent forceMount className="grid gap-3 rounded-2xl border bg-card/90 p-4 shadow-sm data-[state=closed]:hidden
+      <CollapsibleContent forceMount className="grid grid-cols-1 gap-3 rounded-2xl border bg-card/90 p-4 shadow-sm data-[state=closed]:hidden
         sm:grid-cols-2 lg:grid-cols-3 [&_[data-slot=native-select-wrapper]]:w-full">
       {history ? <div className="space-y-1.5">
         <input type="hidden" name="mes" value={month} />

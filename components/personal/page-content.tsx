@@ -37,12 +37,12 @@ function DashboardSkeleton({ label }: { label: string }) {
           <div className="space-y-2"><Skeleton className="h-6 w-44" /><Skeleton className="h-4 w-32" /></div>
           <div className="flex gap-2"><Skeleton className="h-12 w-72 rounded-full" /><Skeleton className="h-12 w-36 rounded-full" /></div>
         </div>
-        <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
           {[0, 1, 2, 3].map((item) => <div key={item} className={`${card} space-y-3`}>
             <Skeleton className="h-4 w-24" /><Skeleton className="h-8 w-40" /><Skeleton className="h-4 w-44" />
           </div>)}
         </div>
-        <div className="grid gap-4 lg:grid-cols-[1.35fr_1fr]">
+        <div className="grid grid-cols-1 gap-4 lg:grid-cols-[minmax(0,1.35fr)_minmax(0,1fr)]">
           <div className={`${card} space-y-4`}><Skeleton className="h-5 w-48" /><Skeleton className="h-64" /></div>
           <div className={`${card} space-y-4`}><Skeleton className="h-5 w-48" /><Skeleton className="mx-auto size-56 rounded-full" /></div>
         </div>

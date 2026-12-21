@@ -24,7 +24,7 @@ export function EntryTypeSettings({ types }: { types: EntryType[] }) {
         <EntryTypeForm onSaved={setNotice} />
       </div>
       <div role="status">{notice && <Alert role="presentation"><CircleCheck aria-hidden="true" /><AlertDescription>{notice}</AlertDescription></Alert>}</div>
-      <div className="grid gap-4 md:grid-cols-2">
+      <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
         {natures.map(({ value, label }) => {
           const items = types.filter((item) => item.direction === value);
           return <section key={value} aria-labelledby={`tipos-${value}`} className="min-w-0 space-y-2">

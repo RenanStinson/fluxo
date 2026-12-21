@@ -67,7 +67,7 @@ export default async function DashboardPage({ searchParams }: PageProps<"/dashbo
         <MobileSummary month={month} balance={balance} income={income} expense={expense} forecast={forecast}
           previous={previous} previousMonth={previousMonth} nextMonth={nextMonth} hidden={hidden} toggleHidden={toggleHidden} />
 
-        <div id="indicadores" className="hidden scroll-mt-6 gap-4 md:grid md:grid-cols-2 xl:grid-cols-4">
+        <div id="indicadores" className="hidden scroll-mt-6 grid-cols-1 gap-4 md:grid md:grid-cols-2 xl:grid-cols-4">
           <IndicatorCard label="Saldo do mês" kind="balance" cents={balance} previous={previous.balance} previousMonth={previousMonth}
             href={statement} linkLabel="Ver o extrato do mês" hidden={hidden} />
           <IndicatorCard label="Receitas" kind="income" cents={income} previous={previous.income} previousMonth={previousMonth}
@@ -79,7 +79,7 @@ export default async function DashboardPage({ searchParams }: PageProps<"/dashbo
             linkLabel={`Abrir o resumo de ${formatCompetence(nextMonth)}`} hidden={hidden} />
         </div>
 
-        <div className="grid gap-4 lg:grid-cols-[1.35fr_1fr]">
+        <div className="grid grid-cols-1 gap-4 lg:grid-cols-[minmax(0,1.35fr)_minmax(0,1fr)]">
           <Card id="fluxo" className={`${dashboardCard} scroll-mt-6`} role="region" aria-labelledby="fluxo-titulo">
             <CardHeader className="px-5">
               <SectionHeading id="fluxo-titulo">Fluxo dos últimos meses</SectionHeading>
@@ -103,7 +103,7 @@ export default async function DashboardPage({ searchParams }: PageProps<"/dashbo
           </Card>
         </div>
 
-        <div className="grid gap-4 lg:grid-cols-[1fr_1.6fr]">
+        <div className="grid grid-cols-1 gap-4 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.6fr)]">
           <Card id="modalidades" className={`${dashboardCard} scroll-mt-6`} role="region" aria-labelledby="modalidades-titulo">
             <CardHeader className="px-5">
               <SectionHeading id="modalidades-titulo">Despesas por modalidade</SectionHeading>

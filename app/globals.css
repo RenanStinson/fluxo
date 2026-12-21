@@ -73,6 +73,9 @@ body, .workspace {
 }
 
 .workspace {
+  /* Safety net against sideways scrolling on phones. `clip` (unlike `hidden`) creates no scroll container, so the
+     sticky section rail and the fixed bottom menu keep working. Layout fixes stay the real cure. */
+  overflow-x: clip;
   --primary: var(--workspace-accent);
   --primary-foreground: var(--workspace-on-accent);
   --workspace-image-overlay: color-mix(in srgb, var(--background) 56%, transparent);

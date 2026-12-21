@@ -126,7 +126,7 @@ export function CategorySettings({ categories }: { categories: Category[] }) {
     <CardContent className="space-y-5">
       <div className="max-w-sm"><CategoryForm onSaved={setNotice} /></div>
       <div role="status">{notice && <Alert role="presentation"><CircleCheck aria-hidden="true" /><AlertDescription>{notice}</AlertDescription></Alert>}</div>
-      <div className="grid items-start gap-4 sm:grid-cols-2 lg:grid-cols-3">
+      <div className="grid grid-cols-1 items-start gap-4 sm:grid-cols-2 lg:grid-cols-3">
         {Object.entries(categoryUsages).map(([usage, heading]) => {
           const items = categories.filter((item) => item.usage_scope === usage);
           return <section key={usage} className="min-w-0 space-y-2" aria-labelledby={`categorias-${usage}`}>

@@ -105,7 +105,7 @@ export function ExpensesDonut({ slices }: { slices: CategorySlice[] }) {
   return (
     // The legend sits beside the donut only when the card itself is wide enough (not the viewport), else below it.
     <div className="@container">
-      <div className="grid items-center gap-6 @lg:grid-cols-[minmax(0,15rem)_1fr]">
+      <div className="grid items-center gap-6 grid-cols-1 @lg:grid-cols-[minmax(0,15rem)_minmax(0,1fr)]">
         <ChartContainer config={config} className="mx-auto aspect-square w-full max-w-60">
           <PieChart accessibilityLayer>
             <ChartTooltip cursor={false} content={<ChartTooltipContent hideLabel nameKey="key"

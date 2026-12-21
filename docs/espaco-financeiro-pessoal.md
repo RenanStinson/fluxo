@@ -184,6 +184,12 @@ O Fluxo é desenhado primeiro para o celular e se adapta a tablets e computadore
 ### Comportamento responsivo
 
 - Nenhuma tela deve ter rolagem horizontal entre 320 px e 1440 px. Os comandos principais ficam ao alcance do polegar.
+- Regra de layout que evita o transbordamento no celular:
+  - Toda grade que só define colunas a partir de um ponto de quebra começa com `grid-cols-1`. É o `minmax(0, 1fr)` do Tailwind, que limita a coluna à largura da tela.
+  - As colunas proporcionais usam `minmax(0, …fr)`.
+  - Sem isso, a coluna cresce até a largura do maior conteúdo, como um gráfico, uma faixa de cartões ou a opção mais longa de um seletor.
+  - O seletor (`NativeSelect` do shadcn/ui) nunca passa da largura do contêiner.
+  - O espaço pessoal e a página inicial usam `overflow-x: clip` como proteção. Isso impede a rolagem lateral sem criar contêiner de rolagem, então o trilho fixo e a barra inferior continuam funcionando.
 - Nada se corta nem se sobrepõe em larguras intermediárias. Os pontos de quebra seguem o espaço que cada bloco tem de fato:
   - Entre 768 px e 1024 px, o menu do cabeçalho mostra só os ícones. O nome de cada destino continua acessível a leitores de tela e aparece na dica ao passar o mouse. A partir de 1024 px, os nomes voltam a aparecer.
   - Abaixo de 640 px, o botão **Consultar** da troca de mês vira um ícone de busca, para o campo do mês caber por inteiro.

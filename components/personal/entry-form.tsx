@@ -123,7 +123,7 @@ export function EntryForm({ entry, categories, types, month, onSaved, hero }: {
         <ValidatedField name="schedule" labelId={prefix + "-schedule-label"} label="Modalidade">
           {(control) => <RadioGroup name="schedule" value={schedule} onValueChange={(value) => setSchedule(value as Entry["schedule"])}
             orientation="horizontal" aria-labelledby={prefix + "-schedule-label"} required {...control}
-            className={`gap-0.5 rounded-lg border bg-muted p-1 ${direction === "expense" ? "grid-cols-[1fr_1fr_1.2fr]" : "grid-cols-2"}`}>
+            className={`gap-0.5 rounded-lg border bg-muted p-1 ${direction === "expense" ? "grid-cols-[minmax(0,1fr)_minmax(0,1fr)_minmax(0,1.2fr)]" : "grid-cols-2"}`}>
             {availableSchedules.map(({ value, label }) => <Label key={value} htmlFor={prefix + "-schedule-" + value}
               data-active={schedule === value}
               className="relative min-h-11 cursor-pointer justify-center rounded-md px-0.5 text-center text-[13px] hover:bg-background focus-within:outline-2 focus-within:outline-ring data-[active=true]:bg-primary data-[active=true]:text-primary-foreground">

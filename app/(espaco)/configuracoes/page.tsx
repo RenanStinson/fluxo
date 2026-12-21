@@ -42,7 +42,7 @@ export default async function SettingsPage({ searchParams }: PageProps<"/configu
         <a href={`#${id}`}>{title}</a>
       </Button>)}
     </nav>
-    <div className="grid items-start gap-5 lg:grid-cols-2">
+    <div className="grid grid-cols-1 items-start gap-5 lg:grid-cols-2">
       <Card id="perfil" className="scroll-mt-4" role="region" aria-labelledby="perfil-titulo">
         <CardHeader><h2 id="perfil-titulo" className="text-lg font-semibold">Perfil do usuário</h2></CardHeader>
         <CardContent className="flex flex-wrap items-start gap-4">

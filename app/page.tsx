@@ -70,7 +70,7 @@ export default function LandingPage() {
             <Button asChild className="h-11 rounded-full px-5 font-semibold"><Link href="/login">Entrar</Link></Button>
           </header>
 
-          <section aria-labelledby="landing-title" className="mx-auto grid max-w-6xl items-center gap-12 pt-10 pb-44 md:pt-16 lg:grid-cols-[1.15fr_0.85fr]">
+          <section aria-labelledby="landing-title" className="mx-auto grid max-w-6xl grid-cols-1 items-center gap-12 pt-10 pb-44 md:pt-16 lg:grid-cols-[minmax(0,1.15fr)_minmax(0,0.85fr)]">
             <RevealGroup onLoad className="grid justify-items-start gap-6">
               <RevealItem>
                 <Badge variant="outline" className="border-white/20 bg-white/5 px-3 py-1 text-[#d9f99d]">Finanças pessoais, mês a mês</Badge>
@@ -97,7 +97,7 @@ export default function LandingPage() {
         </div>
 
         <div className="px-5 sm:px-8">
-          <Reveal className="mx-auto grid max-w-6xl gap-8 md:grid-cols-2 md:items-end">
+          <Reveal className="mx-auto grid grid-cols-1 max-w-6xl gap-8 md:grid-cols-2 md:items-end">
             <div className="flex flex-col items-start gap-4 sm:flex-row sm:items-center sm:gap-5">
               <span className="flex -space-x-3" aria-hidden="true">
                 {[ShieldCheck, Mail, EyeOff].map((Icon, index) => (
@@ -135,7 +135,7 @@ export default function LandingPage() {
             </RevealGroup>
           </section>
 
-          <section id="resumo" aria-labelledby="resumo-title" className="mx-auto grid max-w-6xl scroll-mt-6 items-center gap-12 py-12 lg:grid-cols-2">
+          <section id="resumo" aria-labelledby="resumo-title" className="mx-auto grid grid-cols-1 max-w-6xl scroll-mt-6 items-center gap-12 py-12 lg:grid-cols-2">
             <Reveal className="grid justify-items-start gap-6">
               <SectionTitle id="resumo-title">Mais clareza,<br />melhores decisões</SectionTitle>
               <ul className="grid gap-3 text-sm text-muted-foreground">
@@ -150,7 +150,7 @@ export default function LandingPage() {
             </Reveal>
             <figure className="grid gap-3">
               {/* Stacked on phones, side by side below the text on tablets, an overlapping collage beside it from lg. */}
-              <div className="relative grid items-start gap-4 sm:grid-cols-2 lg:block lg:h-[26rem]">
+              <div className="relative grid grid-cols-1 items-start gap-4 sm:grid-cols-2 lg:block lg:h-[26rem]">
                 <Reveal className="lg:absolute lg:top-0 lg:right-0 lg:w-[20rem]"><BalanceChartPreview /></Reveal>
                 <Reveal className="lg:absolute lg:bottom-0 lg:left-0 lg:z-10 lg:w-[20rem]"><UpcomingEntriesPreview /></Reveal>
               </div>
@@ -163,7 +163,7 @@ export default function LandingPage() {
               <SectionTitle id="recursos-title">Simples, rápido e sem planilhas</SectionTitle>
               <p className="text-sm text-muted-foreground">Lançamentos, projeções e personalização no mesmo lugar, do celular ao computador.</p>
             </Reveal>
-            <RevealGroup className="grid gap-4 md:grid-cols-2">
+            <RevealGroup className="grid grid-cols-1 gap-4 md:grid-cols-2">
               <RevealItem className="h-full">
                 <Card className={cn(styles.softCard, "h-full gap-8 overflow-hidden rounded-3xl border-[#e3e9e4] pb-0 shadow-none")}>
                   <CardHeader className="gap-3">
@@ -189,7 +189,7 @@ export default function LandingPage() {
               <RevealItem className="md:col-span-2">
                 <Card className={cn(styles.softCard, "relative overflow-hidden rounded-3xl border-[#e3e9e4] shadow-none")}>
                   <div className={cn(styles.dots, "pointer-events-none absolute inset-0")} aria-hidden="true" />
-                  <CardContent className="relative grid gap-8 sm:grid-cols-[1fr_auto] sm:items-end">
+                  <CardContent className="relative grid grid-cols-1 gap-8 sm:grid-cols-[minmax(0,1fr)_auto] sm:items-end">
                     <div className="grid max-w-md gap-3">
                       <CardTitle role="heading" aria-level={3} className="text-xl font-medium">Comece em minutos</CardTitle>
                       <CardDescription className="leading-relaxed">
@@ -209,7 +209,7 @@ export default function LandingPage() {
             </Reveal>
             <Reveal>
               <Card className={cn(styles.softCard, "rounded-3xl border-[#e3e9e4] shadow-none md:overflow-visible")}>
-                <CardContent className="grid items-center gap-10 md:grid-cols-[0.8fr_1.2fr]">
+                <CardContent className="grid grid-cols-1 items-center gap-10 md:grid-cols-[minmax(0,0.8fr)_minmax(0,1.2fr)]">
                   <div className="flex justify-center md:-mt-40"><AppearancePreview /></div>
                   <div className="grid gap-5">
                     <p className="leading-relaxed text-muted-foreground">
@@ -242,7 +242,7 @@ export default function LandingPage() {
           </section>
 
           <footer className="mx-auto max-w-6xl pt-12 pb-10">
-            <div className="grid gap-10 sm:grid-cols-[1.6fr_1fr_1fr]">
+            <div className="grid grid-cols-1 gap-10 sm:grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)_minmax(0,1fr)]">
               <div className="grid content-start gap-3">
                 <Wordmark />
                 <p className="max-w-xs text-sm text-muted-foreground">Finanças pessoais organizadas por mês: receitas, despesas, recorrências e parcelas.</p>

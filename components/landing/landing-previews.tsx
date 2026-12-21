@@ -20,7 +20,7 @@ export function SummaryPreview({ titleClassName }: { titleClassName: string }) {
     <figure className="mx-auto w-full max-w-sm lg:mr-0">
       <FloatingCard>
         <Card className={cn(styles.passCard, "gap-6 rounded-[1.75rem] border-white/40 py-6 text-[#10241c]")}>
-          <CardHeader className="grid-cols-[1fr_auto] items-center">
+          <CardHeader className="grid-cols-[minmax(0,1fr)_auto] items-center">
             <div>
               <Wordmark className="text-base" />
               <p className="mt-1 text-xs font-medium text-[#3c5446]">Resumo mensal</p>
@@ -50,7 +50,7 @@ const balanceLine = "M20 72 L68 58 L116 82 L164 47 L212 66 L260 16";
 export function BalanceChartPreview() {
   return (
     <Card className={cn(styles.floating, "gap-4 rounded-3xl border-[#e3e9e4] py-5")}>
-      <CardHeader className="grid-cols-[1fr_auto] items-start px-5">
+      <CardHeader className="grid-cols-[minmax(0,1fr)_auto] items-start px-5">
         <div>
           <p className="text-xs text-muted-foreground">Saldo em dezembro</p>
           <CardTitle className="mt-1 text-2xl font-semibold tracking-tight">R$ 1.860,00</CardTitle>
@@ -87,7 +87,7 @@ const upcoming = [
 export function UpcomingEntriesPreview() {
   return (
     <Card className={cn(styles.floating, "gap-3 rounded-3xl border-[#e3e9e4] py-5")}>
-      <CardHeader className="grid-cols-[1fr_auto] items-center px-5">
+      <CardHeader className="grid-cols-[minmax(0,1fr)_auto] items-center px-5">
         <CardTitle className="text-sm font-semibold">Lançamentos de dezembro</CardTitle>
         <span className="text-xs text-muted-foreground">Extrato</span>
       </CardHeader>
@@ -170,7 +170,7 @@ export function PrivacyTile() {
 export function AppearancePreview() {
   return (
     <Card className="w-full max-w-xs gap-5 rounded-[1.75rem] border-[#2b4337] bg-[#131f1a] py-6 text-[#edf6ef] shadow-2xl" aria-hidden="true">
-      <CardHeader className="grid-cols-[1fr_auto] items-center px-5">
+      <CardHeader className="grid-cols-[minmax(0,1fr)_auto] items-center px-5">
         <CardTitle className="text-sm">Aparência</CardTitle>
         <span className="flex gap-1 rounded-full bg-white/10 p-1">
           <span className="grid size-7 place-items-center rounded-full text-white/70"><Sun className="size-4" /></span>
