@@ -17,7 +17,7 @@ export function Wordmark({ className }: { className?: string }) {
 
 export function SummaryPreview({ titleClassName }: { titleClassName: string }) {
   return (
-    <figure className="mx-auto w-full max-w-sm md:mr-0">
+    <figure className="mx-auto w-full max-w-sm lg:mr-0">
       <FloatingCard>
         <Card className={cn(styles.passCard, "gap-6 rounded-[1.75rem] border-white/40 py-6 text-[#10241c]")}>
           <CardHeader className="grid-cols-[1fr_auto] items-center">
@@ -178,7 +178,7 @@ export function AppearancePreview() {
         </span>
       </CardHeader>
       <CardContent className="grid gap-5 px-5">
-        <div className="flex gap-2.5">
+        <div className="flex flex-wrap gap-2.5">
           {accentPresets.map(({ value }, index) => (
             <span key={value} className={cn("size-7 rounded-full", index === 0 && "ring-2 ring-white ring-offset-2 ring-offset-[#131f1a]")}
               style={{ backgroundColor: value }} />

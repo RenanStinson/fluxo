@@ -190,7 +190,12 @@ O Fluxo é desenhado primeiro para o celular e se adapta a tablets e computadore
   - O saldo em destaque no celular reduz a fonte conforme a largura da tela.
   - Os valores dos indicadores diminuem um tamanho quando o cartão fica estreito, como nas quatro colunas de telas largas.
   - A legenda de **Despesas por categoria** fica ao lado da rosca só quando o próprio cartão tem pelo menos 32rem de largura. Em cartões mais estreitos, ela fica abaixo.
-  - Na página inicial, os dois cartões de **Resumo** só se sobrepõem em colagem a partir de 1024 px. Abaixo disso, ficam empilhados. Os cartões da prévia de recorrências encolhem com o espaço disponível.
+  - Na página inicial, o hero e a seção **Resumo** só se dividem em duas colunas a partir de 1024 px. Abaixo disso, o texto vem primeiro.
+  - O título do hero reduz a fonte até 2.1rem, para cada linha caber inteira numa tela de 320 px.
+  - Os cartões de **Resumo** ficam empilhados no celular e lado a lado entre 640 px e 1024 px. A partir de 1024 px, ficam sobrepostos em colagem.
+  - O bloco **Privado por padrão** põe o texto abaixo dos ícones no celular.
+  - As cores da prévia de aparência quebram linha.
+  - Os cartões da prévia de recorrências encolhem com o espaço disponível.
 - O campo de valor abre o teclado decimal. Quantidade de parcelas e anos abrem o teclado numérico.
 - A página se ajusta ao teclado virtual (`interactive-widget=resizes-content`). Enquanto um campo de texto está em foco, a barra inferior é recolhida, e os campos deixam margem ao rolar para o foco, de modo que o teclado não cubra o campo nem o botão de confirmação.
 - A troca de mês e os filtros navegam sem recarregar a página inteira. As gravações atualizam os dados por Server Actions.

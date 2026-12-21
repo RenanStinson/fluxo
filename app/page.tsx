@@ -70,13 +70,13 @@ export default function LandingPage() {
             <Button asChild className="h-11 rounded-full px-5 font-semibold"><Link href="/login">Entrar</Link></Button>
           </header>
 
-          <section aria-labelledby="landing-title" className="mx-auto grid max-w-6xl items-center gap-12 pt-10 pb-44 md:grid-cols-[1.15fr_0.85fr] md:pt-16">
+          <section aria-labelledby="landing-title" className="mx-auto grid max-w-6xl items-center gap-12 pt-10 pb-44 md:pt-16 lg:grid-cols-[1.15fr_0.85fr]">
             <RevealGroup onLoad className="grid justify-items-start gap-6">
               <RevealItem>
                 <Badge variant="outline" className="border-white/20 bg-white/5 px-3 py-1 text-[#d9f99d]">Finanças pessoais, mês a mês</Badge>
               </RevealItem>
               <RevealItem>
-                <h1 id="landing-title" className={cn(display.className, "text-[clamp(2.6rem,7vw,4.75rem)] leading-[1.02] font-light tracking-[-0.04em] text-white")}>
+                <h1 id="landing-title" className={cn(display.className, "text-[clamp(2.1rem,5.5vw,4.75rem)] leading-[1.02] font-light tracking-[-0.04em] text-white")}>
                   Finanças em dia,<br />meses mais claros
                 </h1>
               </RevealItem>
@@ -98,7 +98,7 @@ export default function LandingPage() {
 
         <div className="px-5 sm:px-8">
           <Reveal className="mx-auto grid max-w-6xl gap-8 md:grid-cols-2 md:items-end">
-            <div className="flex items-center gap-5">
+            <div className="flex flex-col items-start gap-4 sm:flex-row sm:items-center sm:gap-5">
               <span className="flex -space-x-3" aria-hidden="true">
                 {[ShieldCheck, Mail, EyeOff].map((Icon, index) => (
                   <span key={index} className="grid size-12 place-items-center rounded-full border-4 border-background bg-[#123c2c] text-[#a3e635]">
@@ -135,7 +135,7 @@ export default function LandingPage() {
             </RevealGroup>
           </section>
 
-          <section id="resumo" aria-labelledby="resumo-title" className="mx-auto grid max-w-6xl scroll-mt-6 items-center gap-12 py-12 md:grid-cols-2">
+          <section id="resumo" aria-labelledby="resumo-title" className="mx-auto grid max-w-6xl scroll-mt-6 items-center gap-12 py-12 lg:grid-cols-2">
             <Reveal className="grid justify-items-start gap-6">
               <SectionTitle id="resumo-title">Mais clareza,<br />melhores decisões</SectionTitle>
               <ul className="grid gap-3 text-sm text-muted-foreground">
@@ -149,8 +149,8 @@ export default function LandingPage() {
               <StartButton>Experimentar o Fluxo</StartButton>
             </Reveal>
             <figure className="grid gap-3">
-              {/* Overlapping collage only from lg: in the narrower md column the two cards would cover each other. */}
-              <div className="relative grid gap-4 lg:block lg:h-[26rem]">
+              {/* Stacked on phones, side by side below the text on tablets, an overlapping collage beside it from lg. */}
+              <div className="relative grid items-start gap-4 sm:grid-cols-2 lg:block lg:h-[26rem]">
                 <Reveal className="lg:absolute lg:top-0 lg:right-0 lg:w-[20rem]"><BalanceChartPreview /></Reveal>
                 <Reveal className="lg:absolute lg:bottom-0 lg:left-0 lg:z-10 lg:w-[20rem]"><UpcomingEntriesPreview /></Reveal>
               </div>
