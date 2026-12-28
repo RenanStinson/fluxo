@@ -40,6 +40,14 @@ O Fluxo já calcula o mês seguinte, mostra gráficos históricos de 6 ou 12 mes
 4. Controlar acesso no servidor por recurso e por conta quando houver piloto restrito. Uma funcionalidade suspensa deixa de aceitar operações novas. Preservar leitura e recuperação dos dados já salvos por um caminho seguro. Testar a suspensão antes da abertura do piloto.
 5. Na revisão, registrar o ID, o estado, os locais em que o selo aparece, o público, o responsável e a data de reavaliação. Proposta para sair do Beta: duas semanas de uso, cinco participantes que concluíram a tarefa, testes de aceite e regressão aprovados, zero falhas abertas de isolamento, perda, duplicação ou cálculo incorreto e aprovação explícita do responsável pelo produto. Ao promover, remover o selo em todos os pontos pelo mesmo estado central. O tempo decorrido sozinho não promove o recurso.
 
+### Aceite técnico do FLX-00
+
+O objetivo é identificar cada funcionalidade em teste de maneira consistente. O ID do backlog é a chave do estado de lançamento. Cada acesso e seu destino usam o mesmo ID. Um item em **Backlog**, **Em desenvolvimento**, **Suspenso** ou **Estável** fica sem selo. Um recurso desconhecido deve ser rejeitado na tipagem. A ausência de um ID em um acesso existente mantém sua apresentação atual.
+
+Verificar com um recurso de teste no menu, em um atalho, cartão, botão e título. Ao mudar somente o estado de Beta para Estável, todos os selos devem desaparecer. Trocar o tema e reduzir a largura da tela devem manter a leitura do texto e o foco do controle que contém o selo. O selo é informativo. A liberação por conta e o recebimento de comentários pertencem ao FLX-01.
+
+**Como integrar:** cadastre o ID em `lib/feature-releases.ts`. Mantenha o estado em `backlog` ou `development` até o piloto. Na primeira liberação, mude-o para `beta`. Para um destino do menu pessoal, informe `feature` em `destinations` para marcar tanto o menu superior quanto o inferior e o título comum. Em atalhos, ações e títulos próprios, coloque `<FeatureBadge feature="FLX-04" />` ao lado do nome, substituindo o ID pelo do recurso. Se o controle tiver `aria-label` próprio, inclua a condição Beta no nome acessível usando `featureStage`. Para promover o item após aprovação, altere o estado para `stable`. Para suspender, use `suspended` e aplique o bloqueio previsto no FLX-01.
+
 ## Etapa 1 — Antecipar os próximos meses
 
 **Objetivo:** responder se uma nova despesa cabe no planejamento. Começar após FLX-00 e FLX-01.
@@ -97,7 +105,7 @@ O controle de limites financeiros continua fora do plano. O lançamento manual p
 
 | Item | Estado | Responsável | Público | Próxima revisão | Evidências e decisão |
 | --- | --- | --- | --- | --- | --- |
-| FLX-00 | Backlog | A definir | Equipe | Antes do primeiro piloto | Verificar presença, acessibilidade e retirada do selo. |
+| FLX-00 | Em desenvolvimento | Equipe do Fluxo | Teste local | Antes do primeiro piloto | Teste de renderização em `tests/feature-badge.test.mjs` e prévia local em telas de 320 e 1366 px, nos dois temas. Aguardando revisão. |
 | FLX-01 | Backlog | A definir | Contas de teste | Antes de FLX-02 | Testar acesso, comentários e suspensão. |
 
 Na próxima revisão, incluir uma linha para cada item que sair do backlog. A ordem é uma proposta de prioridade, sem compromisso de calendário.

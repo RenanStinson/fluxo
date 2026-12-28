@@ -3,12 +3,14 @@
 import Link, { useLinkStatus } from "next/link";
 import { usePathname, useSearchParams } from "next/navigation";
 import { House, Plus, ReceiptText, Settings, UserRound, type LucideIcon } from "lucide-react";
+import { FeatureBadge } from "@/components/feature-badge";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
+import type { FeatureId } from "@/lib/feature-releases";
 import { financialMonthPattern } from "@/lib/personal/period";
 import { AppearanceStatus, ThemeToggle } from "./theme-toggle";
 
-type Destination = { path: string; label: string; title: string; icon: LucideIcon; primary?: boolean };
+type Destination = { path: string; label: string; title: string; icon: LucideIcon; primary?: boolean; feature?: FeatureId };
 
 export const destinations: Destination[] = [
   { path: "/dashboard", label: "Início", title: "Visão geral", icon: House },
@@ -64,13 +66,14 @@ export function WorkspaceHeader({ profile }: { profile: HeaderProfile }) {
         {/* Between md and lg the four labels do not fit beside the brand and the account buttons: icons only there. */}
         <nav aria-label="Espaço pessoal" className="hidden md:block">
           <ul className={`${surface} flex items-center gap-1 rounded-full p-1.5`}>
-            {destinations.map(({ path, label, icon: Icon, primary }) => {
+            {destinations.map(({ path, label, icon: Icon, primary, feature }) => {
               const active = current?.path === path;
               return <li key={path}>
                 <Button asChild size="sm" variant={active ? "default" : "ghost"}
                   className={`h-9 px-3 lg:px-4 ${active ? "" : "text-muted-foreground hover:text-foreground"} ${primary && !active ? "text-highlight" : ""}`}>
                   <Link href={href(path)} aria-current={active ? "page" : undefined} title={label} className="relative">
                     <Icon aria-hidden="true" /><span className="sr-only lg:not-sr-only">{label}</span>
+                    <FeatureBadge feature={feature} />
                     <PendingHint className="nav-pending absolute inset-x-3 bottom-0.5 lg:inset-x-4 h-0.5 rounded-full" />
                   </Link>
                 </Button>
@@ -86,7 +89,9 @@ export function WorkspaceHeader({ profile }: { profile: HeaderProfile }) {
       {/* The dashboard shows its title inside its own content column, beside the section rail. */}
       {current?.path === "/dashboard" ? <AppearanceStatus source="header" quiet />
         : <div className="flex flex-wrap items-end justify-between gap-x-4 gap-y-1 px-1">
-          <h1 className="text-3xl font-medium tracking-tight sm:text-4xl">{current?.title ?? "Visão geral"}</h1>
+          <h1 className="text-3xl font-medium tracking-tight sm:text-4xl">
+            {current?.title ?? "Visão geral"} <FeatureBadge feature={current?.feature} />
+          </h1>
           <AppearanceStatus source="header" quiet />
         </div>}
     </header>
@@ -99,7 +104,7 @@ export function BottomNavigation() {
     <nav aria-label="Menu principal" className="workspace-bottom-nav fixed inset-x-0 bottom-0 z-40 border-t bg-background/95
       pb-[env(safe-area-inset-bottom)] backdrop-blur md:hidden">
       <ul className="mx-auto grid max-w-md grid-cols-4">
-        {destinations.map(({ path, label, icon: Icon, primary }) => {
+        {destinations.map(({ path, label, icon: Icon, primary, feature }) => {
           const active = current?.path === path;
           return <li key={path} className="flex justify-center">
             <Link href={href(path)} aria-current={active ? "page" : undefined}
@@ -111,6 +116,7 @@ export function BottomNavigation() {
                 </span>
                 : <Icon aria-hidden="true" className="size-5" />}
               <span className="leading-tight">{label}</span>
+              <FeatureBadge feature={feature} />
               {active && !primary && <span aria-hidden="true" className="absolute top-0 h-0.5 w-8 rounded-full bg-primary" />}
               <PendingHint className="nav-pending absolute bottom-1 h-0.5 w-6 rounded-full" />
             </Link>
