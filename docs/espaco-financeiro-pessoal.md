@@ -350,6 +350,7 @@ A implementação está concluída quando todos os itens abaixo forem atendidos.
 
 ## Diretriz de implementação
 
+- Ao implementar um recurso do [backlog de evolução](backlog.md), aplique a política de lançamento em **Beta** desde a primeira liberação para usuários. Marque a novidade nos acessos e na tela de uso. A retirada do selo depende da validação e aprovação registradas no backlog.
 - Antes de implementar, compare a regra com o que já existe em rotas, componentes, módulos de `lib/personal`, tabelas, funções do banco e autenticação. Implemente só o que falta ou o que diverge da regra.
 - Reaproveite os padrões do projeto: componentes do shadcn/ui, Server Actions com validação zod, sessão derivada no servidor, RLS por `user_id` e valores em centavos.
 - Mudanças no banco começam no Prisma (`prisma/schema.prisma`) e entram como novas migrações SQL em `prisma/migrations/`, compatíveis com os dados existentes. Converta os valores antigos em vez de apagá-los. Não edite uma migração já aplicada em produção.

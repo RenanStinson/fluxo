@@ -7,6 +7,7 @@ Produção: <https://fluxo-eight-beryl.vercel.app>
 ## Documentação
 
 - [Especificação do espaço financeiro pessoal](docs/espaco-financeiro-pessoal.md): regras, critérios de aceite e decisões de cada funcionalidade.
+- [Backlog de evolução e política Beta](docs/backlog.md): pesquisa de aplicativos similares, etapas propostas e critérios para testar e liberar cada novidade.
 - [Teste do login](docs/teste-login-google.md): configuração do Google e do Supabase Auth e roteiro de validação.
 - [AGENTS.md](AGENTS.md): regras de arquitetura, interface e publicação do projeto.
 
