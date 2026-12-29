@@ -1,6 +1,7 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
+import { releasedFeature } from "@/lib/beta/model";
 import { requireCurrentUser } from "@/lib/auth/session";
 import { formInput, validateForm, type FieldErrors, type FormResult } from "@/lib/forms";
 import { backgroundBucket } from "./data";
@@ -15,6 +16,8 @@ function fail(message: string, fieldErrors?: FieldErrors): Result { return { ok:
 
 function saved(message: string): Result {
   revalidatePath("/dashboard");
+  revalidatePath("/dashboard/projecao");
+  revalidatePath("/dashboard/compromissos");
   revalidatePath("/extrato");
   revalidatePath("/configuracoes");
   revalidatePath("/lancamentos/novo");
@@ -23,6 +26,11 @@ function saved(message: string): Result {
 
 export async function saveEntry(form: FormData) {
   const { supabase, user } = await requireCurrentUser();
+  const owner = form.get("review_owner");
+  if (owner !== null) {
+    if (owner !== user.id) return fail("A sessão mudou. Refaça a simulação na conta atual.");
+    if (!releasedFeature("FLX-04")) return fail("A simulação de compra está indisponível.");
+  }
   const result = validateForm(entryInput, formInput(form));
   if (!result.success) return fail(result.message, result.fieldErrors);
   const id = form.get("id");

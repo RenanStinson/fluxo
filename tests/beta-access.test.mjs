@@ -11,7 +11,8 @@ test("all accounts follow the same release stages and keep access after Beta", (
   assert.equal(releasedFeature(id)?.id, id);
   assert.equal(releasedFeature("FLX-02")?.id, "FLX-02");
   assert.equal(releasedFeature("FLX-03")?.id, "FLX-03");
-  for (const value of ["FLX-04", "FLX-99", "constructor", "__proto__", null, [id]]) {
+  assert.equal(releasedFeature("FLX-04")?.id, "FLX-04");
+  for (const value of ["FLX-05", "FLX-99", "constructor", "__proto__", null, [id]]) {
     assert.equal(releasedFeature(value), null);
   }
   featureReleases[id] = "stable";

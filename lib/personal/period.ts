@@ -1,4 +1,4 @@
-import type { Entry, SeriesAdjustment } from "./model";
+import type { Entry, NewEntry, SeriesAdjustment } from "./model";
 
 export const firstMonth = "1900-01";
 export const lastMonth = "9999-12";
@@ -45,7 +45,7 @@ export function installmentPlan(totalCents: number, count: number, startMonth: s
   return { regularCents, lastCents: regularCents + totalCents % count };
 }
 
-export function occurrenceInMonth(entry: Entry, month: string) {
+export function occurrenceInMonth<T extends NewEntry & { ends_on: string | null }>(entry: T, month: string) {
   const startMonth = entry.starts_on.slice(0, 7);
   const monthsSinceStart = monthIndex(month) - monthIndex(startMonth);
   if (monthsSinceStart < 0 || entry.schedule === "once" && monthsSinceStart !== 0) return null;
@@ -63,7 +63,7 @@ export function occurrenceInMonth(entry: Entry, month: string) {
   return { ...entry, competence: month, installment: null };
 }
 
-export type Occurrence = NonNullable<ReturnType<typeof occurrenceInMonth>>;
+export type Occurrence = NonNullable<ReturnType<typeof occurrenceInMonth<Entry>>>;
 
 /** Months a page reads. Without `from`, the whole history up to `to` is read. */
 export type FinancialPeriod = { from?: string; to: string };

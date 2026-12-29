@@ -11,6 +11,7 @@ import { saveEntry } from "@/lib/personal/actions";
 import { categorySupports, directionInput, entryAmount, entryInput, financialMonthInput, installmentCountInput,
   type Category, type Entry, type EntryType } from "@/lib/personal/model";
 import { firstMonth, installmentPlan, lastMonth } from "@/lib/personal/period";
+import type { PurchaseReview } from "./purchase-draft";
 import { ActionForm } from "./action-form";
 import { EntryFields, InstallmentPreview, formatEntryAmount } from "./entry-fields";
 import { ValidatedField } from "./form-errors";
@@ -31,8 +32,9 @@ const expenseSchedules = [
   ...incomeSchedules,
   { value: "installments", label: "Parcelamento" },
 ] as const;
-export function EntryForm({ entry, categories, types, month, onSaved, hero }: {
+export function EntryForm({ entry, review, categories, types, month, onSaved, hero }: {
   entry?: Entry;
+  review?: PurchaseReview;
   categories: Category[];
   types: EntryType[];
   month: string;
@@ -41,16 +43,17 @@ export function EntryForm({ entry, categories, types, month, onSaved, hero }: {
   hero?: boolean;
 }) {
   const prefix = useId();
+  const initial = entry ?? review?.expense;
   const draft = useRef<{ id: string; payload: string } | null>(null);
-  const [direction, setDirection] = useState<Entry["direction"] | "">(entry?.direction ?? "");
-  const [amount, setAmount] = useState(entry ? formatEntryAmount(entry.amount_cents) : "");
-  const [type, setType] = useState(entry?.entry_type_id ?? "");
-  const [category, setCategory] = useState(entry?.category_id ?? "");
-  const [schedule, setSchedule] = useState<Entry["schedule"]>(entry?.schedule ?? "once");
+  const [direction, setDirection] = useState<Entry["direction"] | "">(initial?.direction ?? "");
+  const [amount, setAmount] = useState(initial ? formatEntryAmount(initial.amount_cents) : "");
+  const [type, setType] = useState(initial?.entry_type_id ?? "");
+  const [category, setCategory] = useState(initial?.category_id ?? "");
+  const [schedule, setSchedule] = useState<Entry["schedule"]>(initial?.schedule ?? "once");
   const [selectedCompetence, setCompetence] = useState<string>();
-  const [quantity, setQuantity] = useState(entry?.installment_count?.toString() ?? "");
+  const [quantity, setQuantity] = useState(initial?.installment_count?.toString() ?? "");
 
-  const competence = selectedCompetence ?? entry?.starts_on.slice(0, 7) ?? month;
+  const competence = selectedCompetence ?? initial?.starts_on.slice(0, 7) ?? month;
   const [startYear, startMonth] = competence.split("-");
   const isInstallment = schedule === "installments";
   const hasStartFields = schedule !== "once";
@@ -79,13 +82,16 @@ export function EntryForm({ entry, categories, types, month, onSaved, hero }: {
   }
 
   async function submit(form: FormData) {
-    if (!entry) {
+    if (review) {
+      form.set("submission_id", review.id);
+      form.set("review_owner", review.owner);
+    } else if (!entry) {
       const payload = JSON.stringify([...form]);
       if (draft.current?.payload !== payload) draft.current = { id: crypto.randomUUID(), payload };
       form.set("submission_id", draft.current.id);
     }
     const result = await saveEntry(form);
-    if (result.ok && !entry) {
+    if (result.ok && !entry && !review) {
       draft.current = null;
       setDirection("");
       setAmount("");
@@ -100,7 +106,7 @@ export function EntryForm({ entry, categories, types, month, onSaved, hero }: {
   }
 
   return (
-    <ActionForm action={submit} label={entry ? "Salvar alterações" : "Adicionar lançamento"} reset={!entry}
+    <ActionForm action={submit} label={entry ? "Salvar alterações" : "Adicionar lançamento"} reset={!entry && !review}
       disabled={!direction || !!installmentError} wide={hero} schema={entryInput}>
       {entry && <input type="hidden" name="id" value={entry.id} />}
       <ValidatedField name="direction" labelId={prefix + "-natureza"} label="Natureza do lançamento">
@@ -117,7 +123,7 @@ export function EntryForm({ entry, categories, types, month, onSaved, hero }: {
         </RadioGroup>}
       </ValidatedField>
       {direction && <div className="flex flex-col gap-4">
-        <EntryFields prefix={prefix} entry={entry} direction={direction} categories={categories} types={types}
+        <EntryFields prefix={prefix} entry={initial} direction={direction} categories={categories} types={types}
           amount={amount} onAmountChange={setAmount} type={type} onTypeChange={setType}
           category={category} onCategoryChange={setCategory} total={isInstallment} hero={hero} />
         <ValidatedField name="schedule" labelId={prefix + "-schedule-label"} label="Modalidade">

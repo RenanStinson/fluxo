@@ -96,7 +96,16 @@ O piloto **Compromissos futuros** reúne despesas recorrentes e parcelas por com
 - Compartilhar a janela do FLX-02 (3, 6 ou 12 meses a partir do próximo mês em São Paulo) e o cálculo em centavos do Extrato. Incluir receitas e despesas avulsas, recorrentes e parceladas, respeitando ajustes, exclusões e encerramentos. Cada saldo é independente e corresponde às receitas menos as despesas do mês.
 - Destacar o primeiro saldo estritamente negativo em ordem cronológica e abrir seus detalhes. Em cada mês, mostrar totais e permitir conferir ocorrências no Extrato. Identificar meses sem receitas, meses vazios e períodos sem déficit. Quando **Ocultar valores** estiver ativo, mascarar totais e itens e omitir sinais, comparações e destaques de déficit.
 - Restringir as leituras ao usuário da sessão. Visitantes voltam ao login. Um recurso suspenso volta ao Dashboard. Falhas de consulta usam o erro do espaço pessoal. A projeção não grava lançamentos.
-- Testar virada de ano, arredondamento da parcela final, alterações pontuais e futuras, ausência de receitas, saldo zero, privacidade e troca de conta. O FLX-04 continua no backlog.
+- Testar virada de ano, arredondamento da parcela final, alterações pontuais e futuras, ausência de receitas, saldo zero, privacidade e troca de conta. Conferir se o primeiro saldo negativo fica visível ao abrir o período.
+
+### Aceite técnico do FLX-04
+
+**Objetivo:** na Projeção mensal, antecipar quanto uma despesa avulsa ou parcelada mudaria o saldo de cada mês. Todas as contas autenticadas usam a ação **Simular compra** com selo Beta. A função segue o período e a preferência de privacidade da projeção.
+
+- Usar a despesa, a competência, a descrição, a moeda e as regras de parcelas de Novo lançamento. Selecionar um início dentro do período. O mesmo cálculo em centavos distribui o resto na última parcela. Exibir o saldo atual, a despesa simulada e o saldo com a compra para cada mês, inclusive os que ficam iguais. Sinalizar parcelas fora da janela e o primeiro mês que passa a ficar negativo.
+- A simulação fica em memória na aba e na sessão da conta. Calcular, ajustar, cancelar, navegar e abrir a revisão não gravam lançamentos. Valores e descrições ficam fora da URL. Com valores ocultos, bloquear a comparação e a exposição dos saldos. Bloquear visitantes, contas trocadas e recurso suspenso. Falha de leitura preserva o tratamento de erro do espaço pessoal.
+- Confirmar a simulação abre **Novo lançamento** como despesa editável com o valor integral e o plano. A pessoa pode desistir, corrigir ou salvar. Salvar revalida no servidor, deriva a conta da sessão e usa um identificador estável contra envio repetido. Um erro preserva a revisão. Recarregar ou trocar de conta descarta o rascunho, com opção para voltar à projeção. Atualizar o Extrato e as previsões após salvar.
+- Rejeitar valor inválido, parcelas fracionárias, mês fora da janela, estouro do calendário e planos sem pelo menos um centavo por parcela. Verificar teclado, celular, desktop, troca de conta, privacidade, cancelamento, período de 3/6/12 meses, virada do ano e duplo envio.
 
 ## Etapa 2 — Conferir e guardar os dados
 
@@ -144,6 +153,7 @@ O controle de limites financeiros continua fora do plano. O lançamento manual p
 | FLX-00 | Em desenvolvimento | Equipe do Fluxo | Teste local | Antes do primeiro piloto | Teste de renderização em `tests/feature-badge.test.mjs` e prévia local em telas de 320 e 1366 px, nos dois temas. Aguardando revisão. |
 | FLX-01 | Beta publicado | Equipe do Fluxo | Todas as contas autenticadas | Após a publicação | Comentários em Configurações e nas funções, com histórico privado por conta. Testar com duas contas, acesso anônimo e suspensão em réplica local. |
 | FLX-02 | Beta publicado | Equipe do Fluxo | Todas as contas autenticadas | Após os primeiros comentários | Acesso pelo Dashboard, períodos e isolamento validados localmente. |
-| FLX-03 | Em desenvolvimento local | Equipe do Fluxo | Todas as contas autenticadas | Antes da publicação | Selo no Dashboard e no título. Validar saldos, privacidade, detalhes e envio de comentários. |
+| FLX-03 | Beta publicado | Equipe do Fluxo | Todas as contas autenticadas | Após os primeiros comentários | Publicado no commit 8fd71c4. Migração e testes de saldos, isolamento e privacidade conferidos. |
+| FLX-04 | Em desenvolvimento local | Equipe do Fluxo | Todas as contas autenticadas | Antes da publicação | Ação e título com selo na Projeção mensal. Conferidos em réplica local: compra única, parcelamento, privacidade, cancelamento e um lançamento após duplo envio. Aguardando revisão. |
 
 Na próxima revisão, incluir uma linha para cada item que sair do backlog. A ordem é uma proposta de prioridade, sem compromisso de calendário.

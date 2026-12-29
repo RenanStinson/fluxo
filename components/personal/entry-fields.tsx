@@ -17,7 +17,7 @@ export function formatEntryAmount(cents: number) {
 export function EntryFields({ prefix, entry, direction, categories, types, amount, onAmountChange, type, onTypeChange,
   category, onCategoryChange, total, hero }: {
   prefix: string;
-  entry?: Entry;
+  entry?: Pick<Entry, "description" | "category_id" | "entry_type_id">;
   direction: Entry["direction"];
   categories: Category[];
   types: EntryType[];

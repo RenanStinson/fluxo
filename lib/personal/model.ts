@@ -86,7 +86,8 @@ export const appearanceInput = z.object({
       .max(cardOpacityRange.max, "Informe uma opacidade entre 40 e 100.")),
 });
 
-export type Entry = z.output<typeof entryInput> & { id: string; created_at: string; ends_on: string | null };
+export type NewEntry = z.output<typeof entryInput>;
+export type Entry = NewEntry & { id: string; created_at: string; ends_on: string | null };
 export const seriesScopeInput = z.enum(["month", "forward", "all"], { error: "Escolha o alcance da alteração." });
 export type SeriesScope = z.output<typeof seriesScopeInput>;
 export type SeriesAdjustment = { entry_id: string; applies_on: string; scope: Exclude<SeriesScope, "all"> } & (
