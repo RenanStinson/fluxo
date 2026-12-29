@@ -10,7 +10,8 @@ import { categoryUsages, type Category, type EntryType } from "@/lib/personal/mo
 import { adjacentMonth, firstMonth, lastMonth } from "@/lib/personal/period";
 import { statementHref, type StatementFilters as Filters, type statementHistoryYears } from "@/lib/personal/statement";
 
-export function StatementFilters({ month, currentYear, history, filters, categories, types }: {
+export function StatementFilters({ review, month, currentYear, history, filters, categories, types }: {
+  review: boolean;
   month: string;
   currentYear: number;
   history?: ReturnType<typeof statementHistoryYears>;
@@ -80,6 +81,14 @@ export function StatementFilters({ month, currentYear, history, filters, categor
         <Input id="extrato-mes" name="mes" type="month" defaultValue={month}
           pattern="(19[0-9]{2}|[2-9][0-9]{3})-(0[1-9]|1[0-2])" placeholder="AAAA-MM"
           min={firstMonth} max={lastMonth} required />
+      </div>}
+      {review && <div className="space-y-1.5">
+        <Label htmlFor="extrato-conferencia">Conferência</Label>
+        <NativeSelect id="extrato-conferencia" name="conferencia" defaultValue={filters.conferencia}>
+          <NativeSelectOption value="">Todas</NativeSelectOption>
+          <NativeSelectOption value="pendente">A conferir</NativeSelectOption>
+          <NativeSelectOption value="confirmado">Pagas ou recebidas</NativeSelectOption>
+        </NativeSelect>
       </div>}
       <div className="space-y-1.5">
         <Label htmlFor="extrato-natureza">Natureza</Label>

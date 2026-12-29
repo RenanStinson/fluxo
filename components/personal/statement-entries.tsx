@@ -1,15 +1,16 @@
 "use client";
 
-import { useEffect, useId, useRef, useState } from "react";
+import { useEffect, useId, useRef, useState, useTransition } from "react";
 import { ChevronDown, CircleCheck } from "lucide-react";
 import { Alert, AlertDescription } from "@/components/ui/alert";
+import { FeatureBadge } from "@/components/feature-badge";
 import { Button } from "@/components/ui/button";
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/components/ui/collapsible";
 import { Input } from "@/components/ui/input";
 import { NativeSelect, NativeSelectOption } from "@/components/ui/native-select";
-import { changeSeries } from "@/lib/personal/actions";
-import { entryAmount, installmentCountInput, seriesDetailsInput, type Category, type Entry, type EntryType, type SeriesScope } from "@/lib/personal/model";
-import { formatCompetence, installmentPlan, type Occurrence } from "@/lib/personal/period";
+import { changeSeries, setConfirmation } from "@/lib/personal/actions";
+import { confirmationInput, entryAmount, installmentCountInput, seriesDetailsInput, type Category, type Entry, type EntryType, type SeriesScope } from "@/lib/personal/model";
+import { formatCompetence, installmentPlan, occurrenceKey, type Occurrence } from "@/lib/personal/period";
 import { ActionForm } from "./action-form";
 import { EntryFields, InstallmentPreview, formatEntryAmount } from "./entry-fields";
 import { EntryForm } from "./entry-form";
@@ -164,7 +165,55 @@ function EntryManagement({ series, occurrence, categories, types, onSaved, selec
   </Collapsible>;
 }
 
-export function StatementEntries({ occurrences, series, categories, types, emptyMessage, focusId }: Classifications & {
+function ConfirmationButton({ owner, item, confirmed, onFiltered }: {
+  owner: string;
+  item: Occurrence;
+  confirmed: boolean;
+  onFiltered?: (message: string) => void;
+}) {
+  const [pending, startTransition] = useTransition();
+  const [error, setError] = useState("");
+  const status = item.direction === "income" ? "Recebida" : "Paga";
+  const action = confirmed ? "Desfazer" : item.direction === "income" ? "Marcar como recebida" : "Marcar como paga";
+
+  function submit() {
+    const input = confirmationInput.safeParse({ owner, entry: item.id, month: item.competence, confirmed: !confirmed });
+    if (!input.success) {
+      setError("Atualize o Extrato e confira o lançamento.");
+      return;
+    }
+    setError("");
+    startTransition(async () => {
+      try {
+        const result = await setConfirmation(input.data);
+        if (result.ok) onFiltered?.(result.message);
+        else setError(result.message);
+      } catch {
+        setError("Falha na conexão. Atualize o Extrato para conferir se a alteração foi salva.");
+      }
+    });
+  }
+
+  return <div>
+    <div className="flex flex-wrap items-center gap-2 text-sm">
+      <span role="status" className={confirmed ? "inline-flex items-center gap-1 font-medium text-positive" : "text-muted-foreground"}>
+        {confirmed && <CircleCheck aria-hidden="true" className="size-4" />}
+        {confirmed ? status : "A conferir"}
+      </span>
+      <Button type="button" variant={confirmed ? "ghost" : "secondary"} size="sm" className="min-h-10"
+        aria-label={`${action} · ${item.description} em ${formatCompetence(item.competence)}`}
+        aria-busy={pending} aria-disabled={pending} onClick={() => { if (!pending) submit(); }}>
+        {pending ? "Salvando…" : action} <FeatureBadge feature="FLX-06" />
+      </Button>
+    </div>
+    {error && <p role="alert" className="mt-1 text-sm text-destructive">{error}</p>}
+  </div>;
+}
+
+export function StatementEntries({ reviewOwner, confirmed, filtered, occurrences, series, categories, types, emptyMessage, focusId }: Classifications & {
+  reviewOwner?: string;
+  confirmed?: Set<string>;
+  filtered?: boolean;
   focusId?: string;
   occurrences: Occurrence[];
   series: Entry[];
@@ -183,8 +232,13 @@ export function StatementEntries({ occurrences, series, categories, types, empty
     </div>
     <PeriodEntries entries={occurrences} categories={categories} types={types} showCompetence emptyMessage={emptyMessage} controls={(occurrence) => {
       const entry = records.get(occurrence.id);
-      return entry && <EntryManagement series={entry} occurrence={occurrence} selected={focusId === occurrence.id}
-        categories={categories} types={types} onSaved={(message) => setNotice({ message })} />;
+      return entry && <div className="flex flex-wrap items-start gap-2">
+        {reviewOwner && <ConfirmationButton owner={reviewOwner} item={occurrence}
+          confirmed={confirmed?.has(occurrenceKey(occurrence)) ?? false}
+          onFiltered={filtered ? (message) => setNotice({ message }) : undefined} />}
+        <EntryManagement series={entry} occurrence={occurrence} selected={focusId === occurrence.id}
+          categories={categories} types={types} onSaved={(message) => setNotice({ message })} />
+      </div>;
     }} />
   </>;
 }

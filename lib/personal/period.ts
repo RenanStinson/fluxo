@@ -65,6 +65,10 @@ export function occurrenceInMonth<T extends NewEntry & { ends_on: string | null 
 
 export type Occurrence = NonNullable<ReturnType<typeof occurrenceInMonth<Entry>>>;
 
+export function occurrenceKey(item: Occurrence) {
+  return item.id + ":" + item.competence;
+}
+
 /** Months a page reads. Without `from`, the whole history up to `to` is read. */
 export type FinancialPeriod = { from?: string; to: string };
 

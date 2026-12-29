@@ -104,3 +104,16 @@ export async function readFinancialData(workspace: WorkspaceContext, period: Fin
   ]);
   return { categories, types, ...series };
 }
+
+export async function readConfirmations({ supabase, user }: WorkspaceContext, from: string, to: string) {
+  const records: { entry_id: string; applies_on: string }[] = [];
+  for (let offset = 0; ; offset += 100) {
+    const { data, error } = await supabase.from("personal_confirmations")
+      .select("entry_id, applies_on").eq("user_id", user.id)
+      .gte("applies_on", from + "-01").lte("applies_on", to + "-01")
+      .order("applies_on").order("entry_id").range(offset, offset + 99);
+    if (error) throw new Error("Não foi possível carregar a conferência. Atualize a página.");
+    records.push(...data);
+    if (data.length < 100) return records;
+  }
+}

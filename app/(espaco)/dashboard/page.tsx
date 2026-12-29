@@ -17,7 +17,9 @@ import { MonthSwitcher } from "@/components/personal/period-navigation";
 import { readAccountProfile } from "@/lib/auth/profile";
 import { releasedFeature } from "@/lib/beta/model";
 import { dashboardValuesHidden, setDashboardValuesHidden } from "@/lib/personal/dashboard-visibility";
-import { personalWorkspace, readFinancialData } from "@/lib/personal/data";
+import { ConfirmationSummary } from "@/components/personal/confirmation-summary";
+import { confirmationSummary } from "@/lib/personal/statement";
+import { personalWorkspace, readConfirmations, readFinancialData } from "@/lib/personal/data";
 import {
   currentHourInBrazil, dashboardPeriod, expensesByCategory, expensesBySchedule, greeting, monthHeadline, monthlyHistory,
 } from "@/lib/personal/overview";
@@ -30,8 +32,10 @@ export default async function DashboardPage({ searchParams }: PageProps<"/dashbo
   const month = selectedMonth((await searchParams).mes, currentFinancialDate());
   const nextMonth = monthAtOffset(month, 1);
   // Series changes up to the next month feed the forecast; each month only applies the changes due by then.
-  const [data, hidden] = await Promise.all([
+  const review = releasedFeature("FLX-06");
+  const [data, hidden, confirmations] = await Promise.all([
     readFinancialData(workspace, dashboardPeriod(month)), dashboardValuesHidden(workspace.user.id),
+    review && readConfirmations(workspace, month, month),
   ]);
   const { income, expense, balance, occurrences } = monthlySummary(data.entries, month, data.adjustments);
   const forecast = monthlySummary(data.entries, nextMonth, data.adjustments).balance;
@@ -84,6 +88,9 @@ export default async function DashboardPage({ searchParams }: PageProps<"/dashbo
             previous={balance} previousMonth={month} href={`/dashboard?mes=${nextMonth}`}
             linkLabel={`Abrir o resumo de ${formatCompetence(nextMonth)}`} hidden={hidden} />
         </div>
+
+        {confirmations && <ConfirmationSummary summary={confirmationSummary(occurrences, confirmations)}
+          hidden={hidden} month={month} />}
 
         {(commitments || projection) && <div className="flex flex-wrap justify-end gap-2">
           {commitments && <Button asChild variant="outline" className="h-11 w-full bg-card/90 sm:w-auto">

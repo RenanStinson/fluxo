@@ -1,5 +1,5 @@
 import { directionInput, scheduleInput, type Entry, type NamedItem, type SeriesAdjustment } from "./model.ts";
-import { monthAtOffset, monthlySummary, type Occurrence } from "./period.ts";
+import { monthAtOffset, monthlySummary, occurrenceKey, type Occurrence } from "./period.ts";
 
 export type StatementQuery = Record<string, string | string[] | undefined>;
 
@@ -10,6 +10,7 @@ function classFilter(value: StatementQuery[string], items: NamedItem[]) {
 
 export function statementFilters(query: StatementQuery, categories: NamedItem[], types: NamedItem[]) {
   return {
+    conferencia: query.conferencia === "pendente" || query.conferencia === "confirmado" ? query.conferencia : "",
     natureza: directionInput.safeParse(query.natureza).data ?? "",
     modalidade: scheduleInput.safeParse(query.modalidade).data ?? "",
     categoria: classFilter(query.categoria, categories),
@@ -33,10 +34,24 @@ function normalizedDescription(text: string) {
   return text.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLocaleLowerCase("pt-BR");
 }
 
-export function filterOccurrences(occurrences: Occurrence[], filters: StatementFilters) {
+export function confirmationSummary(rows: Occurrence[], records: { entry_id: string; applies_on: string }[]) {
+  const keys = new Set(records.map(record => record.entry_id + ":" + record.applies_on.slice(0, 7)));
+  const confirmed = new Set<string>();
+  const totals = { income: 0, expense: 0 };
+  for (const item of rows) {
+    const key = occurrenceKey(item);
+    if (!keys.has(key)) continue;
+    confirmed.add(key);
+    totals[item.direction] += item.amount_cents;
+  }
+  return { confirmed, ...totals, balance: totals.income - totals.expense, pending: rows.length - confirmed.size };
+}
+
+export function filterOccurrences(occurrences: Occurrence[], filters: StatementFilters, confirmed?: Set<string>) {
   const description = normalizedDescription(filters.descricao);
   return occurrences.filter((item) => (
-    (!filters.natureza || item.direction === filters.natureza)
+    (!filters.conferencia || confirmed?.has(occurrenceKey(item)) === (filters.conferencia === "confirmado"))
+    && (!filters.natureza || item.direction === filters.natureza)
     && (!filters.modalidade || item.schedule === filters.modalidade)
     && (!filters.categoria || (item.category_id ?? "sem") === filters.categoria)
     && (!filters.tipo || (item.entry_type_id ?? "sem") === filters.tipo)

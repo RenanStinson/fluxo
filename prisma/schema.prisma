@@ -86,12 +86,26 @@ model personal_entries {
   personal_entry_types       personal_entry_types?        @relation(fields: [user_id, entry_type_id, direction], references: [user_id, id, direction], onDelete: NoAction, onUpdate: NoAction)
   personal_workspaces        personal_workspaces          @relation(fields: [user_id], references: [user_id], onDelete: Cascade, onUpdate: NoAction)
   personal_entry_adjustments personal_entry_adjustments[]
+  personal_confirmations     personal_confirmations[]
 
   @@id([user_id, id])
   @@unique([user_id, id, direction, schedule])
   @@index([user_id, category_id], map: "personal_entries_category_fk")
   @@index([user_id, starts_on(sort: Desc), id], map: "personal_entries_month_lookup")
   @@index([user_id, entry_type_id], map: "personal_entries_type_fk")
+  @@schema("public")
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+/// This model contains row level security and requires additional setup for migrations. Visit https://pris.ly/d/row-level-security for more info.
+model personal_confirmations {
+  user_id          String           @default(dbgenerated("auth.uid()")) @db.Uuid
+  entry_id         String           @db.Uuid
+  applies_on       DateTime         @db.Date
+  personal_entries personal_entries @relation(fields: [user_id, entry_id], references: [user_id, id], onDelete: Cascade, onUpdate: NoAction)
+
+  @@id([user_id, entry_id, applies_on])
+  @@index([user_id, applies_on, entry_id])
   @@schema("public")
 }
 

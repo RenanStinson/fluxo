@@ -6,7 +6,7 @@ import { requireCurrentUser } from "@/lib/auth/session";
 import { formInput, validateForm, type FieldErrors, type FormResult } from "@/lib/forms";
 import { backgroundBucket } from "./data";
 import {
-  appearanceInput, categoryInput, entryInput, entryTypeInput, financialMonthInput, identifier, seriesDetailsInput,
+  appearanceInput, categoryInput, confirmationInput, entryInput, entryTypeInput, financialMonthInput, identifier, seriesDetailsInput,
   seriesScopeInput,
 } from "./model";
 
@@ -22,6 +22,24 @@ function saved(message: string): Result {
   revalidatePath("/configuracoes");
   revalidatePath("/lancamentos/novo");
   return { ok: true, message };
+}
+
+export async function setConfirmation(input: unknown): Promise<Result> {
+  const { user, supabase } = await requireCurrentUser();
+  const parsed = confirmationInput.safeParse(input);
+  if (!releasedFeature("FLX-06") || !parsed.success || parsed.data.owner !== user.id) {
+    return fail("Atualize o Extrato e confira a conta e o mês selecionados.");
+  }
+  const { entry, month, confirmed } = parsed.data;
+  const key = { user_id: user.id, entry_id: entry, applies_on: month + "-01" };
+  const table = supabase.from("personal_confirmations");
+  const { error } = confirmed ? await table.insert(key) : await table.delete().match(key);
+  if (error && !(confirmed && error.code === "23505")) {
+    return fail(error.code === "23514" || error.code === "23503"
+      ? "Lançamento indisponível. Atualize o Extrato."
+      : "Não foi possível salvar a conferência. Tente novamente.");
+  }
+  return saved(confirmed ? "Movimentação confirmada." : "Confirmação desfeita.");
 }
 
 export async function saveEntry(form: FormData) {

@@ -115,6 +115,15 @@ O piloto **Compromissos futuros** reúne despesas recorrentes e parcelas por com
 | FLX-06 | P1 · M | **Conferência do mês.** Permitir marcar e desmarcar uma ocorrência como paga ou recebida e filtrar pendências. Um registro antigo começa como “A conferir”. A marcação é individual por série e competência. Mostrar separadamente os valores confirmados e o saldo mensal já existente. |
 | FLX-07 | P1 · M | **Resumo de fechamento.** Após FLX-06, reunir pendências, maiores variações de categorias e compromissos seguintes. Cada diferença deve levar ao Extrato correspondente. Reabrir o resumo após uma correção atualiza os totais e mantém o histórico editável. |
 
+### Aceite técnico do FLX-06
+
+**Objetivo:** conferir pagamentos e recebimentos no Extrato mensal ou histórico e acompanhar o saldo confirmado do mês no Dashboard. Disponível a todas as contas com selo Beta e comentários.
+
+- Cada conta confirma ou desfaz uma ocorrência por lançamento e competência. Ausência de confirmação significa “A conferir”, inclusive para dados antigos. Repetir a operação preserva o resultado.
+- Usar o valor vigente da ocorrência, após ajustes e arredondamento. Preservar a confirmação nas edições da mesma competência. Ao remover a ocorrência, limpar sua confirmação. Não afetar os demais meses.
+- Exibir receitas recebidas, despesas pagas, saldo confirmado e contagem de pendências, respeitando a ocultação de valores. Preservar o saldo mensal e as projeções. Combinar o filtro de conferência com os existentes e exportar apenas a seleção exibida.
+- Bloquear contas trocadas, ocorrências inexistentes e acessos cruzados com validação no servidor, RLS e chave composta. Exibir falhas e permitir nova tentativa. Testar as duas naturezas, parcelas, recorrências, exclusão, navegação por teclado e telas estreitas.
+
 ### Aceite técnico do FLX-05
 
 **Objetivo:** baixar em **Extrato → Exportar CSV** exatamente as ocorrências exibidas pela conta autenticada, na mesma ordem e competência. Oferecer o recurso no fluxo normal para todas as contas, com selo Beta e comentários vinculados ao FLX-05.
@@ -164,6 +173,7 @@ O controle de limites financeiros continua fora do plano. O lançamento manual p
 | FLX-02 | Beta publicado | Equipe do Fluxo | Todas as contas autenticadas | Após os primeiros comentários | Acesso pelo Dashboard, períodos e isolamento validados localmente. |
 | FLX-03 | Beta publicado | Equipe do Fluxo | Todas as contas autenticadas | Após os primeiros comentários | Publicado no commit 8fd71c4. Migração e testes de saldos, isolamento e privacidade conferidos. |
 | FLX-04 | Beta publicado | Equipe do Fluxo | Todas as contas autenticadas | Após os primeiros comentários | Publicado no commit 329d985. Simulação, cancelamento e gravação única validados em réplica local. |
-| FLX-05 | Em desenvolvimento local | Equipe do Fluxo | Todas as contas autenticadas | Antes da publicação | Selo junto à ação no Extrato. Conferir os saldos em centavos, as duas visões, a privacidade e o conteúdo do arquivo. |
+| FLX-05 | Beta publicado | Equipe do Fluxo | Todas as contas autenticadas | Após os primeiros comentários | Publicado no commit 844bbf1. Exportação mensal e anual verificadas em réplica local. |
+| FLX-06 | Em desenvolvimento local | Equipe do Fluxo | Todas as contas autenticadas | Antes da publicação | Conferir marcações individuais, saldos e isolamento entre contas. |
 
 Na próxima revisão, incluir uma linha para cada item que sair do backlog. A ordem é uma proposta de prioridade, sem compromisso de calendário.

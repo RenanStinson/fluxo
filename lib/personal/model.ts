@@ -30,6 +30,13 @@ export const categoryInput = namedItem.extend({
 export const scheduleInput = z.enum(["once", "monthly", "installments"], { error: "Escolha a modalidade." });
 export const financialMonthInput = z.string({ error: "Informe o mês." })
   .regex(financialMonthPattern, "Informe um mês válido, entre janeiro de 1900 e dezembro de 9999.");
+export const confirmationInput = z.object({
+  owner: identifier,
+  entry: identifier,
+  month: financialMonthInput,
+  confirmed: z.boolean(),
+});
+
 const installmentMessage = "Informe um número inteiro de pelo menos duas parcelas.";
 export const installmentCountInput = z.string({ error: installmentMessage }).regex(/^\d+$/, installmentMessage)
   .transform(Number).pipe(z.number().int(installmentMessage).min(2, installmentMessage));
