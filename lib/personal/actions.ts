@@ -7,7 +7,7 @@ import { formInput, validateForm, type FieldErrors, type FormResult } from "@/li
 import { backgroundBucket } from "./data";
 import {
   appearanceInput, categoryInput, confirmationInput, entryInput, entryTypeInput, financialMonthInput, identifier, seriesDetailsInput,
-  seriesScopeInput,
+  seriesScopeInput, templateInput, templateReference,
 } from "./model";
 
 type Result = FormResult;
@@ -43,12 +43,51 @@ export async function setConfirmation(input: unknown): Promise<Result> {
   return saved(confirmed ? "Movimentação confirmada." : "Confirmação desfeita.");
 }
 
+export async function saveEntryTemplate(form: FormData): Promise<Result> {
+  const { user, supabase } = await requireCurrentUser();
+  const input = formInput(form);
+  const reference = templateReference.safeParse(input);
+  if (!releasedFeature("FLX-08") || !reference.success || reference.data.owner !== user.id) {
+    return fail("Atualize a página e confira a conta antes de salvar o modelo.");
+  }
+  const result = validateForm(templateInput, input);
+  if (!result.success) return fail(result.message, result.fieldErrors);
+  const { error } = await supabase.from("personal_entry_templates")
+    .insert({ ...result.data, user_id: user.id, id: reference.data.id });
+  if (error?.code === "23503") return fail("Confira se o tipo e a categoria continuam ativos e compatíveis.");
+  if (error && error.code !== "23505") return fail("Não foi possível salvar o modelo. Tente novamente.");
+  revalidatePath("/lancamentos/novo");
+  return { ok: true, message: "Modelo salvo. O saldo continua igual." };
+}
+
+export async function deleteEntryTemplate(form: FormData): Promise<Result> {
+  const { user, supabase } = await requireCurrentUser();
+  const reference = templateReference.safeParse(formInput(form));
+  if (!releasedFeature("FLX-08") || !reference.success || reference.data.owner !== user.id) {
+    return fail("Atualize a página e confira a conta antes de excluir o modelo.");
+  }
+  const { data, error } = await supabase.from("personal_entry_templates").delete()
+    .eq("user_id", user.id).eq("id", reference.data.id).select("id").maybeSingle();
+  if (error || !data) return fail("Modelo indisponível. Atualize a página e tente novamente.");
+  revalidatePath("/lancamentos/novo");
+  return { ok: true, message: "Modelo excluído. Os lançamentos anteriores foram preservados." };
+}
+
 export async function saveEntry(form: FormData) {
   const { supabase, user } = await requireCurrentUser();
   const owner = form.get("review_owner");
   if (owner !== null) {
     if (owner !== user.id) return fail("A sessão mudou. Refaça a simulação na conta atual.");
     if (!releasedFeature("FLX-04")) return fail("A simulação de compra está indisponível.");
+  }
+  if (form.has("template_id")) {
+    const reference = templateReference.safeParse({ owner: form.get("template_owner"), id: form.get("template_id") });
+    if (!releasedFeature("FLX-08") || !reference.success || reference.data.owner !== user.id || form.has("id") || owner !== null) {
+      return fail("Atualize a página e escolha um modelo da conta atual.");
+    }
+    const { data, error } = await supabase.from("personal_entry_templates").select("id")
+      .eq("user_id", user.id).eq("id", reference.data.id).maybeSingle();
+    if (error || !data) return fail("Modelo indisponível. Atualize a página e escolha outro modelo.");
   }
   const result = validateForm(entryInput, formInput(form));
   if (!result.success) return fail(result.message, result.fieldErrors);

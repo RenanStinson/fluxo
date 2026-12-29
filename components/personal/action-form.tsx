@@ -9,8 +9,9 @@ import { formInput, validateForm, type FieldErrors, type FormResult } from "@/li
 import { ConfirmDialog } from "./confirm-dialog";
 import { FormErrorsProvider } from "./form-errors";
 
-export function ActionForm({ action, children, label, reset, confirm, disabled, wide, schema }: {
+export function ActionForm({ action, secondary, children, label, reset, confirm, disabled, wide, schema }: {
   action: (form: FormData) => Promise<FormResult>;
+  secondary?: { label: string; schema: z.ZodType; action: (form: FormData) => Promise<FormResult> };
   children?: ReactNode;
   label: string;
   reset?: boolean;
@@ -32,6 +33,7 @@ export function ActionForm({ action, children, label, reset, confirm, disabled, 
   const inFlight = useRef(false);
   const focusInvalid = useRef(false);
   const formRef = useRef<HTMLFormElement>(null);
+  const alternateButton = useRef<HTMLButtonElement>(null);
   const submitButton = useRef<HTMLButtonElement>(null);
 
   useEffect(() => {
@@ -46,13 +48,13 @@ export function ActionForm({ action, children, label, reset, confirm, disabled, 
     setFieldErrors(next);
   }
 
-  function run(form: HTMLFormElement, values: FormData) {
+  function run(form: HTMLFormElement, values: FormData, alternate = false) {
     inFlight.current = true;
     setMessage(undefined);
     startTransition(async () => {
       try {
-        const result = await action(values);
-        if (result.ok && reset) form.reset();
+        const result = alternate && secondary ? await secondary.action(values) : await action(values);
+        if (result.ok && reset && !alternate) form.reset();
         showErrors(result.fieldErrors);
         setMessage(result);
       } finally {
@@ -63,11 +65,13 @@ export function ActionForm({ action, children, label, reset, confirm, disabled, 
 
   function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    if (disabled || pending || inFlight.current) return;
+    const alternate = secondary && (event.nativeEvent as SubmitEvent).submitter === alternateButton.current;
+    if ((!alternate && disabled) || pending || inFlight.current) return;
     const form = event.currentTarget;
     const values = new FormData(form);
-    if (schema) {
-      const checked = validateForm(schema, formInput(values));
+    const validator = alternate ? secondary.schema : schema;
+    if (validator) {
+      const checked = validateForm(validator, formInput(values));
       if (!checked.success) {
         showErrors(checked.fieldErrors);
         setMessage({ ok: false, message: checked.message });
@@ -79,7 +83,8 @@ export function ActionForm({ action, children, label, reset, confirm, disabled, 
       }
     }
     showErrors(undefined);
-    if (confirm) setConfirming({ form, values });
+    if (alternate) run(form, values, true);
+    else if (confirm) setConfirming({ form, values });
     else run(form, values);
   }
 
@@ -104,6 +109,9 @@ export function ActionForm({ action, children, label, reset, confirm, disabled, 
               disabled={disabled} className={wide ? "mt-2 h-14 w-full text-base" : "self-start"}>
               {pending ? "Aguarde…" : label}
             </Button>
+            {secondary && <Button ref={alternateButton} type="submit" variant="outline" className="min-h-11 w-full">
+              {secondary.label}
+            </Button>}
           </FieldGroup>
         </fieldset>
       </FormErrorsProvider>

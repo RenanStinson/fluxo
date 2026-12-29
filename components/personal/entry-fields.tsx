@@ -14,9 +14,10 @@ export function formatEntryAmount(cents: number) {
   return decimal.format(cents / 100);
 }
 
-export function EntryFields({ prefix, entry, direction, categories, types, amount, onAmountChange, type, onTypeChange,
+export function EntryFields({ prefix, entry, description, direction, categories, types, amount, onAmountChange, type, onTypeChange,
   category, onCategoryChange, total, hero }: {
   prefix: string;
+  description?: string;
   entry?: Pick<Entry, "description" | "category_id" | "entry_type_id">;
   direction: Entry["direction"];
   categories: Category[];
@@ -82,7 +83,7 @@ export function EntryFields({ prefix, entry, direction, categories, types, amoun
       {categoryField}
     </div> : amountField}
     <ValidatedField name="description" htmlFor={prefix + "-description"} label="Descrição">
-      {(control) => <Input id={prefix + "-description"} name="description" defaultValue={entry?.description} maxLength={120}
+      {(control) => <Input id={prefix + "-description"} name="description" defaultValue={entry?.description ?? description} maxLength={120}
         required className={hero ? "h-12 rounded-xl" : undefined} {...control} />}
     </ValidatedField>
     <ValidatedField name="entry_type_id" htmlFor={prefix + "-type"} label="Tipo">

@@ -153,6 +153,15 @@ O piloto **Compromissos futuros** reúne despesas recorrentes e parcelas por com
 | FLX-10 | P2 · M | **Regras pessoais de classificação.** Após FLX-09, sugerir tipo e categoria por descrição e natureza. Mostrar a regra aplicada e pedir confirmação. Resolver conflitos por ordem explícita, ignorar classificações desativadas e preservar o histórico. |
 | FLX-11 | P2 · G | **Importar OFX.** Reutilizar a revisão e a prevenção de duplicatas de FLX-09. Validar arquivos fictícios de diferentes origens, datas, sinais, centavos e identificadores. Informar o formato incompatível antes de gravar. |
 
+### Aceite técnico do FLX-08
+
+**Objetivo:** reaproveitar os campos de um lançamento na tela Novo lançamento. Disponível para todas as contas autenticadas com selo Beta e comentários.
+
+- Salvar separadamente descrição, natureza, tipo, categoria e modalidade, inclusive antes de informar valor e competência. Excluir o modelo com confirmação, preservando os lançamentos anteriores. Salvar, escolher, cancelar e excluir modelos não movimenta saldo.
+- Ao usar, abrir um rascunho editável com valor e competência vazios. No parcelamento, pedir também a quantidade e recalcular a prévia. Confirmar valor, mês e modalidade antes de incluir pelo fluxo normal. Evitar envios repetidos.
+- Avisar sobre classificação inativa ou incompatível e retirar a seleção indisponível. Permitir substituição ou uso sem classificação. Revalidar os vínculos no banco na gravação e rejeitar sessões trocadas e modelos inexistentes.
+- Manter cada modelo restrito à conta autenticada, com RLS e chaves compostas. Conferir duas contas, digitação por teclado, celular e computador, cancelamento, erros e formulário comum e simulações.
+
 **Decisão para avançar:** comparar o tempo e as correções ao registrar o mesmo conjunto fictício manualmente e por arquivo. Validar repetição do envio, cancelamento, reversão e isolamento entre contas. Qualquer duplicação ou gravação parcial inesperada bloqueia a expansão.
 
 ## Etapa 4 — Investigar novos serviços
@@ -184,6 +193,7 @@ O controle de limites financeiros continua fora do plano. O lançamento manual p
 | FLX-04 | Beta publicado | Equipe do Fluxo | Todas as contas autenticadas | Após os primeiros comentários | Publicado no commit 329d985. Simulação, cancelamento e gravação única validados em réplica local. |
 | FLX-05 | Beta publicado | Equipe do Fluxo | Todas as contas autenticadas | Após os primeiros comentários | Publicado no commit 844bbf1. Exportação mensal e anual verificadas em réplica local. |
 | FLX-06 | Beta publicado | Equipe do Fluxo | Todas as contas autenticadas | Após os primeiros comentários | Publicado no commit dbcdc04. Conferência por competência validada em réplica local. |
-| FLX-07 | Em desenvolvimento local | Equipe do Fluxo | Todas as contas autenticadas | Antes da publicação | Conferir diferenças, links para o Extrato e recálculo após correções. |
+| FLX-07 | Beta publicado | Equipe do Fluxo | Todas as contas autenticadas | Após os primeiros comentários | Publicado no commit ea2158b. Reabertura e links do Extrato verificados na réplica local. |
+| FLX-08 | Em desenvolvimento local | Equipe do Fluxo | Todas as contas autenticadas | Antes da publicação | Verificar reutilização, privacidade, saldo e classificações desativadas. |
 
 Na próxima revisão, incluir uma linha para cada item que sair do backlog. A ordem é uma proposta de prioridade, sem compromisso de calendário.

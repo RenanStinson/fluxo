@@ -59,6 +59,16 @@ export const entryDetailsInput = z.object({
   entry_type_id: optionalId,
 });
 
+export const templateInput = entryDetailsInput.omit({ amount: true }).extend({
+  direction: directionInput,
+  schedule: scheduleInput,
+}).refine(item => item.schedule !== "installments" || item.direction === "expense", {
+  path: ["schedule"], error: "Parcelamento disponível apenas para despesas.",
+});
+
+export type EntryTemplate = z.output<typeof templateInput> & { id: string };
+export const templateReference = z.object({ owner: identifier, id: identifier });
+
 export const entryInput = entryDetailsInput.extend({
   direction: directionInput,
   competence: financialMonthInput,

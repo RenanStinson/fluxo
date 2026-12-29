@@ -7,8 +7,9 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { NativeSelect, NativeSelectOption } from "@/components/ui/native-select";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
-import { saveEntry } from "@/lib/personal/actions";
-import { categorySupports, directionInput, entryAmount, entryInput, financialMonthInput, installmentCountInput,
+import { saveEntry, saveEntryTemplate } from "@/lib/personal/actions";
+import { templateEntryInput } from "@/lib/personal/templates";
+import { categorySupports, templateInput, type EntryTemplate, directionInput, entryAmount, entryInput, financialMonthInput, installmentCountInput,
   type Category, type Entry, type EntryType } from "@/lib/personal/model";
 import { firstMonth, installmentPlan, lastMonth } from "@/lib/personal/period";
 import type { PurchaseReview } from "./purchase-draft";
@@ -32,8 +33,10 @@ const expenseSchedules = [
   ...incomeSchedules,
   { value: "installments", label: "Parcelamento" },
 ] as const;
-export function EntryForm({ entry, review, categories, types, month, onSaved, hero }: {
+export function EntryForm({ entry, review, template, templateOwner, categories, types, month, onSaved, hero }: {
   entry?: Entry;
+  template?: EntryTemplate;
+  templateOwner?: string;
   review?: PurchaseReview;
   categories: Category[];
   types: EntryType[];
@@ -44,16 +47,18 @@ export function EntryForm({ entry, review, categories, types, month, onSaved, he
 }) {
   const prefix = useId();
   const initial = entry ?? review?.expense;
+  const defaults = initial ?? template;
+  const savedTemplate = useRef<{ id: string; payload: string } | null>(null);
   const draft = useRef<{ id: string; payload: string } | null>(null);
-  const [direction, setDirection] = useState<Entry["direction"] | "">(initial?.direction ?? "");
+  const [direction, setDirection] = useState<Entry["direction"] | "">(defaults?.direction ?? "");
   const [amount, setAmount] = useState(initial ? formatEntryAmount(initial.amount_cents) : "");
-  const [type, setType] = useState(initial?.entry_type_id ?? "");
-  const [category, setCategory] = useState(initial?.category_id ?? "");
-  const [schedule, setSchedule] = useState<Entry["schedule"]>(initial?.schedule ?? "once");
+  const [type, setType] = useState(defaults?.entry_type_id ?? "");
+  const [category, setCategory] = useState(defaults?.category_id ?? "");
+  const [schedule, setSchedule] = useState<Entry["schedule"]>(defaults?.schedule ?? "once");
   const [selectedCompetence, setCompetence] = useState<string>();
   const [quantity, setQuantity] = useState(initial?.installment_count?.toString() ?? "");
 
-  const competence = selectedCompetence ?? initial?.starts_on.slice(0, 7) ?? month;
+  const competence = selectedCompetence ?? initial?.starts_on.slice(0, 7) ?? (template ? "-" : month);
   const [startYear, startMonth] = competence.split("-");
   const isInstallment = schedule === "installments";
   const hasStartFields = schedule !== "once";
@@ -76,12 +81,31 @@ export function EntryForm({ entry, review, categories, types, month, onSaved, he
     const selected = directionInput.safeParse(value);
     if (!selected.success) return;
     setDirection(selected.data);
-    if (!types.some((item) => item.id === type && item.direction === selected.data)) setType("");
+    if (!types.some((item) => item.id === type && item.direction === selected.data && (!template || item.active))) setType("");
     if (!categories.some((item) => item.id === category && item.active && categorySupports(item, selected.data))) setCategory("");
     if (selected.data === "income" && isInstallment) setSchedule("once");
   }
 
+  async function saveTemplate(form: FormData) {
+    const values = new FormData();
+    for (const name of Object.keys(templateInput.shape)) {
+      const value = form.get(name);
+      if (typeof value === "string") values.set(name, value);
+    }
+    const payload = JSON.stringify([...values]);
+    if (savedTemplate.current?.payload !== payload) savedTemplate.current = { id: crypto.randomUUID(), payload };
+    values.set("id", savedTemplate.current.id);
+    values.set("owner", templateOwner ?? "");
+    const result = await saveEntryTemplate(values);
+    if (result.ok) savedTemplate.current = null;
+    return result;
+  }
+
   async function submit(form: FormData) {
+    if (template && templateOwner) {
+      form.set("template_id", template.id);
+      form.set("template_owner", templateOwner);
+    }
     if (review) {
       form.set("submission_id", review.id);
       form.set("review_owner", review.owner);
@@ -93,6 +117,7 @@ export function EntryForm({ entry, review, categories, types, month, onSaved, he
     const result = await saveEntry(form);
     if (result.ok && !entry && !review) {
       draft.current = null;
+      savedTemplate.current = null;
       setDirection("");
       setAmount("");
       setType("");
@@ -106,8 +131,11 @@ export function EntryForm({ entry, review, categories, types, month, onSaved, he
   }
 
   return (
-    <ActionForm action={submit} label={entry ? "Salvar alterações" : "Adicionar lançamento"} reset={!entry && !review}
-      disabled={!direction || !!installmentError} wide={hero} schema={entryInput}>
+    <ActionForm action={submit} label={entry ? "Salvar alterações" : template ? "Conferir lançamento" : "Adicionar lançamento"} reset={!entry && !review}
+      disabled={!direction || !!installmentError} wide={hero} schema={template ? templateEntryInput : entryInput}
+      confirm={template ? { previewField: "preview", submitLabel: "Confirmar lançamento" } : undefined}
+      secondary={templateOwner && direction && !template
+        ? { label: "Salvar como modelo", schema: templateInput, action: saveTemplate } : undefined}>
       {entry && <input type="hidden" name="id" value={entry.id} />}
       <ValidatedField name="direction" labelId={prefix + "-natureza"} label="Natureza do lançamento">
         {(control) => <RadioGroup name="direction" value={direction} onValueChange={chooseDirection} {...control}
@@ -123,7 +151,7 @@ export function EntryForm({ entry, review, categories, types, month, onSaved, he
         </RadioGroup>}
       </ValidatedField>
       {direction && <div className="flex flex-col gap-4">
-        <EntryFields prefix={prefix} entry={initial} direction={direction} categories={categories} types={types}
+        <EntryFields prefix={prefix} entry={initial} description={template?.description} direction={direction} categories={categories} types={types}
           amount={amount} onAmountChange={setAmount} type={type} onTypeChange={setType}
           category={category} onCategoryChange={setCategory} total={isInstallment} hero={hero} />
         <ValidatedField name="schedule" labelId={prefix + "-schedule-label"} label="Modalidade">
@@ -162,7 +190,7 @@ export function EntryForm({ entry, review, categories, types, month, onSaved, he
           label={<>{hero && <CalendarDays aria-hidden="true" className="size-4 text-muted-foreground" />}Competência</>}>
           {(control) => <Input id={prefix + "-competence"} name="competence" type="month" placeholder="AAAA-MM"
             pattern="(19[0-9]{2}|[2-9][0-9]{3})-(0[1-9]|1[0-2])" {...control}
-            value={competence} onChange={(event) => setCompetence(event.target.value || "-")} min={firstMonth} max={lastMonth} required />}
+            value={competence === "-" ? "" : competence} onChange={(event) => setCompetence(event.target.value || "-")} min={firstMonth} max={lastMonth} required />}
         </ValidatedField>}
         {schedule === "monthly" && <p className="text-sm text-muted-foreground">O valor se repete mensalmente a partir da competência inicial.</p>}
         {isInstallment && !installmentError && <InstallmentPreview plan={plan} hint={canCalculate

@@ -2,7 +2,7 @@ import "server-only";
 
 import { cache } from "react";
 import { requireCurrentUser } from "@/lib/auth/session";
-import type { Appearance, Category, Entry, EntryType, NamedItem, SeriesAdjustment } from "./model";
+import type { Appearance, Category, Entry, EntryTemplate, EntryType, SeriesAdjustment } from "./model";
 import { entryPeriodFilters, type FinancialPeriod } from "./period";
 
 export const backgroundBucket = "personal-backgrounds";
@@ -28,25 +28,31 @@ export async function readAppearance({ supabase, user }: WorkspaceContext) {
   return { ...result.data, backgroundVersion: background?.updated_at ?? background?.id };
 }
 
-async function readNamedItems<Item extends NamedItem>({ supabase, user }: WorkspaceContext,
-  table: "personal_categories" | "personal_entry_types", columns: string,
+async function readPersonalItems<Item>({ supabase, user }: WorkspaceContext,
+  table: "personal_categories" | "personal_entry_types" | "personal_entry_templates", columns: string,
 ) {
   const items: Item[] = [];
   for (let offset = 0; ; offset += 100) {
     const { data, error } = await supabase.from(table).select(columns)
-      .eq("user_id", user.id).order("name").order("id").range(offset, offset + 99).returns<Item[]>();
-    if (error) throw new Error("Não foi possível carregar categorias ou tipos.");
+      .eq("user_id", user.id).order(table === "personal_entry_templates" ? "description" : "name").order("id").range(offset, offset + 99).returns<Item[]>();
+    if (error) throw new Error(table === "personal_entry_templates"
+      ? "Não foi possível carregar os modelos de lançamento." : "Não foi possível carregar categorias ou tipos.");
     items.push(...data);
     if (data.length < 100) return items;
   }
 }
 
+export function readEntryTemplates(workspace: WorkspaceContext) {
+  return readPersonalItems<EntryTemplate>(workspace, "personal_entry_templates",
+    "id, description, direction, schedule, category_id, entry_type_id");
+}
+
 export function readEntryTypes(workspace: WorkspaceContext) {
-  return readNamedItems<EntryType>(workspace, "personal_entry_types", "id, name, direction, active");
+  return readPersonalItems<EntryType>(workspace, "personal_entry_types", "id, name, direction, active");
 }
 
 export function readCategories(workspace: WorkspaceContext) {
-  return readNamedItems<Category>(workspace, "personal_categories", "id, name, usage_scope, active, color, icon");
+  return readPersonalItems<Category>(workspace, "personal_categories", "id, name, usage_scope, active, color, icon");
 }
 
 export async function readSeries(workspace: WorkspaceContext, period: FinancialPeriod, view: "all" | "commitments") {

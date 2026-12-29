@@ -61,6 +61,7 @@ model personal_categories {
   icon                       String                       @default("other")
   personal_workspaces        personal_workspaces          @relation(fields: [user_id], references: [user_id], onDelete: Cascade, onUpdate: NoAction)
   personal_entries           personal_entries[]
+  personal_entry_templates   personal_entry_templates[]
   personal_entry_adjustments personal_entry_adjustments[]
 
   @@id([user_id, id])
@@ -144,11 +145,32 @@ model personal_entry_types {
   direction                  String
   active                     Boolean                      @default(true)
   personal_entries           personal_entries[]
+  personal_entry_templates   personal_entry_templates[]
   personal_entry_adjustments personal_entry_adjustments[]
   personal_workspaces        personal_workspaces          @relation(fields: [user_id], references: [user_id], onDelete: Cascade, onUpdate: NoAction)
 
   @@id([user_id, id])
   @@unique([user_id, id, direction])
+  @@schema("public")
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+/// This model contains row level security and requires additional setup for migrations. Visit https://pris.ly/d/row-level-security for more info.
+model personal_entry_templates {
+  user_id              String                @default(dbgenerated("auth.uid()")) @db.Uuid
+  id                   String                @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  description          String
+  direction            String
+  schedule             String
+  category_id          String?               @db.Uuid
+  entry_type_id        String?               @db.Uuid
+  personal_workspaces  personal_workspaces   @relation(fields: [user_id], references: [user_id], onDelete: Cascade, onUpdate: NoAction)
+  personal_categories  personal_categories?  @relation(fields: [user_id, category_id], references: [user_id, id], onDelete: NoAction, onUpdate: NoAction)
+  personal_entry_types personal_entry_types? @relation(fields: [user_id, entry_type_id, direction], references: [user_id, id, direction], onDelete: NoAction, onUpdate: NoAction)
+
+  @@id([user_id, id])
+  @@index([user_id, category_id])
+  @@index([user_id, entry_type_id, direction])
   @@schema("public")
 }
 
@@ -165,14 +187,15 @@ model personal_profiles {
 /// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
 /// This model contains row level security and requires additional setup for migrations. Visit https://pris.ly/d/row-level-security for more info.
 model personal_workspaces {
-  user_id              String                 @id @default(dbgenerated("auth.uid()")) @db.Uuid
-  theme                String                 @default("dark")
-  accent_color         String                 @default("#a3e635")
-  card_opacity         Int                    @default(100)
-  personal_categories  personal_categories[]
-  personal_entries     personal_entries[]
-  personal_entry_types personal_entry_types[]
-  personal_profiles    personal_profiles      @relation(fields: [user_id], references: [user_id], onDelete: Cascade, onUpdate: NoAction)
+  user_id                  String                     @id @default(dbgenerated("auth.uid()")) @db.Uuid
+  theme                    String                     @default("dark")
+  accent_color             String                     @default("#a3e635")
+  card_opacity             Int                        @default(100)
+  personal_categories      personal_categories[]
+  personal_entries         personal_entries[]
+  personal_entry_templates personal_entry_templates[]
+  personal_entry_types     personal_entry_types[]
+  personal_profiles        personal_profiles          @relation(fields: [user_id], references: [user_id], onDelete: Cascade, onUpdate: NoAction)
 
   @@schema("public")
 }
