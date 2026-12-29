@@ -115,6 +115,15 @@ O piloto **Compromissos futuros** reúne despesas recorrentes e parcelas por com
 | FLX-06 | P1 · M | **Conferência do mês.** Permitir marcar e desmarcar uma ocorrência como paga ou recebida e filtrar pendências. Um registro antigo começa como “A conferir”. A marcação é individual por série e competência. Mostrar separadamente os valores confirmados e o saldo mensal já existente. |
 | FLX-07 | P1 · M | **Resumo de fechamento.** Após FLX-06, reunir pendências, maiores variações de categorias e compromissos seguintes. Cada diferença deve levar ao Extrato correspondente. Reabrir o resumo após uma correção atualiza os totais e mantém o histórico editável. |
 
+### Aceite técnico do FLX-05
+
+**Objetivo:** baixar em **Extrato → Exportar CSV** exatamente as ocorrências exibidas pela conta autenticada, na mesma ordem e competência. Oferecer o recurso no fluxo normal para todas as contas, com selo Beta e comentários vinculados ao FLX-05.
+
+- Usar a seleção já aplicada pelo servidor ao mês ou ano do Histórico. Respeitar natureza, modalidade, categoria, tipo e busca por descrição, inclusive “sem categoria”, ajustes individuais, exclusões, recorrências e arredondamento na última parcela. Alterações em filtros pendentes só afetam o arquivo depois de aplicadas.
+- Informar período e número de linhas antes do download e pedir confirmação explícita. Avisar que o arquivo contém os valores reais mesmo com **Ocultar valores** ativo. Não expor saldos na confirmação quando o mascaramento estiver ativo. Cancelar ou pressionar Esc não gera arquivo. Desativar a ação se a lista estiver vazia. Em caso de erro de acesso, falha no download ou troca de conta, informar como recuperar e permitir nova tentativa.
+- Gerar no navegador um arquivo UTF-8 com BOM, separação por ponto e vírgula, registros CRLF, moeda BRL e decimais com vírgula. Uma linha por ocorrência, com competência AAAA-MM, descrição, natureza, categoria, tipo, modalidade, parcela atual, quantidade de parcelas e valor com sinal. O saldo é a soma dos centavos das receitas menos as despesas. O arquivo não contém identificadores internos. Escapar aspas, quebras de linha e delimitadores e proteger textos que planilhas possam interpretar como fórmulas.
+- Confirmar a identidade no servidor a cada exportação. Bloquear sessões expiradas ou trocadas e recursos suspensos. A geração usa somente as linhas da leitura pessoal com RLS. Não guardar cópia, registrar valores em logs ou criar movimentações. Conferir isolamento de contas, teclado, foco, telas estreitas e reprodução dos totais do Dashboard, Extrato e CSV em réplica local.
+
 **Decisão para avançar:** reconciliar o mesmo mês no Dashboard, no Extrato e no CSV com uma série ajustada, uma parcela excluída e uma receita pendente. Qualquer divergência de centavos bloqueia a ampliação do piloto.
 
 ## Etapa 3 — Reduzir o trabalho manual
@@ -154,6 +163,7 @@ O controle de limites financeiros continua fora do plano. O lançamento manual p
 | FLX-01 | Beta publicado | Equipe do Fluxo | Todas as contas autenticadas | Após a publicação | Comentários em Configurações e nas funções, com histórico privado por conta. Testar com duas contas, acesso anônimo e suspensão em réplica local. |
 | FLX-02 | Beta publicado | Equipe do Fluxo | Todas as contas autenticadas | Após os primeiros comentários | Acesso pelo Dashboard, períodos e isolamento validados localmente. |
 | FLX-03 | Beta publicado | Equipe do Fluxo | Todas as contas autenticadas | Após os primeiros comentários | Publicado no commit 8fd71c4. Migração e testes de saldos, isolamento e privacidade conferidos. |
-| FLX-04 | Em desenvolvimento local | Equipe do Fluxo | Todas as contas autenticadas | Antes da publicação | Ação e título com selo na Projeção mensal. Conferidos em réplica local: compra única, parcelamento, privacidade, cancelamento e um lançamento após duplo envio. Aguardando revisão. |
+| FLX-04 | Beta publicado | Equipe do Fluxo | Todas as contas autenticadas | Após os primeiros comentários | Publicado no commit 329d985. Simulação, cancelamento e gravação única validados em réplica local. |
+| FLX-05 | Em desenvolvimento local | Equipe do Fluxo | Todas as contas autenticadas | Antes da publicação | Selo junto à ação no Extrato. Conferir os saldos em centavos, as duas visões, a privacidade e o conteúdo do arquivo. |
 
 Na próxima revisão, incluir uma linha para cada item que sair do backlog. A ordem é uma proposta de prioridade, sem compromisso de calendário.

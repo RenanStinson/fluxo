@@ -4,6 +4,9 @@ import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { PageReveal } from "@/components/personal/page-content";
 import { StatementEntries } from "@/components/personal/statement-entries";
+import { StatementExport } from "@/components/personal/statement-export";
+import { releasedFeature } from "@/lib/beta/model";
+import { dashboardValuesHidden } from "@/lib/personal/dashboard-visibility";
 import { StatementFilters } from "@/components/personal/statement-filters";
 import { personalWorkspace, readFinancialData } from "@/lib/personal/data";
 import { identifier } from "@/lib/personal/model";
@@ -17,7 +20,10 @@ export default async function StatementPage({ searchParams }: PageProps<"/extrat
   const month = selectedMonth(query.mes, today);
   const showHistory = query.ano !== undefined;
   // The history view lists every year with entries, so it reads the whole history; a month reads only itself.
-  const data = await readFinancialData(workspace, showHistory ? { to: lastMonth } : { from: month, to: month });
+  const [data, hidden] = await Promise.all([
+    readFinancialData(workspace, showHistory ? { to: lastMonth } : { from: month, to: month }),
+    dashboardValuesHidden(workspace.user.id),
+  ]);
   const history = showHistory ? statementHistoryYears(data.entries, today, query.ano) : undefined;
   const filters = statementFilters(query, data.categories, data.types);
   const entries = history
@@ -41,9 +47,14 @@ export default async function StatementPage({ searchParams }: PageProps<"/extrat
       </div>
       <StatementFilters month={month} currentYear={Number(today.slice(0, 4))} history={history} filters={filters}
         categories={data.categories} types={data.types} />
-      {occurrences.length > 0 && <p className="px-1 text-sm text-muted-foreground" role="status">
-        {occurrences.length === 1 ? "1 movimentação" : `${occurrences.length} movimentações`}
-      </p>}
+      <div className="flex flex-wrap items-center justify-between gap-2 px-1">
+        <p className="text-sm text-muted-foreground" role="status">
+          {occurrences.length === 1 ? "1 movimentação" : `${occurrences.length} movimentações`}
+        </p>
+        {releasedFeature("FLX-05") && <StatementExport key={statementHref(month, filters, history?.year)}
+          owner={workspace.user.id} period={history ? String(history.year) : month} hidden={hidden}
+          rows={occurrences} categories={data.categories} types={data.types} />}
+      </div>
       {requested && !focusId && <Alert><AlertDescription>O lançamento não está mais disponível nesta consulta.</AlertDescription></Alert>}
       <StatementEntries key={statementHref(month, filters, history?.year) + (requested ?? "")} occurrences={occurrences} focusId={focusId}
         series={data.entries.filter(({ id }) => visibleIds.has(id))} categories={data.categories} types={data.types}
