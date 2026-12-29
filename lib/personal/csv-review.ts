@@ -1,4 +1,5 @@
 import { z } from "zod";
+import type { Suggestion } from "./classification.ts";
 import type { CsvRow } from "./csv-input.ts";
 import { occurrenceKey, type Occurrence } from "./period.ts";
 import { identifier } from "./model.ts";
@@ -15,7 +16,7 @@ export const undoInput = z.object({ owner: identifier, batch: identifier, review
 export type UndoPlan = NonNullable<z.output<typeof undoInput>["review"]>;
 
 type Candidate = Pick<Occurrence, "id" | "description" | "schedule" | "installment"> & { linked: boolean };
-export type ReviewRow = CsvRow & { repeated: boolean; differentAmount: boolean; matches: Candidate[] };
+export type ReviewRow = CsvRow & { suggestion?: Suggestion; repeated: boolean; differentAmount: boolean; matches: Candidate[] };
 export type CsvReview = { rows: ReviewRow[]; revision: string };
 
 function key(value: string) {
@@ -67,6 +68,20 @@ export function reviewCsv(rows: CsvRow[], occurrences: Iterable<Occurrence>, lin
 
 export function defaultChoice(row: ReviewRow) {
   return row.repeated || row.differentAmount || row.matches.length ? "skip" : "new";
+}
+
+export function confirmedClassifications(rows: ReviewRow[], choices: string[], accepted?: (string | null)[]) {
+  if (accepted && accepted.length !== rows.length) return null;
+  const assignments = [];
+  for (const [i, row] of rows.entries()) {
+    const id = accepted?.[i];
+    if (id && (choices[i] !== "new" || row.suggestion?.id !== id)) return null;
+    assignments.push({
+      category_id: id ? row.suggestion?.category_id : null,
+      entry_type_id: id ? row.suggestion?.entry_type_id : null,
+    });
+  }
+  return assignments;
 }
 
 export function reviewTotals(rows: ReviewRow[], choices: string[]) {

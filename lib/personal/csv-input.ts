@@ -89,6 +89,7 @@ export type CsvRow = z.output<typeof csvRow>;
 export const previewInput = z.object({ owner: identifier, rows: z.array(csvRow).min(1).max(maxRows) });
 export const commitInput = previewInput.extend({
   revision: z.string().regex(/^[a-f0-9]{64}$/),
+  accepted: z.array(identifier.nullable()).max(maxRows).optional(),
   choices: z.array(z.union([z.enum(["new", "skip"]), identifier])).min(1).max(maxRows),
 });
 

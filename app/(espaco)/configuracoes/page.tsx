@@ -9,6 +9,7 @@ import { Card, CardContent, CardHeader } from "@/components/ui/card";
 import { AppearanceSettings } from "@/components/personal/appearance-settings";
 import { BackgroundSettings } from "@/components/personal/background-settings";
 import { CategorySettings } from "@/components/personal/category-settings";
+import { ClassificationSettings } from "@/components/personal/classification-settings";
 import { EntryTypeSettings } from "@/components/personal/entry-type-settings";
 import { PageReveal } from "@/components/personal/page-content";
 import { PendingButton } from "@/components/personal/pending-button";
@@ -16,13 +17,14 @@ import { readAccountProfile } from "@/lib/auth/profile";
 import { requireCurrentUser } from "@/lib/auth/session";
 import { readCommentHistory } from "@/lib/beta/data";
 import { featureTitle, releasedFeature } from "@/lib/beta/model";
-import { personalWorkspace, readCategories, readEntryTypes } from "@/lib/personal/data";
+import { personalWorkspace, readCategories, readEntryTypes, readRules } from "@/lib/personal/data";
 
 const sections = [
   { id: "perfil", title: "Perfil do usuário" },
   { id: "aparencia", title: "Aparência" },
   { id: "categorias", title: "Categorias" },
   { id: "tipos-de-lancamento", title: "Tipos de lançamento" },
+  { id: "regras", title: "Regras de classificação" },
   { id: "conta-e-seguranca", title: "Conta e segurança" },
   { id: "sair", title: "Sair" },
 ] as const;
@@ -36,14 +38,15 @@ async function signOut() {
 
 export default async function SettingsPage({ searchParams }: PageProps<"/configuracoes">) {
   const workspace = await personalWorkspace();
-  const [categories, types, params, history] = await Promise.all([
+  const [categories, types, params, history, rules] = await Promise.all([
     readCategories(workspace), readEntryTypes(workspace), searchParams, readCommentHistory(workspace),
+    releasedFeature("FLX-10") ? readRules(workspace) : undefined,
   ]);
   const feedback = releasedFeature("FLX-01");
   const profile = readAccountProfile(workspace.user);
   return <PageReveal>
     <nav aria-label="Seções de configurações" className="flex flex-wrap gap-2">
-      {sections.map(({ id, title }) => <Button key={id} asChild variant="outline" size="sm">
+      {sections.filter(section => section.id !== "regras" || rules).map(({ id, title }) => <Button key={id} asChild variant="outline" size="sm">
         <a href={`#${id}`}>{title}</a>
       </Button>)}
     </nav>
@@ -74,6 +77,8 @@ export default async function SettingsPage({ searchParams }: PageProps<"/configu
       </Card>
       <CategorySettings categories={categories} />
       <EntryTypeSettings types={types} />
+      {rules && <ClassificationSettings key={workspace.user.id} book={{ owner: workspace.user.id, rules }}
+        types={types} categories={categories} />}
       {(feedback || history.historyError || history.comments.length > 0) && <Card id="comentarios" className="scroll-mt-4 lg:col-span-2">
         <CardHeader><h2 className="text-lg font-semibold">
           {feedback ? <>{feedback.title} <FeatureBadge feature={feedback.id} /></> : "Meus comentários"}

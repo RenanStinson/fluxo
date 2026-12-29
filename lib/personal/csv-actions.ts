@@ -4,13 +4,14 @@ import { createHash } from "node:crypto";
 import { revalidatePath } from "next/cache";
 import { releasedFeature } from "@/lib/beta/model";
 import { commitInput, previewInput, type CsvRow } from "./csv-input";
-import { batchContent, reviewCsv, reviewTotals, undoInput } from "./csv-review";
-import { personalWorkspace, readSeries, type WorkspaceContext } from "./data";
+import { suggestClassification } from "./classification";
+import { confirmedClassifications, batchContent, reviewCsv, reviewTotals, undoInput } from "./csv-review";
+import { personalWorkspace, readPreparedRules, readSeries, type WorkspaceContext } from "./data";
 import { monthlySummary } from "./period";
 
 const invalid = { ok: false, message: "Atualize a página e confira a conta e os dados do arquivo." } as const;
 const duplicate = { ok: false, message: "Este lote já foi importado. Consulte o histórico antes de enviar novamente." } as const;
-const stale = { ok: false, message: "O Extrato mudou. Volte às colunas e revise novamente antes de importar." } as const;
+const stale = { ok: false, message: "O Extrato ou as sugestões mudaram. Volte às colunas e revise novamente antes de importar." } as const;
 
 function refreshFinance() {
   revalidatePath("/extrato");
@@ -33,7 +34,10 @@ async function prepare(workspace: WorkspaceContext, rows: CsvRow[]) {
   const months = [...new Set(rows.map(row => row.date.slice(0, 7)))].sort();
   const from = months[0];
   const to = months[months.length - 1];
-  const series = await readSeries(workspace, { from, to }, "all");
+  const [series, rules] = await Promise.all([
+    readSeries(workspace, { from, to }, "all"),
+    releasedFeature("FLX-10") ? readPreparedRules(workspace) : [],
+  ]);
   function* occurrences() {
     for (const month of months) yield* monthlySummary(series.entries, month, series.adjustments).occurrences;
   }
@@ -46,7 +50,9 @@ async function prepare(workspace: WorkspaceContext, rows: CsvRow[]) {
     for (const item of data) linked.add(item.entry_id + ":" + item.applies_on.slice(0, 7));
     if (data.length < 100) break;
   }
-  const review = reviewCsv(rows, occurrences(), linked);
+  const review = reviewCsv(rows, occurrences(), linked).map(row => ({
+    ...row, suggestion: suggestClassification(rules, row.description, row.direction),
+  }));
   return { fingerprint, rows: review, revision: digest(JSON.stringify(review)) };
 }
 
@@ -77,12 +83,13 @@ export async function commitCsv(input: unknown) {
   }
   if (!review) return duplicate;
   const totals = reviewTotals(review.rows, choices);
-  if (review.revision !== revision || !totals || totals.skipped === rows.length) return stale;
+  const assignments = confirmedClassifications(review.rows, choices, parsed.data.accepted);
+  if (!assignments || review.revision !== revision || !totals || totals.skipped === rows.length) return stale;
   const { data, error } = await workspace.supabase.rpc("import_personal_csv", {
     p_owner: owner, p_fingerprint: review.fingerprint,
     p_rows: rows.map((row, i) => ({
       month: row.date.slice(0, 7) + "-01", description: row.description,
-      direction: row.direction, amount_cents: row.cents, choice: choices[i],
+      direction: row.direction, amount_cents: row.cents, choice: choices[i], ...assignments[i],
     })),
   });
   if (error?.code === "23505") return { ok: false as const, message: "Lote ou movimentação já vinculados. Atualize o histórico e refaça a revisão." };

@@ -58,6 +58,7 @@ function Mapping({ table, update, hidden }: { table: CsvTable; update: (next: Cs
 export function CsvWizard({ owner, hidden }: { owner: string; hidden: boolean }) {
   const [table, setTable] = useState<CsvTable>();
   const [review, setReview] = useState<CsvReview>();
+  const [accepted, setAccepted] = useState<(string | null)[]>([]);
   const [choices, setChoices] = useState<string[]>([]);
   const [errors, setErrors] = useState<string[]>([]);
   const [success, setSuccess] = useState("");
@@ -79,6 +80,7 @@ export function CsvWizard({ owner, hidden }: { owner: string; hidden: boolean })
   function reset() {
     setTable(undefined);
     setReview(undefined);
+    setAccepted([]);
     setChoices([]);
     setErrors([]);
     if (file.current) file.current.value = "";
@@ -110,6 +112,7 @@ export function CsvWizard({ owner, hidden }: { owner: string; hidden: boolean })
         const response = await previewCsv({ owner, rows: result.rows });
         if (!response.ok) return setErrors([response.message]);
         setReview(response.review);
+        setAccepted(response.review.rows.map(() => null));
         setChoices(response.review.rows.map(defaultChoice));
       } catch {
         setErrors(["Falha ao preparar a prévia. Confira a conexão e tente novamente."]);
@@ -123,7 +126,7 @@ export function CsvWizard({ owner, hidden }: { owner: string; hidden: boolean })
     start(async () => {
       try {
         const rows = review.rows.map(({ date, description, direction, cents }) => ({ date, description, direction, cents }));
-        const response = await commitCsv({ owner, rows, choices, revision: review.revision });
+        const response = await commitCsv({ owner, rows, choices, accepted, revision: review.revision });
         if (!response.ok) return setErrors([response.message]);
         reset();
         setSuccess(rows.find((_, index) => choices[index] !== "skip")!.date.slice(0, 7));
@@ -163,7 +166,11 @@ export function CsvWizard({ owner, hidden }: { owner: string; hidden: boolean })
           <Button type="submit" className="min-h-11">Revisar movimentações <ArrowRight aria-hidden="true" /></Button>
         </form>}
         {review && <CsvRowReview rows={review.rows} choices={choices} hidden={hidden}
+          accepted={accepted} onAccept={(index, id) => {
+            setAccepted(values => values.map((item, i) => i === index ? id : item));
+          }}
           onChange={(index, choice) => {
+            setAccepted(values => values.map((item, i) => i === index ? null : item));
             setErrors([]);
             setChoices(values => values.map((item, i) => i === index ? choice : item));
           }} />}

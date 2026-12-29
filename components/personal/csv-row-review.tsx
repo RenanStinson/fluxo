@@ -3,6 +3,7 @@ import { NativeSelect, NativeSelectOption } from "@/components/ui/native-select"
 import { reviewTotals, type ReviewRow } from "@/lib/personal/csv-review";
 import { formatCompetence } from "@/lib/personal/period";
 import { statementHref } from "@/lib/personal/statement";
+import { ClassificationSuggestion } from "./classification-suggestion";
 import { FinancialAmount } from "./period-entries";
 
 function Totals({ label, cents, hidden }: { label: string; cents: number; hidden: boolean }) {
@@ -12,9 +13,11 @@ function Totals({ label, cents, hidden }: { label: string; cents: number; hidden
   </div>;
 }
 
-export function CsvRowReview({ rows, choices, hidden, onChange }: {
+export function CsvRowReview({ rows, choices, hidden, onChange, accepted, onAccept }: {
   rows: ReviewRow[];
   choices: string[];
+  accepted: (string | null)[];
+  onAccept: (index: number, id: string | null) => void;
   hidden: boolean;
   onChange: (index: number, choice: string) => void;
 }) {
@@ -66,6 +69,9 @@ export function CsvRowReview({ rows, choices, hidden, onChange }: {
               </NativeSelectOption>)}
             </NativeSelect>
           </Field>
+          {choices[index] === "new" && row.suggestion && <ClassificationSuggestion
+            item={row.suggestion} direction={row.direction} applied={!!accepted[index]}
+            onToggle={() => onAccept(index, accepted[index] ? null : row.suggestion!.id)} />}
           {selected && <a href={statementHref(month) + "&ocorrencia=" + selected.id} target="_blank" rel="noopener noreferrer"
             className="flex min-h-11 items-center text-sm text-primary underline wrap-anywhere">
             Conferir {selected.description} no Extrato (nova aba)

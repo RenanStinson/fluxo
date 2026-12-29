@@ -12,13 +12,15 @@ import { templateReference, type Category, type EntryTemplate, type EntryType } 
 import { templateDraft } from "@/lib/personal/templates";
 import { ActionForm } from "./action-form";
 import { BetaCommentForm } from "./beta-comment-form";
+import type { RuleBook } from "@/lib/personal/classification";
 import { EntryForm } from "./entry-form";
 
-export function TemplateLauncher({ templates, owner, categories, types, month }: {
+export function TemplateLauncher({ ruleBook, templates, owner, categories, types, month }: {
   templates: EntryTemplate[];
   owner: string;
   categories: Category[];
   types: EntryType[];
+  ruleBook?: RuleBook;
   month: string;
 }) {
   const id = useId();
@@ -97,11 +99,11 @@ export function TemplateLauncher({ templates, owner, categories, types, month }:
           {using.warnings.join(" ")} Deixamos os campos correspondentes em branco. Escolha outra opção ou continue sem classificação.
         </p>}
       </section>
-      <EntryForm key={using.draft.id} categories={categories} types={types} month={month} hero
+      <EntryForm ruleBook={ruleBook} key={using.draft.id} categories={categories} types={types} month={month} hero
         templateOwner={owner} template={using.draft} onSaved={finish} />
     </>}
     <div hidden={Boolean(using)}>
-      <EntryForm categories={categories} types={types} month={month} hero templateOwner={owner} />
+      <EntryForm ruleBook={ruleBook} categories={categories} types={types} month={month} hero templateOwner={owner} />
     </div>
   </>;
 }

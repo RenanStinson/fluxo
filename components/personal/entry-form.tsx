@@ -1,6 +1,6 @@
 "use client";
 
-import { useId, useRef, useState } from "react";
+import { useMemo, useId, useRef, useState } from "react";
 import { ArrowDownLeft, ArrowUpRight, CalendarDays } from "lucide-react";
 import { Field, FieldLabel } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
@@ -14,6 +14,8 @@ import { categorySupports, templateInput, type EntryTemplate, directionInput, en
 import { firstMonth, installmentPlan, lastMonth } from "@/lib/personal/period";
 import type { PurchaseReview } from "./purchase-draft";
 import { ActionForm } from "./action-form";
+import { prepareRules, suggestClassification, type RuleBook, type Suggestion } from "@/lib/personal/classification";
+import { ClassificationSuggestion } from "./classification-suggestion";
 import { EntryFields, InstallmentPreview, formatEntryAmount } from "./entry-fields";
 import { ValidatedField } from "./form-errors";
 
@@ -33,8 +35,9 @@ const expenseSchedules = [
   ...incomeSchedules,
   { value: "installments", label: "Parcelamento" },
 ] as const;
-export function EntryForm({ entry, review, template, templateOwner, categories, types, month, onSaved, hero }: {
+export function EntryForm({ ruleBook, entry, review, template, templateOwner, categories, types, month, onSaved, hero }: {
   entry?: Entry;
+  ruleBook?: RuleBook;
   template?: EntryTemplate;
   templateOwner?: string;
   review?: PurchaseReview;
@@ -54,6 +57,28 @@ export function EntryForm({ entry, review, template, templateOwner, categories, 
   const [amount, setAmount] = useState(initial ? formatEntryAmount(initial.amount_cents) : "");
   const [type, setType] = useState(defaults?.entry_type_id ?? "");
   const [category, setCategory] = useState(defaults?.category_id ?? "");
+  const [description, setDescription] = useState(template?.description ?? "");
+  const [accepted, setAccepted] = useState<Suggestion>();
+  const [dismissed, setDismissed] = useState(false);
+  const rules = useMemo(() => ruleBook && !initial ? prepareRules(ruleBook.rules, categories, types) : [],
+    [ruleBook, initial, categories, types]);
+  const suggestion = accepted ?? suggestClassification(rules, description, direction, category, type);
+
+  function clearSuggestion() {
+    if (accepted?.category_id === category) setCategory("");
+    if (accepted?.entry_type_id === type) setType("");
+    setAccepted(undefined);
+    setDismissed(false);
+  }
+
+  function toggleSuggestion() {
+    if (dismissed) return setDismissed(false);
+    if (accepted) return clearSuggestion();
+    if (suggestion?.category_id) setCategory(suggestion.category_id);
+    if (suggestion?.entry_type_id) setType(suggestion.entry_type_id);
+    setAccepted(suggestion);
+  }
+
   const [schedule, setSchedule] = useState<Entry["schedule"]>(defaults?.schedule ?? "once");
   const [selectedCompetence, setCompetence] = useState<string>();
   const [quantity, setQuantity] = useState(initial?.installment_count?.toString() ?? "");
@@ -80,6 +105,7 @@ export function EntryForm({ entry, review, template, templateOwner, categories, 
   function chooseDirection(value: string) {
     const selected = directionInput.safeParse(value);
     if (!selected.success) return;
+    clearSuggestion();
     setDirection(selected.data);
     if (!types.some((item) => item.id === type && item.direction === selected.data && (!template || item.active))) setType("");
     if (!categories.some((item) => item.id === category && item.active && categorySupports(item, selected.data))) setCategory("");
@@ -102,6 +128,12 @@ export function EntryForm({ entry, review, template, templateOwner, categories, 
   }
 
   async function submit(form: FormData) {
+    if (accepted && ruleBook) {
+      form.set("rule_id", accepted.id);
+      form.set("rule_owner", ruleBook.owner);
+      if (accepted.category_id) form.set("suggested_category", "true");
+      if (accepted.entry_type_id) form.set("suggested_type", "true");
+    }
     if (template && templateOwner) {
       form.set("template_id", template.id);
       form.set("template_owner", templateOwner);
@@ -118,6 +150,8 @@ export function EntryForm({ entry, review, template, templateOwner, categories, 
     if (result.ok && !entry && !review) {
       draft.current = null;
       savedTemplate.current = null;
+      clearSuggestion();
+      setDescription("");
       setDirection("");
       setAmount("");
       setType("");
@@ -152,8 +186,17 @@ export function EntryForm({ entry, review, template, templateOwner, categories, 
       </ValidatedField>
       {direction && <div className="flex flex-col gap-4">
         <EntryFields prefix={prefix} entry={initial} description={template?.description} direction={direction} categories={categories} types={types}
-          amount={amount} onAmountChange={setAmount} type={type} onTypeChange={setType}
-          category={category} onCategoryChange={setCategory} total={isInstallment} hero={hero} />
+          onDescriptionChange={value => { clearSuggestion(); setDescription(value); }}
+          suggestion={suggestion && <ClassificationSuggestion item={suggestion} direction={direction} applied={!!accepted}
+            dismissed={dismissed} onDismiss={() => setDismissed(true)} onToggle={toggleSuggestion} />}
+          amount={amount} onAmountChange={setAmount} type={type} onTypeChange={value => {
+            setType(value);
+            if (accepted?.entry_type_id) setAccepted(accepted.category_id ? { ...accepted, entry_type_id: null, type: null } : undefined);
+          }}
+          category={category} onCategoryChange={value => {
+            setCategory(value);
+            if (accepted?.category_id) setAccepted(accepted.entry_type_id ? { ...accepted, category_id: null, category: null } : undefined);
+          }} total={isInstallment} hero={hero} />
         <ValidatedField name="schedule" labelId={prefix + "-schedule-label"} label="Modalidade">
           {(control) => <RadioGroup name="schedule" value={schedule} onValueChange={(value) => setSchedule(value as Entry["schedule"])}
             orientation="horizontal" aria-labelledby={prefix + "-schedule-label"} required {...control}

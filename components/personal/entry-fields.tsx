@@ -14,10 +14,12 @@ export function formatEntryAmount(cents: number) {
   return decimal.format(cents / 100);
 }
 
-export function EntryFields({ prefix, entry, description, direction, categories, types, amount, onAmountChange, type, onTypeChange,
+export function EntryFields({ prefix, entry, description, onDescriptionChange, suggestion, direction, categories, types, amount, onAmountChange, type, onTypeChange,
   category, onCategoryChange, total, hero }: {
   prefix: string;
   description?: string;
+  onDescriptionChange?: (value: string) => void;
+  suggestion?: React.ReactNode;
   entry?: Pick<Entry, "description" | "category_id" | "entry_type_id">;
   direction: Entry["direction"];
   categories: Category[];
@@ -29,7 +31,7 @@ export function EntryFields({ prefix, entry, description, direction, categories,
   category: string;
   onCategoryChange: (value: string) => void;
   total?: boolean;
-  /** New-entry screen: the amount is the highlight, with the category right below it in the same block. */
+  /** Highlight the amount on the new-entry screen. */
   hero?: boolean;
 }) {
   // Checked with the same Zod schema when the field loses focus, before the form is sent.
@@ -66,7 +68,7 @@ export function EntryFields({ prefix, entry, description, direction, categories,
   const categoryField = <ValidatedField name="category_id" htmlFor={prefix + "-category"}
     label={<span className={hero ? "text-muted-foreground" : undefined}>Categoria</span>}>
     {(control) => <NativeSelect id={prefix + "-category"} name="category_id" {...control}
-      className={hero ? "h-12 w-full rounded-xl border-0 bg-secondary!" : undefined}
+      className={hero ? "h-12 w-full rounded-xl" : undefined}
       value={availableCategories.some((item) => item.id === category) ? category : ""}
       onChange={(event) => onCategoryChange(event.target.value)}>
       <NativeSelectOption value="">Sem categoria</NativeSelectOption>
@@ -80,12 +82,13 @@ export function EntryFields({ prefix, entry, description, direction, categories,
     {hero ? <div className="flex flex-col gap-3 rounded-3xl border bg-card p-4 shadow-sm has-[input:focus-visible]:ring-[3px]
       has-[input:focus-visible]:ring-ring/50 [&_[data-slot=native-select-wrapper]]:w-full">
       {amountField}
-      {categoryField}
     </div> : amountField}
     <ValidatedField name="description" htmlFor={prefix + "-description"} label="Descrição">
       {(control) => <Input id={prefix + "-description"} name="description" defaultValue={entry?.description ?? description} maxLength={120}
+        onChange={event => onDescriptionChange?.(event.target.value)}
         required className={hero ? "h-12 rounded-xl" : undefined} {...control} />}
     </ValidatedField>
+    {suggestion}
     <ValidatedField name="entry_type_id" htmlFor={prefix + "-type"} label="Tipo">
       {(control) => <NativeSelect id={prefix + "-type"} name="entry_type_id" {...control}
         value={availableTypes.some((item) => item.id === type) ? type : ""}
@@ -96,7 +99,7 @@ export function EntryFields({ prefix, entry, description, direction, categories,
         </NativeSelectOption>)}
       </NativeSelect>}
     </ValidatedField>
-    {!hero && categoryField}
+    {categoryField}
   </>;
 }
 

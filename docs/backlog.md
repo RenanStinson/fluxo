@@ -153,6 +153,16 @@ O piloto **Compromissos futuros** reúne despesas recorrentes e parcelas por com
 | FLX-10 | P2 · M | **Regras pessoais de classificação.** Após FLX-09, sugerir tipo e categoria por descrição e natureza. Mostrar a regra aplicada e pedir confirmação. Resolver conflitos por ordem explícita, ignorar classificações desativadas e preservar o histórico. |
 | FLX-11 | P2 · G | **Importar OFX.** Reutilizar a revisão e a prevenção de duplicatas de FLX-09. Validar arquivos fictícios de diferentes origens, datas, sinais, centavos e identificadores. Informar o formato incompatível antes de gravar. |
 
+### Aceite técnico do FLX-10
+
+**Objetivo:** reduzir a classificação repetitiva com sugestões pessoais em Novo lançamento e na prévia do CSV. Disponível para todas as contas autenticadas com selo Beta e comentários nas configurações.
+
+- Em Configurações → Regras de classificação, criar, editar, pausar, reativar e excluir com confirmação. A descrição deve conter o trecho literal de 2 a 80 caracteres. Ignorar maiúsculas, espaços repetidos e acentos. Exigir natureza e pelo menos um tipo ou categoria compatível e ativo.
+- Prioridade explícita de 1 a 9999 por conta, menor número primeiro. Bloquear empates e explicar como corrigir. Quando o tipo ou a categoria estiver desativado ou incompatível, ignorar a regra inteira e tentar a próxima. Indicar o motivo nas configurações.
+- Sugerir sem gravar: mostrar condição, prioridade, tipo e categoria. Ao aceitar, preencher apenas campos vazios. Respeitar decisões manuais, permitir dispensar e rever. Ajustar o texto ou natureza invalida a sugestão aceita. Não reclassificar histórico, edição, simulação ou vínculo existente.
+- No CSV, pedir aceite por nova linha; ignorar e vincular não aplicam regras. Revalidar a revisão na conta autenticada antes de confirmar. Mudanças na regra ou classificação invalidam prévias desatualizadas. Manter a transação única e os controles de reenvio e reversão.
+- Garantir isolamento por sessão, RLS e FKs compostas. Conferir duas contas, desativação, troca de categoria, conflitos, cancelamento, teclado, celular e desktop. Falha de leitura não deve autorizar uma classificação silenciosa.
+
 ### Aceite técnico do FLX-09
 
 **Objetivo:** em Extrato → Importar CSV, permitir a qualquer conta revisar e conciliar um arquivo antes de registrar lançamentos. Selo Beta e comentários no próprio fluxo.
@@ -207,6 +217,7 @@ O controle de limites financeiros continua fora do plano. O lançamento manual p
 | FLX-06 | Beta publicado | Equipe do Fluxo | Todas as contas autenticadas | Após os primeiros comentários | Publicado no commit dbcdc04. Conferência por competência validada em réplica local. |
 | FLX-07 | Beta publicado | Equipe do Fluxo | Todas as contas autenticadas | Após os primeiros comentários | Publicado no commit ea2158b. Reabertura e links do Extrato verificados na réplica local. |
 | FLX-08 | Beta publicado | Equipe do Fluxo | Todas as contas autenticadas | Após os primeiros comentários | Publicado no commit 324ec73. Modelos e classificações inativas validados em réplica local. |
-| FLX-09 | Beta publicado | Equipe do Fluxo | Todas as contas autenticadas | Após os primeiros comentários | Extrato → Importar CSV. Reenvio em duas abas, vínculos e reversão validados na réplica local. |
+| FLX-09 | Beta publicado | Equipe do Fluxo | Todas as contas autenticadas | Após os primeiros comentários | Extrato → Importar CSV. Reenvio em duas abas, vínculos e reversão validados na réplica local. Teste autenticado em produção pendente. |
+| FLX-10 | Em revisão local | Equipe do Fluxo | Todas as contas autenticadas | Antes da publicação | Réplica com dados fictícios. Prioridade, aceite por linha, mudança de regra durante a revisão e isolamento testados. Publicação e teste autenticado em produção pendentes. |
 
 Na próxima revisão, incluir uma linha para cada item que sair do backlog. A ordem é uma proposta de prioridade, sem compromisso de calendário.

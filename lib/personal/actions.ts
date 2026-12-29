@@ -1,10 +1,11 @@
 "use server";
 
+import { suggestClassification, ruleInput, ruleReference, ruleState } from "./classification";
 import { revalidatePath } from "next/cache";
 import { releasedFeature } from "@/lib/beta/model";
 import { requireCurrentUser } from "@/lib/auth/session";
 import { formInput, validateForm, type FieldErrors, type FormResult } from "@/lib/forms";
-import { backgroundBucket } from "./data";
+import { backgroundBucket, readPreparedRules } from "./data";
 import {
   appearanceInput, categoryInput, confirmationInput, entryInput, entryTypeInput, financialMonthInput, identifier, seriesDetailsInput,
   seriesScopeInput, templateInput, templateReference,
@@ -24,6 +25,46 @@ function saved(message: string): Result {
   revalidatePath("/configuracoes");
   revalidatePath("/lancamentos/novo");
   return { ok: true, message };
+}
+
+export async function saveClassificationRule(form: FormData): Promise<Result> {
+  const { user, supabase } = await requireCurrentUser();
+  const parsed = validateForm(ruleInput, formInput(form));
+  if (!parsed.success) return fail(parsed.message, parsed.fieldErrors);
+  const { owner, id, ...values } = parsed.data;
+  if (owner !== user.id || !releasedFeature("FLX-10")) return fail("Atualize a página e confira a conta atual.");
+  const table = supabase.from("personal_classification_rules");
+  const write = id ? table.update(values).eq("user_id", user.id).eq("id", id)
+    : table.insert({ ...values, user_id: user.id });
+  const { data, error } = await write.select("id").maybeSingle();
+  if (error?.code === "23505") {
+    const message = "Esta prioridade já está em uso. Escolha outro número.";
+    return fail(message, { priority: [message] });
+  }
+  if (error?.code === "23503") return fail("Escolha uma categoria e um tipo ativos e compatíveis com a natureza.");
+  if (error || !data) return fail("Não foi possível salvar a regra. Atualize a página e tente de novo.");
+  return saved(id ? "Regra atualizada." : "Regra criada.");
+}
+
+export async function setRuleStatus(form: FormData): Promise<Result> {
+  const { user, supabase } = await requireCurrentUser();
+  const parsed = ruleState.safeParse(formInput(form));
+  if (!releasedFeature("FLX-10") || !parsed.success || parsed.data.owner !== user.id) return fail("Atualize a página e confira a conta atual.");
+  const active = parsed.data.active === "true";
+  const { data, error } = await supabase.from("personal_classification_rules").update({ active })
+    .eq("user_id", user.id).eq("id", parsed.data.id).select("id").maybeSingle();
+  if (error || !data) return fail("Não foi possível alterar a regra. Atualize a página.");
+  return saved(active ? "Regra reativada." : "Regra pausada.");
+}
+
+export async function deleteClassificationRule(form: FormData): Promise<Result> {
+  const { user, supabase } = await requireCurrentUser();
+  const parsed = ruleReference.safeParse(formInput(form));
+  if (!releasedFeature("FLX-10") || !parsed.success || parsed.data.owner !== user.id) return fail("Atualize a página e confira a conta atual.");
+  const { data, error } = await supabase.from("personal_classification_rules").delete()
+    .eq("user_id", user.id).eq("id", parsed.data.id).select("id").maybeSingle();
+  if (error || !data) return fail("Não foi possível excluir a regra. Atualize a página.");
+  return saved("Regra excluída. Seus lançamentos foram preservados.");
 }
 
 export async function setConfirmation(input: unknown): Promise<Result> {
@@ -94,6 +135,19 @@ export async function saveEntry(form: FormData) {
   if (!result.success) return fail(result.message, result.fieldErrors);
   const id = form.get("id");
   if (id === null) {
+    if (form.has("rule_id")) {
+      const reference = ruleReference.safeParse({ id: form.get("rule_id"), owner: form.get("rule_owner") });
+      if (!releasedFeature("FLX-10") || !reference.success || reference.data.owner !== user.id || owner !== null) {
+        return fail("Atualize a página e confira a conta e a regra.");
+      }
+      const { description, direction, category_id, entry_type_id } = result.data;
+      const winner = suggestClassification(await readPreparedRules({ user, supabase }), description, direction);
+      if (winner?.id !== reference.data.id ||
+          (form.has("suggested_type") && winner.entry_type_id !== entry_type_id) ||
+          (form.has("suggested_category") && winner.category_id !== category_id)) {
+        return fail("A regra mudou. Atualize a página e confira a classificação.");
+      }
+    }
     const submission = identifier.safeParse(form.get("submission_id"));
     if (!submission.success) return fail("Não foi possível identificar este envio. Tente novamente.");
     const { error } = await supabase.from("personal_entries")

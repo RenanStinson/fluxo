@@ -1,5 +1,6 @@
 import "server-only";
 
+import { prepareRules, type ClassificationRule } from "./classification";
 import { cache } from "react";
 import { requireCurrentUser } from "@/lib/auth/session";
 import type { Appearance, Category, Entry, EntryTemplate, EntryType, SeriesAdjustment } from "./model";
@@ -39,6 +40,25 @@ async function readPersonalItems<Item>({ supabase, user }: WorkspaceContext,
       ? "Não foi possível carregar os modelos de lançamento." : "Não foi possível carregar categorias ou tipos.");
     items.push(...data);
     if (data.length < 100) return items;
+  }
+}
+
+export async function readPreparedRules(workspace: WorkspaceContext) {
+  const [rules, categories, types] = await Promise.all([
+    readRules(workspace), readCategories(workspace), readEntryTypes(workspace),
+  ]);
+  return prepareRules(rules, categories, types);
+}
+
+export async function readRules({ supabase, user }: WorkspaceContext) {
+  const rules: ClassificationRule[] = [];
+  for (let offset = 0; ; offset += 100) {
+    const { data, error } = await supabase.from("personal_classification_rules")
+      .select("id, pattern, direction, priority, active, category_id, entry_type_id")
+      .eq("user_id", user.id).order("priority").range(offset, offset + 99).returns<ClassificationRule[]>();
+    if (error) throw new Error("Não foi possível consultar as regras de classificação.");
+    rules.push(...data);
+    if (data.length < 100) return rules;
   }
 }
 
