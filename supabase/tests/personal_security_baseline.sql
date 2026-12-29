@@ -18,6 +18,8 @@ begin
   for item in
     select c.relname from pg_class c
     where c.relnamespace = 'public'::regnamespace and c.relkind in ('r', 'p')
+      -- Shared release flags have no owner. Check their policy independently below.
+      and c.relname <> 'beta_features'
       and not exists (
         select 1 from pg_policies p
         where p.schemaname = 'public' and p.tablename = c.relname and p.policyname = 'owner_access'
@@ -27,6 +29,16 @@ begin
   loop
     failures := failures || ('tabela sem a política do dono: ' || item);
   end loop;
+
+  if not exists (
+    select 1 from pg_policies where schemaname = 'public' and tablename = 'beta_features'
+      and policyname = 'active_features' and cmd = 'SELECT' and roles = array['authenticated']::name[]
+  ) or exists (
+    select 1 from information_schema.role_table_grants where table_schema = 'public'
+      and table_name = 'beta_features' and grantee = 'authenticated' and privilege_type <> 'SELECT'
+  ) then
+    failures := failures || 'permissões incorretas para recursos em teste'::text;
+  end if;
 
   for item in
     select table_name || ' ' || privilege_type from information_schema.role_table_grants

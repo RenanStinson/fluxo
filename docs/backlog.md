@@ -30,56 +30,41 @@ O Fluxo já calcula o mês seguinte, mostra gráficos históricos de 6 ou 12 mes
 | ID | Prioridade e porte | Entrega e critério de aceite |
 | --- | --- | --- |
 | FLX-00 | P0 · P | **Selo Beta.** Reutilizar o `Badge` do shadcn/ui em `components/ui/badge.tsx` com um estado central por recurso. Um teste deve mostrar o selo em todos os pontos de acesso e no destino de um recurso em Beta, e ocultá-lo para um recurso estável. |
-| FLX-01 | P0 · M | **Acesso e comentários.** Liberar cada piloto para contas de teste escolhidas. Permitir enviar um comentário vinculado ao ID do recurso, com prévia e cancelamento. Testar o bloqueio por URL e ação direta com uma segunda conta sem acesso. A desativação do piloto deve preservar os registros. |
+| FLX-01 | P0 · M | **Acesso e comentários.** Liberar cada Beta ativo para todas as contas autenticadas, atuais e futuras. Permitir comentar com prévia e cancelamento. Testar a privacidade do histórico e o bloqueio de visitantes. A desativação do piloto deve preservar os registros. |
 
 ### Regra obrigatória para todas as entregas futuras
 
 1. **Backlog → Em desenvolvimento → Beta → Estável.** Um recurso também pode ser **Suspenso**. O planejamento sozinho não exibe selo. Toda novidade deste backlog começa em **Beta** na primeira liberação aos usuários, inclusive integrações e serviços opcionais.
 2. Mostrar o texto **Beta** junto ao nome no menu, atalho, cartão ou botão que abre a novidade e no título da tela, painel ou diálogo de destino. Quando a novidade for uma ação dentro de uma tela estável, marcar somente essa ação e sua interface. Exemplo: **Simular compra** `Beta` dentro do Dashboard.
-3. Explicar no primeiro uso que o recurso está em teste, quais são as limitações conhecidas e como enviar comentários. No celular e no computador, o selo fica legível nos temas claro e escuro, com texto acessível ao leitor de tela. O estado deve ser compreensível sem depender de cor ou de passar o mouse.
-4. Controlar acesso no servidor por recurso e por conta quando houver piloto restrito. Uma funcionalidade suspensa deixa de aceitar operações novas. Preservar leitura e recuperação dos dados já salvos por um caminho seguro. Testar a suspensão antes da abertura do piloto.
+3. Integrar novidades ao fluxo normal de todas as contas. O selo Beta é a única distinção visual. Oferecer comentários no próprio contexto do recurso. No celular e no computador, o selo fica legível nos temas claro e escuro, com texto acessível ao leitor de tela. O estado deve ser compreensível sem depender de cor ou de passar o mouse.
+4. Controlar acesso no servidor por recurso para todas as contas autenticadas. Uma funcionalidade suspensa deixa de aceitar operações novas. Preservar leitura e recuperação dos dados já salvos por um caminho seguro. Testar a suspensão antes da abertura do piloto.
 5. Na revisão, registrar o ID, o estado, os locais em que o selo aparece, o público, o responsável e a data de reavaliação. Proposta para sair do Beta: duas semanas de uso, cinco participantes que concluíram a tarefa, testes de aceite e regressão aprovados, zero falhas abertas de isolamento, perda, duplicação ou cálculo incorreto e aprovação explícita do responsável pelo produto. Ao promover, remover o selo em todos os pontos pelo mesmo estado central. O tempo decorrido sozinho não promove o recurso.
 
 ### Aceite técnico do FLX-00
 
 O objetivo é identificar cada funcionalidade em teste de maneira consistente. O ID do backlog é a chave do estado de lançamento. Cada acesso e seu destino usam o mesmo ID. Um item em **Backlog**, **Em desenvolvimento**, **Suspenso** ou **Estável** fica sem selo. Um recurso desconhecido deve ser rejeitado na tipagem. A ausência de um ID em um acesso existente mantém sua apresentação atual.
 
-Verificar com um recurso de teste no menu, em um atalho, cartão, botão e título. Ao mudar somente o estado de Beta para Estável, todos os selos devem desaparecer. Trocar o tema e reduzir a largura da tela devem manter a leitura do texto e o foco do controle que contém o selo. O selo é informativo. A liberação por conta e o recebimento de comentários pertencem ao FLX-01.
+Verificar com um recurso de teste no menu, em um atalho, cartão, botão e título. Ao mudar somente o estado de Beta para Estável, todos os selos devem desaparecer. Trocar o tema e reduzir a largura da tela devem manter a leitura do texto e o foco do controle que contém o selo. O selo é informativo. A liberação por recurso e o recebimento de comentários pertencem ao FLX-01.
 
 **Como integrar:** cadastre o ID em `lib/feature-releases.ts`. Mantenha o estado em `backlog` ou `development` até o piloto. Na primeira liberação, mude-o para `beta`. Para um destino do menu pessoal, informe `feature` em `destinations` para marcar tanto o menu superior quanto o inferior e o título comum. Em atalhos, ações e títulos próprios, coloque `<FeatureBadge feature="FLX-04" />` ao lado do nome, substituindo o ID pelo do recurso. Se o controle tiver `aria-label` próprio, inclua a condição Beta no nome acessível usando `featureStage`. Para promover o item após aprovação, altere o estado para `stable`. Para suspender, use `suspended` e aplique o bloqueio previsto no FLX-01.
 
 ### Aceite técnico do FLX-01
 
-**Objetivo:** abrir o primeiro piloto de comentários apenas para participantes convidados. A lista inicia vazia. Um operador autorizado concede ou suspende um convite por conta e recurso no banco. O servidor obtém a identidade da sessão, verifica o estágio e consulta o convite ao abrir a página e ao enviar. O selo identifica o acesso em Configurações e o título do piloto.
+**Objetivo:** toda conta autenticada, atual ou futura, pode testar cada Beta ativo e comentar sem cadastro individual. A sessão determina o autor e o espaço financeiro consultado.
 
-**Aceite:** a pessoa convidada lê as limitações, digita de 1 a 500 caracteres, confere o texto, cancela sem enviar ou confirma uma vez e encontra o comentário no próprio histórico. Outro usuário não pode entrar pela URL, forjar o envio ou ler esse comentário. Um piloto suspenso bloqueia envios até em telas já abertas e preserva a consulta privada aos comentários anteriores.
+**Aceite:** duas contas distintas abrem FLX-01 e FLX-02 e podem comentar em ambos. Cada pessoa pode revisar, cancelar ou confirmar o envio e consultar seus 20 comentários mais recentes em Configurações, inclusive após suspensão. Somente a própria conta e a equipe autorizada podem consultar o texto. Preservar os comentários existentes e o isolamento financeiro.
 
-**Falhas:** negar acesso por padrão a IDs desconhecidos ou sem convite. Texto vazio, só com espaços ou longo demais recebe orientação junto ao campo. Se a gravação falhar, preservar o rascunho para correção. Comentários são texto livre e não incluem anexos nem dados financeiros automáticos.
+**Falhas:** bloquear visitantes, recursos desconhecidos ou suspensos, autoria forjada e alterações da lista de recursos pelo participante. Ao suspender, barrar novos envios inclusive por API direta. Orientar junto ao campo sobre textos vazios, só com espaços ou acima de 500 caracteres. Preservar o rascunho se a gravação falhar.
 
-#### Operação do piloto
+#### Operação dos Betas
 
-O piloto inicial é o próprio envio de comentários (`FLX-01`). A seção **Recursos em teste** em **Configurações** oferece o acesso com selo Beta. A página `/configuracoes/beta/FLX-01` valida o convite no servidor. O histórico em Configurações mostra os últimos 20 comentários da conta, inclusive após a suspensão. A equipe autorizada consulta os comentários no banco pelo ID do recurso. Não há caixa de respostas ou anexos neste piloto.
+Aplicar a migração `20261229120000_beta_all_accounts` antes de publicar a aplicação. Remover a tabela de convites após transferir as referências dos comentários para o autor e o recurso. A tabela `beta_features` registra uma linha por recurso. O Dashboard abre **Compromissos futuros** em `/dashboard/compromissos`. Em **Configurações → Comentários**, enviar uma sugestão geral e consultar o histórico. A previsão também recebe comentários diretamente. A equipe autorizada consulta os comentários pelo ID do recurso no banco.
 
-Após a aprovação, aplique primeiro a migração `20261228150000_beta_access_feedback` pelo fluxo **Migrações do banco**. A lista de participantes começa vazia. Um operador autorizado deve conferir o UUID da conta de teste em **Supabase → Authentication → Users**. No editor SQL administrativo, substitua o marcador pelo UUID escolhido e execute somente a operação desejada.
-
-Conceder ou reativar um convite:
+Para incluir um Beta, registrar ID e título em `lib/beta/model.ts`, configurar o estágio `beta` em `lib/feature-releases.ts` e inserir o ID ativo em `public.beta_features` por migração. O estágio `beta` ou `stable` libera o fluxo normal. Somente `beta` exibe o selo. Validar o recurso e a sessão ao enviar comentários. Para suspender, bloquear os novos comentários no banco antes de publicar o estágio `suspended`. Para retomar, restaurar o estágio `beta` e ativar a mesma linha.
 
 ```sql
-insert into public.personal_beta_access (user_id, feature_id, active)
-values ('<UUID da conta convidada>', 'FLX-01', true)
-on conflict (user_id, feature_id) do update set active = true;
+update public.beta_features set active = false where feature_id = 'FLX-02';
 ```
-
-Suspender o envio de uma conta, mantendo os registros:
-
-```sql
-update public.personal_beta_access set active = false
-where user_id = '<UUID da conta convidada>' and feature_id = 'FLX-01';
-```
-
-Para suspender o piloto inteiro, desative primeiro todos os convites daquele recurso no banco (`update public.personal_beta_access set active = false where feature_id = 'FLX-01';`). Isso interrompe também as inserções diretas na API de dados. Em seguida, altere o estágio central para `suspended`. Mantenha as linhas de convite para conservar o histórico. Uma retomada exige o estágio `beta` e a reativação individual dos participantes escolhidos.
-
-Na inclusão dos próximos pilotos, registre o ID e o título em `lib/beta/model.ts`, use o mesmo ID nos acessos e no destino e verifique `authorizedPilot` em cada entrada de servidor. Proteja as gravações do domínio correspondente no banco. As políticas desta entrega cobrem convites e comentários.
 
 ## Etapa 1 — Antecipar os próximos meses
 
@@ -90,6 +75,15 @@ Na inclusão dos próximos pilotos, registre o ID e o título em `lib/beta/model
 | FLX-02 | P0 · M | **Compromissos futuros.** Listar por mês as despesas recorrentes e parceladas dos próximos 3, 6 ou 12 meses. Abrir a ocorrência correta no Extrato. Mostrar a posição e o mês da última parcela, respeitando exclusões, encerramentos e alterações pontuais. |
 | FLX-03 | P0 · M | **Projeção mensal.** Usar o cálculo de FLX-02 com receitas e despesas para destacar o primeiro mês com resultado negativo. Exibir as movimentações que explicam o resultado. Com zero receitas cadastradas, mostrar o valor previsto e a ausência de receitas. Respeitar **Ocultar valores**. |
 | FLX-04 | P0 · M | **Simular compra.** Sobre FLX-03, comparar o cenário atual com uma despesa única ou parcelada. Mostrar as diferenças no saldo de cada mês. Cancelar descarta o cenário. Confirmar abre **Novo lançamento** preenchido para revisão. Só o envio final grava a compra, uma única vez. |
+
+### Aceite técnico do FLX-02
+
+O piloto **Compromissos futuros** reúne despesas recorrentes e parcelas por competência. A consulta começa no mês seguinte ao atual em São Paulo. Ela abre em três meses e permite escolher seis ou doze. Um prazo ausente, repetido ou inválido volta para três. O último mês permitido é dezembro de 9999.
+
+- No Dashboard, toda conta autenticada abre **Compromissos futuros** diretamente. Validar a sessão e o estágio no servidor, inclusive ao trocar o período. Bloquear visitantes e recursos suspensos. Mostrar o selo Beta no acesso e no título e oferecer comentários vinculados ao FLX-02.
+- Aplicar as regras do Extrato a cada competência. Ignorar receitas e despesas únicas. Mostrar cada mês uma vez, inclusive sem compromissos, com o total em centavos. O resultado reúne somente compromissos cadastrados. A opção **Ocultar valores** do Dashboard também oculta esses totais e os valores individuais.
+- Em compras parceladas, exibir o número da parcela, a quantidade do plano e a competência da última parcela mantida, mesmo que seja posterior à janela em consulta. Parcelas removidas mantêm a numeração das demais. O link de cada linha abre os detalhes da ocorrência pelo ID da série e mês. Se ela já tiver sido excluída, avisar no Extrato e manter a consulta do mês.
+- A consulta é somente leitura. Em erro ao buscar movimentações, exibir a recuperação de erro do espaço pessoal. Nenhuma projeção cria lançamentos ou altera o histórico.
 
 **Caso de referência:** uma compra de R$ 1.200,03 em quatro parcelas iniciada em novembro reduz os resultados de novembro, dezembro e janeiro em R$ 300,00 cada e o de fevereiro em R$ 300,03. Março mantém o resultado anterior. Conferir também uma recorrência encerrada e uma parcela excluída.
 
@@ -132,13 +126,14 @@ O controle de limites financeiros continua fora do plano. O lançamento manual p
 ## Rotina de entrega e acompanhamento
 
 - Antes de desenvolver, registrar o objetivo, os estados vazios, os erros e os critérios de aceite do item. Reaproveitar as regras de competência, projeção e centavos de `lib/personal`. Mudanças de dados seguem Prisma, migrações versionadas e RLS. Validar os formulários com o mesmo esquema Zod no cliente e no servidor.
-- Para cada Beta, registrar o número de convidados, os que concluíram a tarefa, os problemas encontrados e a ação seguinte. Coletar somente o necessário, sem incluir valores, descrições, fotos, extratos ou credenciais nas métricas. Comparar com a execução manual quando existir uma tarefa equivalente.
+- Para cada Beta, registrar o número de participantes, os que concluíram a tarefa, os problemas encontrados e a ação seguinte. Coletar somente o necessário, sem incluir valores, descrições, fotos, extratos ou credenciais nas métricas. Comparar com a execução manual quando existir uma tarefa equivalente.
 - Testar teclado, foco, leitores de tela, celular e desktop. Verificar acesso direto com duas contas, falhas no meio da operação e repetição dos envios. Bloquear a liberação se houver vazamento de dados ou alteração financeira indevida.
 - Atualizar a ficha abaixo a cada revisão. A mudança de estado do item, a publicação e a retirada do selo exigem aprovação conforme as [regras do projeto](../AGENTS.md).
 
 | Item | Estado | Responsável | Público | Próxima revisão | Evidências e decisão |
 | --- | --- | --- | --- | --- | --- |
 | FLX-00 | Em desenvolvimento | Equipe do Fluxo | Teste local | Antes do primeiro piloto | Teste de renderização em `tests/feature-badge.test.mjs` e prévia local em telas de 320 e 1366 px, nos dois temas. Aguardando revisão. |
-| FLX-01 | Em desenvolvimento | Equipe do Fluxo | Somente convidados | Antes de FLX-02 | Testes de acesso, validação, envio, isolamento e suspensão em réplica local. Aguardando revisão e escolha das contas. |
+| FLX-01 | Abertura em revisão | Equipe do Fluxo | Todas as contas autenticadas | Após a publicação | Comentários em Configurações e nas funções, com histórico privado por conta. Testar com duas contas, acesso anônimo e suspensão em réplica local. |
+| FLX-02 | Em desenvolvimento local | Equipe do Fluxo | Todas as contas autenticadas | Após a publicação | Selo no Dashboard e no título. Conferir projeções, isolamento e comentários. Aguardando aprovação para publicar o Beta. |
 
 Na próxima revisão, incluir uma linha para cada item que sair do backlog. A ordem é uma proposta de prioridade, sem compromisso de calendário.

@@ -12,6 +12,12 @@ const nextConfig: NextConfig = {
   outputFileTracingIncludes: {
     "/*": ["./prisma/certs/supabase-ca.crt"],
   },
+  async redirects() {
+    return [
+      { source: "/configuracoes/beta/FLX-01", destination: "/configuracoes#comentarios", permanent: true },
+      { source: "/configuracoes/beta/FLX-02", destination: "/dashboard/compromissos", permanent: true },
+    ];
+  },
   async headers() {
     return [{
       source: "/:path*",

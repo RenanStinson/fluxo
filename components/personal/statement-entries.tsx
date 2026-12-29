@@ -97,7 +97,8 @@ function SeriesMutationForm({ series, occurrence, month, categories, types, edit
   </ActionForm>;
 }
 
-function EntryManagement({ series, occurrence, categories, types, onSaved }: Classifications & {
+function EntryManagement({ series, occurrence, categories, types, onSaved, selected }: Classifications & {
+  selected: boolean;
   series: Entry;
   occurrence: Occurrence;
   onSaved: (message: string) => void;
@@ -119,9 +120,9 @@ function EntryManagement({ series, occurrence, categories, types, onSaved }: Cla
     onSaved(message);
   }
 
-  return <Collapsible className="group max-w-md">
+  return <Collapsible defaultOpen={selected} className="group max-w-md">
     <CollapsibleTrigger asChild>
-      <Button id={prefix} type="button" variant="outline" size="sm" className="min-h-9"
+      <Button id={prefix} autoFocus={selected} type="button" variant="outline" size="sm" className="min-h-9 scroll-mt-36"
         aria-label={`Ver detalhes de ${occurrence.description} em ${competence}`}>
         Ver detalhes <ChevronDown aria-hidden="true" className="transition-transform group-data-[state=open]:rotate-180" />
       </Button>
@@ -163,7 +164,8 @@ function EntryManagement({ series, occurrence, categories, types, onSaved }: Cla
   </Collapsible>;
 }
 
-export function StatementEntries({ occurrences, series, categories, types, emptyMessage }: Classifications & {
+export function StatementEntries({ occurrences, series, categories, types, emptyMessage, focusId }: Classifications & {
+  focusId?: string;
   occurrences: Occurrence[];
   series: Entry[];
   emptyMessage: string;
@@ -181,7 +183,7 @@ export function StatementEntries({ occurrences, series, categories, types, empty
     </div>
     <PeriodEntries entries={occurrences} categories={categories} types={types} showCompetence emptyMessage={emptyMessage} controls={(occurrence) => {
       const entry = records.get(occurrence.id);
-      return entry && <EntryManagement series={entry} occurrence={occurrence}
+      return entry && <EntryManagement series={entry} occurrence={occurrence} selected={focusId === occurrence.id}
         categories={categories} types={types} onSaved={(message) => setNotice({ message })} />;
     }} />
   </>;

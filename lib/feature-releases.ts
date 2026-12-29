@@ -4,7 +4,7 @@ type ReleaseStage = "backlog" | "development" | "beta" | "stable" | "suspended";
 export const featureReleases = {
   "FLX-00": "development",
   "FLX-01": "beta",
-  "FLX-02": "backlog",
+  "FLX-02": "beta",
   "FLX-03": "backlog",
   "FLX-04": "backlog",
   "FLX-05": "backlog",

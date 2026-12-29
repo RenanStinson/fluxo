@@ -1,7 +1,7 @@
-import Link from "next/link";
 import { redirect } from "next/navigation";
 import { UserRound } from "lucide-react";
 import { Alert, AlertDescription } from "@/components/ui/alert";
+import { BetaCommentForm } from "@/components/personal/beta-comment-form";
 import { FeatureBadge } from "@/components/feature-badge";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
@@ -14,7 +14,8 @@ import { PageReveal } from "@/components/personal/page-content";
 import { PendingButton } from "@/components/personal/pending-button";
 import { readAccountProfile } from "@/lib/auth/profile";
 import { requireCurrentUser } from "@/lib/auth/session";
-import { readPilotSettings } from "@/lib/beta/data";
+import { readCommentHistory } from "@/lib/beta/data";
+import { featureTitle, releasedFeature } from "@/lib/beta/model";
 import { personalWorkspace, readCategories, readEntryTypes } from "@/lib/personal/data";
 
 const sections = [
@@ -35,9 +36,10 @@ async function signOut() {
 
 export default async function SettingsPage({ searchParams }: PageProps<"/configuracoes">) {
   const workspace = await personalWorkspace();
-  const [categories, types, params, beta] = await Promise.all([
-    readCategories(workspace), readEntryTypes(workspace), searchParams, readPilotSettings(workspace),
+  const [categories, types, params, history] = await Promise.all([
+    readCategories(workspace), readEntryTypes(workspace), searchParams, readCommentHistory(workspace),
   ]);
+  const feedback = releasedFeature("FLX-01");
   const profile = readAccountProfile(workspace.user);
   return <PageReveal>
     <nav aria-label="Seções de configurações" className="flex flex-wrap gap-2">
@@ -72,24 +74,22 @@ export default async function SettingsPage({ searchParams }: PageProps<"/configu
       </Card>
       <CategorySettings categories={categories} />
       <EntryTypeSettings types={types} />
-      {beta && <Card id="pilotos" className="scroll-mt-4 lg:col-span-2">
-        <CardHeader><h2 className="text-lg font-semibold">Recursos em teste</h2></CardHeader>
+      {(feedback || history.historyError || history.comments.length > 0) && <Card id="comentarios" className="scroll-mt-4 lg:col-span-2">
+        <CardHeader><h2 className="text-lg font-semibold">
+          {feedback ? <>{feedback.title} <FeatureBadge feature={feedback.id} /></> : "Meus comentários"}
+        </h2></CardHeader>
         <CardContent className="flex flex-col items-start gap-4">
-          {beta.pilots.map((pilot) => <Button key={pilot.id} asChild variant="outline" className="h-auto max-w-full whitespace-normal">
-            <Link href={`/configuracoes/beta/${pilot.id}`} prefetch={false}>
-              {pilot.title} <FeatureBadge feature={pilot.id} />
-            </Link>
-          </Button>)}
-          {beta.historyError && <Alert variant="destructive"><AlertDescription>
+          {feedback && <div className="w-full max-w-2xl"><BetaCommentForm feature={feedback.id} /></div>}
+          {history.historyError && <Alert variant="destructive"><AlertDescription>
             Não foi possível carregar seus comentários. Atualize a página para tentar de novo.
           </AlertDescription></Alert>}
-          {!!beta.comments?.length && <details className="w-full">
+          {history.comments.length > 0 && <details className="w-full">
             <summary className="cursor-pointer rounded-sm font-medium focus-visible:outline-2 focus-visible:outline-ring">
               Meus últimos comentários
             </summary>
             <ul className="divide-y">
-              {beta.comments.map((comment) => <li key={comment.id} className="flex flex-col gap-1 py-3">
-                <p className="text-sm text-muted-foreground">{comment.feature_id} · <time dateTime={comment.created_at}>
+              {history.comments.map((comment) => <li key={comment.id} className="flex flex-col gap-1 py-3">
+                <p className="text-sm text-muted-foreground">{featureTitle(comment.feature_id) ?? comment.feature_id} · <time dateTime={comment.created_at}>
                   {new Date(comment.created_at).toLocaleString("pt-BR", { timeZone: "America/Sao_Paulo", dateStyle: "short", timeStyle: "short" })}
                 </time></p>
                 <p className="whitespace-pre-wrap wrap-anywhere">{comment.body}</p>

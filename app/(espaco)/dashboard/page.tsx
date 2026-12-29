@@ -1,4 +1,7 @@
-import { Eye, EyeOff } from "lucide-react";
+import Link from "next/link";
+import { CalendarDays, Eye, EyeOff } from "lucide-react";
+import { FeatureBadge } from "@/components/feature-badge";
+import { Button } from "@/components/ui/button";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardAction, CardContent, CardDescription, CardHeader } from "@/components/ui/card";
@@ -12,6 +15,7 @@ import { PageReveal } from "@/components/personal/page-content";
 import { PendingButton } from "@/components/personal/pending-button";
 import { MonthSwitcher } from "@/components/personal/period-navigation";
 import { readAccountProfile } from "@/lib/auth/profile";
+import { releasedFeature } from "@/lib/beta/model";
 import { dashboardValuesHidden, setDashboardValuesHidden } from "@/lib/personal/dashboard-visibility";
 import { personalWorkspace, readFinancialData } from "@/lib/personal/data";
 import {
@@ -38,6 +42,7 @@ export default async function DashboardPage({ searchParams }: PageProps<"/dashbo
   const statement = `/extrato?mes=${month}`;
   const competence = formatCompetence(month);
   const toggleHidden = setDashboardValuesHidden.bind(null, !hidden);
+  const commitments = releasedFeature("FLX-02");
 
   return <PageReveal>
     <div className="xl:grid xl:grid-cols-[3rem_minmax(0,1fr)] xl:gap-6">
@@ -78,6 +83,14 @@ export default async function DashboardPage({ searchParams }: PageProps<"/dashbo
             previous={balance} previousMonth={month} href={`/dashboard?mes=${nextMonth}`}
             linkLabel={`Abrir o resumo de ${formatCompetence(nextMonth)}`} hidden={hidden} />
         </div>
+
+        {commitments && <div className="flex justify-end">
+          <Button asChild variant="outline" className="h-11 w-full bg-card/90 sm:w-auto">
+            <Link href="/dashboard/compromissos" prefetch={false}>
+              <CalendarDays aria-hidden="true" />{commitments.title} <FeatureBadge feature={commitments.id} />
+            </Link>
+          </Button>
+        </div>}
 
         <div className="grid grid-cols-1 gap-4 lg:grid-cols-[minmax(0,1.35fr)_minmax(0,1fr)]">
           <Card id="fluxo" className={`${dashboardCard} scroll-mt-6`} role="region" aria-labelledby="fluxo-titulo">

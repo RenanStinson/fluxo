@@ -3,19 +3,35 @@ select '1..1';
 
 insert into auth.users (id)
 values ('bc000000-0000-4000-8000-000000000001'), ('bc000000-0000-4000-8000-000000000002');
-insert into public.personal_beta_access (user_id, feature_id, active)
-values ('bc000000-0000-4000-8000-000000000001', 'FLX-01', true),
-       ('bc000000-0000-4000-8000-000000000001', 'FLX-02', false);
+set local role anon;
+do $$
+begin
+  begin
+    insert into public.personal_beta_comments (feature_id, body) values ('FLX-01', 'Visitante');
+    raise exception 'Visitante comentou';
+  exception when insufficient_privilege then null;
+  end;
+  begin
+    perform * from public.beta_features;
+    raise exception 'Visitante viu os testes';
+  exception when insufficient_privilege then null;
+  end;
+end;
+$$;
 
 set local role authenticated;
 set local request.jwt.claim.sub = 'bc000000-0000-4000-8000-000000000001';
 insert into public.personal_beta_comments (feature_id, body) values ('FLX-01', 'Comentário de A');
 
+insert into public.personal_beta_comments (feature_id, body) values ('FLX-02', 'Previsão de A');
 do $$
 begin
+  if (select count(*) from public.beta_features where feature_id in ('FLX-01','FLX-02')) <> 2 then
+    raise exception 'A não recebeu ambos os testes';
+  end if;
   begin
-    insert into public.personal_beta_comments (feature_id, body) values ('FLX-02', 'Outro recurso');
-    raise exception 'Acesso concedido a um piloto inativo';
+    insert into public.personal_beta_comments (feature_id, body) values ('FLX-99', 'Outro recurso');
+    raise exception 'Recurso desconhecido aceito';
   exception when insufficient_privilege then null;
   end;
   begin
@@ -40,24 +56,21 @@ $$;
 set local request.jwt.claim.sub = 'bc000000-0000-4000-8000-000000000002';
 do $$
 begin
-  if exists (select 1 from public.personal_beta_access) or exists (select 1 from public.personal_beta_comments) then
-    raise exception 'B viu convites ou comentários de A';
+  if exists (select 1 from public.personal_beta_comments) then
+    raise exception 'B viu comentários de A';
   end if;
   begin
-    insert into public.personal_beta_access (feature_id, active) values ('FLX-01', true);
-    raise exception 'B concedeu acesso a si mesmo';
-  exception when insufficient_privilege then null;
-  end;
-  begin
-    insert into public.personal_beta_comments (feature_id, body) values ('FLX-01', 'Ação direta');
-    raise exception 'B comentou sem convite';
+    update public.beta_features set active = false;
+    raise exception 'B alterou a lista de recursos';
   exception when insufficient_privilege then null;
   end;
 end;
 $$;
+insert into public.personal_beta_comments (feature_id, body)
+  values ('FLX-01', 'Comentário de B'), ('FLX-02', 'Previsão de B');
 
 reset role;
-update public.personal_beta_access set active = false where feature_id = 'FLX-01' and user_id = 'bc000000-0000-4000-8000-000000000001';
+update public.beta_features set active = false where feature_id = 'FLX-01';
 set local role authenticated;
 set local request.jwt.claim.sub = 'bc000000-0000-4000-8000-000000000001';
 do $$
@@ -67,15 +80,17 @@ begin
     raise exception 'A enviou após a suspensão';
   exception when insufficient_privilege then null;
   end;
-  begin
-    update public.personal_beta_access set active = true;
-    raise exception 'A reativou o próprio convite';
-  exception when insufficient_privilege then null;
-  end;
+  if exists (select 1 from public.beta_features where feature_id = 'FLX-01') then
+    raise exception 'Recurso suspenso visível';
+  end if;
+  insert into public.personal_beta_comments (feature_id, body) values ('FLX-02', 'Outro Beta continua ativo');
+  if (select count(*) from public.personal_beta_comments) <> 3 then
+    raise exception 'Histórico de A incorreto ou misturado ao de B';
+  end if;
   if (select count(*) from public.personal_beta_comments where feature_id = 'FLX-01' and body = 'Comentário de A') <> 1 then
     raise exception 'Histórico indisponível após suspensão';
   end if;
 end;
 $$;
-select 'ok 1 - acesso por convite, isolamento de comentários e suspensão';
+select 'ok 1 - acesso para todas as contas, isolamento de comentários e suspensão';
 rollback;

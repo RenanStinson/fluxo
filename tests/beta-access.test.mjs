@@ -1,21 +1,23 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { featureReleases } from "../lib/feature-releases.ts";
-import { activePilot, commentInput } from "../lib/beta/model.ts";
+import { releasedFeature, commentInput } from "../lib/beta/model.ts";
 
-test("only registered Beta pilots with an active invitation are eligible", (t) => {
+test("all accounts follow the same release stages and keep access after Beta", (t) => {
   const id = "FLX-01";
   const original = featureReleases[id];
   t.after(() => { featureReleases[id] = original; });
   featureReleases[id] = "beta";
-  assert.equal(activePilot(id, true)?.id, id);
-  assert.equal(activePilot(id, false), null);
-  for (const value of ["FLX-02", "FLX-99", "constructor", "__proto__", null, [id]]) {
-    assert.equal(activePilot(value, true), null);
+  assert.equal(releasedFeature(id)?.id, id);
+  assert.equal(releasedFeature("FLX-02")?.id, "FLX-02");
+  for (const value of ["FLX-03", "FLX-99", "constructor", "__proto__", null, [id]]) {
+    assert.equal(releasedFeature(value), null);
   }
-  for (const stage of ["suspended", "stable", "development", "backlog"]) {
+  featureReleases[id] = "stable";
+  assert.equal(releasedFeature(id)?.id, id);
+  for (const stage of ["suspended", "development", "backlog"]) {
     featureReleases[id] = stage;
-    assert.equal(activePilot(id, true), null);
+    assert.equal(releasedFeature(id), null);
   }
 });
 

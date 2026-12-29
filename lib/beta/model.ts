@@ -1,18 +1,25 @@
 import { z } from "zod";
 import { featureStage, type FeatureId } from "../feature-releases.ts";
 
-// Only registered pilots can receive feedback. The release stage alone never grants access.
-const pilots = {
-  "FLX-01": "Comentários sobre recursos em teste",
+const features = {
+  "FLX-01": "Enviar comentário",
+  "FLX-02": "Compromissos futuros",
 } satisfies Partial<Record<FeatureId, string>>;
 
-export const pilotInput = z.enum(Object.keys(pilots) as (keyof typeof pilots)[]);
-export type PilotId = z.infer<typeof pilotInput>;
+const featureInput = z.enum(Object.keys(features) as (keyof typeof features)[]);
+export type CommentFeature = z.infer<typeof featureInput>;
 
-export function activePilot(value: unknown, invited: boolean) {
-  const id = pilotInput.safeParse(value);
-  if (!id.success || !invited || featureStage(id.data) !== "beta") return null;
-  return { id: id.data, title: pilots[id.data] };
+export function featureTitle(value: unknown) {
+  const id = featureInput.safeParse(value);
+  return id.success ? features[id.data] : null;
+}
+
+export function releasedFeature(value: unknown) {
+  const id = featureInput.safeParse(value);
+  if (!id.success) return null;
+  const stage = featureStage(id.data);
+  if (stage !== "beta" && stage !== "stable") return null;
+  return { id: id.data, title: features[id.data] };
 }
 
 export const commentInput = z.object({

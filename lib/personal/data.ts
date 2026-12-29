@@ -49,8 +49,7 @@ export function readCategories(workspace: WorkspaceContext) {
   return readNamedItems<Category>(workspace, "personal_categories", "id, name, usage_scope, active, color, icon");
 }
 
-/** Entries that may occur in the period, with the series changes due by its last month. */
-export async function readFinancialData(workspace: WorkspaceContext, period: FinancialPeriod) {
+async function readSeries(workspace: WorkspaceContext, period: FinancialPeriod, view: "all" | "commitments") {
   const { supabase, user } = workspace;
   const month = period.to;
   const filters = entryPeriodFilters(period);
@@ -61,6 +60,7 @@ export async function readFinancialData(workspace: WorkspaceContext, period: Fin
         .select("id, created_at, description, direction, amount_cents, starts_on, ends_on, schedule, installment_count, category_id, entry_type_id")
         .eq("user_id", user.id).lte("starts_on", filters.startsBy);
       if (filters.overlaps) query = query.or(filters.overlaps);
+      if (view === "commitments") query = query.eq("direction", "expense").in("schedule", ["monthly", "installments"]);
       const { data, error } = await query.order("starts_on", { ascending: false }).order("created_at", { ascending: false }).order("id")
         .range(offset, offset + 99).returns<Entry[]>();
       if (error) throw new Error("Não foi possível carregar os lançamentos.");
@@ -71,20 +71,36 @@ export async function readFinancialData(workspace: WorkspaceContext, period: Fin
   const adjustments = async () => {
     const items: SeriesAdjustment[] = [];
     for (let offset = 0; ; offset += 100) {
-      const { data, error } = await supabase.from("personal_entry_adjustments")
+      let query = supabase.from("personal_entry_adjustments")
         .select("entry_id, applies_on, scope, deleted, description, amount_cents, category_id, entry_type_id")
-        .eq("user_id", user.id).lte("applies_on", month + "-01").order("applies_on").order("entry_id").order("scope")
+        .eq("user_id", user.id);
+      // Later removals can move the final installment even outside the selected window.
+      if (view === "commitments") {
+        query = query.eq("direction", "expense")
+          .or(`applies_on.lte.${month}-01,and(schedule.eq.installments,deleted.eq.true)`);
+      } else {
+        query = query.lte("applies_on", month + "-01");
+      }
+      const { data, error } = await query.order("applies_on").order("entry_id").order("scope")
         .range(offset, offset + 99).returns<SeriesAdjustment[]>();
       if (error) throw new Error("Não foi possível carregar as alterações das séries.");
       items.push(...data);
       if (data.length < 100) return items;
     }
   };
-  const [categories, types, records, changes] = await Promise.all([
+  const [records, changes] = await Promise.all([entries(), adjustments()]);
+  return { entries: records, adjustments: changes };
+}
+
+export function readCommitments(workspace: WorkspaceContext, period: FinancialPeriod) {
+  return readSeries(workspace, period, "commitments");
+}
+
+export async function readFinancialData(workspace: WorkspaceContext, period: FinancialPeriod) {
+  const [categories, types, series] = await Promise.all([
     readCategories(workspace),
     readEntryTypes(workspace),
-    entries(),
-    adjustments(),
+    readSeries(workspace, period, "all"),
   ]);
-  return { categories, types, entries: records, adjustments: changes };
+  return { categories, types, ...series };
 }
