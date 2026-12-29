@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { CalendarDays, Eye, EyeOff } from "lucide-react";
+import { CalendarDays, ChartNoAxesCombined, Eye, EyeOff } from "lucide-react";
 import { FeatureBadge } from "@/components/feature-badge";
 import { Button } from "@/components/ui/button";
 import { Alert, AlertDescription } from "@/components/ui/alert";
@@ -43,6 +43,7 @@ export default async function DashboardPage({ searchParams }: PageProps<"/dashbo
   const competence = formatCompetence(month);
   const toggleHidden = setDashboardValuesHidden.bind(null, !hidden);
   const commitments = releasedFeature("FLX-02");
+  const projection = releasedFeature("FLX-03");
 
   return <PageReveal>
     <div className="xl:grid xl:grid-cols-[3rem_minmax(0,1fr)] xl:gap-6">
@@ -84,12 +85,17 @@ export default async function DashboardPage({ searchParams }: PageProps<"/dashbo
             linkLabel={`Abrir o resumo de ${formatCompetence(nextMonth)}`} hidden={hidden} />
         </div>
 
-        {commitments && <div className="flex justify-end">
-          <Button asChild variant="outline" className="h-11 w-full bg-card/90 sm:w-auto">
+        {(commitments || projection) && <div className="flex flex-wrap justify-end gap-2">
+          {commitments && <Button asChild variant="outline" className="h-11 w-full bg-card/90 sm:w-auto">
             <Link href="/dashboard/compromissos" prefetch={false}>
               <CalendarDays aria-hidden="true" />{commitments.title} <FeatureBadge feature={commitments.id} />
             </Link>
-          </Button>
+          </Button>}
+          {projection && <Button asChild variant="outline" className="h-11 w-full bg-card/90 sm:w-auto">
+            <Link href="/dashboard/projecao" prefetch={false}>
+              <ChartNoAxesCombined aria-hidden="true" />{projection.title} <FeatureBadge feature={projection.id} />
+            </Link>
+          </Button>}
         </div>}
 
         <div className="grid grid-cols-1 gap-4 lg:grid-cols-[minmax(0,1.35fr)_minmax(0,1fr)]">

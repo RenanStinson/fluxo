@@ -16,6 +16,13 @@ export function commitmentWindow(today: string, requested: unknown) {
   return { horizon, months };
 }
 
+/** Each month stands on its own, exactly as in the statement. */
+export function monthlyProjection(months: string[], entries: Entry[], adjustments: SeriesAdjustment[]) {
+  const periods = months.map(month => ({ month, ...monthlySummary(entries, month, adjustments) }));
+  const firstDeficit = periods.find(period => period.balance < 0);
+  return { periods, firstDeficit };
+}
+
 function finalInstallments(entries: Entry[], adjustments: SeriesAdjustment[]) {
   const removed = new Set(adjustments.filter(change => change.deleted)
     .map(change => change.entry_id + ":" + change.applies_on.slice(0, 7)));

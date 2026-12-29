@@ -4,6 +4,7 @@ import { featureStage, type FeatureId } from "../feature-releases.ts";
 const features = {
   "FLX-01": "Enviar comentário",
   "FLX-02": "Compromissos futuros",
+  "FLX-03": "Projeção mensal",
 } satisfies Partial<Record<FeatureId, string>>;
 
 const featureInput = z.enum(Object.keys(features) as (keyof typeof features)[]);

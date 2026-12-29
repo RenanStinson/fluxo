@@ -49,7 +49,7 @@ export function readCategories(workspace: WorkspaceContext) {
   return readNamedItems<Category>(workspace, "personal_categories", "id, name, usage_scope, active, color, icon");
 }
 
-async function readSeries(workspace: WorkspaceContext, period: FinancialPeriod, view: "all" | "commitments") {
+export async function readSeries(workspace: WorkspaceContext, period: FinancialPeriod, view: "all" | "commitments") {
   const { supabase, user } = workspace;
   const month = period.to;
   const filters = entryPeriodFilters(period);

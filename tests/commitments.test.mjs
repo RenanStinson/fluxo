@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { commitmentWindow, futureCommitments } from "../lib/personal/commitments.ts";
+import { commitmentWindow, futureCommitments, monthlyProjection } from "../lib/personal/commitments.ts";
 
 const rent = {
   id: "rent", description: "Aluguel", direction: "expense", schedule: "monthly",
@@ -45,4 +45,43 @@ test("last remaining installment respects deletions beyond the window and early 
   const [closed, after] = futureCommitments(["2026-11", "2026-12"], [{ ...purchase, ends_on: "2026-12-01" }], [removed("2026-12")]);
   assert.equal(closed.items[0].finalMonth, "2026-11");
   assert.equal(after.total, 0);
+});
+
+test("projection counts one-off and recurring income and expenses, without carrying surplus forward", () => {
+  const { months } = commitmentWindow("2026-10-31", "6");
+  const salary = { ...rent, id: "salary", direction: "income", amount_cents: 180000 };
+  const bonus = { ...salary, id: "bonus", schedule: "once", starts_on: "2026-11-01", amount_cents: 50000 };
+  const fee = { ...rent, id: "fee", schedule: "once", starts_on: "2026-12-01", amount_cents: 1 };
+  const { periods, firstDeficit } = monthlyProjection(months, [salary, rent, purchase, bonus, fee], []);
+  assert.deepEqual(periods.map(row => row.balance), [50000, -1, -30000, -30003, 0, 0]);
+  assert.equal(firstDeficit.month, "2026-12");
+  assert.equal(firstDeficit.income, 180000);
+  assert.equal(firstDeficit.expense, 180001);
+  assert.deepEqual(firstDeficit.occurrences.map(item => item.id).sort(), ["fee", "purchase", "rent", "salary"]);
+  assert.equal(periods[3].occurrences[0].installment, 4);
+  assert.deepEqual(periods[5].occurrences, []);
+});
+
+test("projection applies forward and single-month changes, deletions and the end of a series", () => {
+  const { months } = commitmentWindow("2026-10-01", "6");
+  const salary = { ...rent, id: "salary", direction: "income", ends_on: "2027-01-01", amount_cents: 180000 };
+  const { periods, firstDeficit } = monthlyProjection(months, [rent, purchase, salary], [
+    removed("2026-12"),
+    { entry_id: salary.id, scope: "forward", applies_on: "2026-12-01", deleted: false, amount_cents: 20000, description: "Reajuste" },
+    { entry_id: salary.id, scope: "month", applies_on: "2026-12-01", deleted: false, amount_cents: 150000, description: "Exceção" },
+  ]);
+  assert.deepEqual(periods.map(row => row.balance), [0, 0, -10000, -30003, 0, 0]);
+  assert.equal(firstDeficit.month, "2027-01");
+  assert.equal(periods[1].occurrences.find(item => item.id === salary.id).description, "Exceção");
+  assert.equal(periods[3].income, 0);
+});
+
+test("zero income keeps expenses, and a balanced or empty period has no deficit", () => {
+  const months = ["2026-11", "2026-12"];
+  const result = monthlyProjection(months, [purchase], [removed("2026-11")]);
+  assert.equal(result.firstDeficit.month, "2026-12");
+  assert.equal(result.firstDeficit.income, 0);
+  assert.equal(result.firstDeficit.balance, -30000);
+  assert.equal(monthlyProjection(months, [], []).firstDeficit, undefined);
+  assert.equal(monthlyProjection(months, [rent, { ...rent, id: "salary", direction: "income" }], []).firstDeficit, undefined);
 });

@@ -89,6 +89,15 @@ O piloto **Compromissos futuros** reúne despesas recorrentes e parcelas por com
 
 **Decisão para avançar:** em um teste com cinco participantes, pelo menos quatro devem identificar o mês mais apertado e simular a compra sem ajuda. Conferir que nenhuma simulação cancelada alterou o Extrato.
 
+### Aceite técnico do FLX-03
+
+**Objetivo:** mostrar em qual mês as despesas cadastradas superam as receitas. Em **Dashboard → Projeção mensal**, todas as contas autenticadas usam a função com selo Beta e podem comentar sobre a projeção.
+
+- Compartilhar a janela do FLX-02 (3, 6 ou 12 meses a partir do próximo mês em São Paulo) e o cálculo em centavos do Extrato. Incluir receitas e despesas avulsas, recorrentes e parceladas, respeitando ajustes, exclusões e encerramentos. Cada saldo é independente e corresponde às receitas menos as despesas do mês.
+- Destacar o primeiro saldo estritamente negativo em ordem cronológica e abrir seus detalhes. Em cada mês, mostrar totais e permitir conferir ocorrências no Extrato. Identificar meses sem receitas, meses vazios e períodos sem déficit. Quando **Ocultar valores** estiver ativo, mascarar totais e itens e omitir sinais, comparações e destaques de déficit.
+- Restringir as leituras ao usuário da sessão. Visitantes voltam ao login. Um recurso suspenso volta ao Dashboard. Falhas de consulta usam o erro do espaço pessoal. A projeção não grava lançamentos.
+- Testar virada de ano, arredondamento da parcela final, alterações pontuais e futuras, ausência de receitas, saldo zero, privacidade e troca de conta. O FLX-04 continua no backlog.
+
 ## Etapa 2 — Conferir e guardar os dados
 
 | ID | Prioridade e porte | Entrega e critério de aceite |
@@ -133,7 +142,8 @@ O controle de limites financeiros continua fora do plano. O lançamento manual p
 | Item | Estado | Responsável | Público | Próxima revisão | Evidências e decisão |
 | --- | --- | --- | --- | --- | --- |
 | FLX-00 | Em desenvolvimento | Equipe do Fluxo | Teste local | Antes do primeiro piloto | Teste de renderização em `tests/feature-badge.test.mjs` e prévia local em telas de 320 e 1366 px, nos dois temas. Aguardando revisão. |
-| FLX-01 | Abertura em revisão | Equipe do Fluxo | Todas as contas autenticadas | Após a publicação | Comentários em Configurações e nas funções, com histórico privado por conta. Testar com duas contas, acesso anônimo e suspensão em réplica local. |
-| FLX-02 | Em desenvolvimento local | Equipe do Fluxo | Todas as contas autenticadas | Após a publicação | Selo no Dashboard e no título. Conferir projeções, isolamento e comentários. Aguardando aprovação para publicar o Beta. |
+| FLX-01 | Beta publicado | Equipe do Fluxo | Todas as contas autenticadas | Após a publicação | Comentários em Configurações e nas funções, com histórico privado por conta. Testar com duas contas, acesso anônimo e suspensão em réplica local. |
+| FLX-02 | Beta publicado | Equipe do Fluxo | Todas as contas autenticadas | Após os primeiros comentários | Acesso pelo Dashboard, períodos e isolamento validados localmente. |
+| FLX-03 | Em desenvolvimento local | Equipe do Fluxo | Todas as contas autenticadas | Antes da publicação | Selo no Dashboard e no título. Validar saldos, privacidade, detalhes e envio de comentários. |
 
 Na próxima revisão, incluir uma linha para cada item que sair do backlog. A ordem é uma proposta de prioridade, sem compromisso de calendário.

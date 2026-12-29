@@ -24,10 +24,11 @@ set local request.jwt.claim.sub = 'bc000000-0000-4000-8000-000000000001';
 insert into public.personal_beta_comments (feature_id, body) values ('FLX-01', 'Comentário de A');
 
 insert into public.personal_beta_comments (feature_id, body) values ('FLX-02', 'Previsão de A');
+insert into public.personal_beta_comments (feature_id, body) values ('FLX-03', 'Projeção de A');
 do $$
 begin
-  if (select count(*) from public.beta_features where feature_id in ('FLX-01','FLX-02')) <> 2 then
-    raise exception 'A não recebeu ambos os testes';
+  if (select count(*) from public.beta_features where feature_id in ('FLX-01','FLX-02','FLX-03')) <> 3 then
+    raise exception 'A não recebeu todos os recursos';
   end if;
   begin
     insert into public.personal_beta_comments (feature_id, body) values ('FLX-99', 'Outro recurso');
@@ -84,7 +85,7 @@ begin
     raise exception 'Recurso suspenso visível';
   end if;
   insert into public.personal_beta_comments (feature_id, body) values ('FLX-02', 'Outro Beta continua ativo');
-  if (select count(*) from public.personal_beta_comments) <> 3 then
+  if (select count(*) from public.personal_beta_comments) <> 4 then
     raise exception 'Histórico de A incorreto ou misturado ao de B';
   end if;
   if (select count(*) from public.personal_beta_comments where feature_id = 'FLX-01' and body = 'Comentário de A') <> 1 then
