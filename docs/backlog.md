@@ -48,6 +48,39 @@ Verificar com um recurso de teste no menu, em um atalho, cartão, botão e títu
 
 **Como integrar:** cadastre o ID em `lib/feature-releases.ts`. Mantenha o estado em `backlog` ou `development` até o piloto. Na primeira liberação, mude-o para `beta`. Para um destino do menu pessoal, informe `feature` em `destinations` para marcar tanto o menu superior quanto o inferior e o título comum. Em atalhos, ações e títulos próprios, coloque `<FeatureBadge feature="FLX-04" />` ao lado do nome, substituindo o ID pelo do recurso. Se o controle tiver `aria-label` próprio, inclua a condição Beta no nome acessível usando `featureStage`. Para promover o item após aprovação, altere o estado para `stable`. Para suspender, use `suspended` e aplique o bloqueio previsto no FLX-01.
 
+### Aceite técnico do FLX-01
+
+**Objetivo:** abrir o primeiro piloto de comentários apenas para participantes convidados. A lista inicia vazia. Um operador autorizado concede ou suspende um convite por conta e recurso no banco. O servidor obtém a identidade da sessão, verifica o estágio e consulta o convite ao abrir a página e ao enviar. O selo identifica o acesso em Configurações e o título do piloto.
+
+**Aceite:** a pessoa convidada lê as limitações, digita de 1 a 500 caracteres, confere o texto, cancela sem enviar ou confirma uma vez e encontra o comentário no próprio histórico. Outro usuário não pode entrar pela URL, forjar o envio ou ler esse comentário. Um piloto suspenso bloqueia envios até em telas já abertas e preserva a consulta privada aos comentários anteriores.
+
+**Falhas:** negar acesso por padrão a IDs desconhecidos ou sem convite. Texto vazio, só com espaços ou longo demais recebe orientação junto ao campo. Se a gravação falhar, preservar o rascunho para correção. Comentários são texto livre e não incluem anexos nem dados financeiros automáticos.
+
+#### Operação do piloto
+
+O piloto inicial é o próprio envio de comentários (`FLX-01`). A seção **Recursos em teste** em **Configurações** oferece o acesso com selo Beta. A página `/configuracoes/beta/FLX-01` valida o convite no servidor. O histórico em Configurações mostra os últimos 20 comentários da conta, inclusive após a suspensão. A equipe autorizada consulta os comentários no banco pelo ID do recurso. Não há caixa de respostas ou anexos neste piloto.
+
+Após a aprovação, aplique primeiro a migração `20261228150000_beta_access_feedback` pelo fluxo **Migrações do banco**. A lista de participantes começa vazia. Um operador autorizado deve conferir o UUID da conta de teste em **Supabase → Authentication → Users**. No editor SQL administrativo, substitua o marcador pelo UUID escolhido e execute somente a operação desejada.
+
+Conceder ou reativar um convite:
+
+```sql
+insert into public.personal_beta_access (user_id, feature_id, active)
+values ('<UUID da conta convidada>', 'FLX-01', true)
+on conflict (user_id, feature_id) do update set active = true;
+```
+
+Suspender o envio de uma conta, mantendo os registros:
+
+```sql
+update public.personal_beta_access set active = false
+where user_id = '<UUID da conta convidada>' and feature_id = 'FLX-01';
+```
+
+Para suspender o piloto inteiro, desative primeiro todos os convites daquele recurso no banco (`update public.personal_beta_access set active = false where feature_id = 'FLX-01';`). Isso interrompe também as inserções diretas na API de dados. Em seguida, altere o estágio central para `suspended`. Mantenha as linhas de convite para conservar o histórico. Uma retomada exige o estágio `beta` e a reativação individual dos participantes escolhidos.
+
+Na inclusão dos próximos pilotos, registre o ID e o título em `lib/beta/model.ts`, use o mesmo ID nos acessos e no destino e verifique `authorizedPilot` em cada entrada de servidor. Proteja as gravações do domínio correspondente no banco. As políticas desta entrega cobrem convites e comentários.
+
 ## Etapa 1 — Antecipar os próximos meses
 
 **Objetivo:** responder se uma nova despesa cabe no planejamento. Começar após FLX-00 e FLX-01.
@@ -106,6 +139,6 @@ O controle de limites financeiros continua fora do plano. O lançamento manual p
 | Item | Estado | Responsável | Público | Próxima revisão | Evidências e decisão |
 | --- | --- | --- | --- | --- | --- |
 | FLX-00 | Em desenvolvimento | Equipe do Fluxo | Teste local | Antes do primeiro piloto | Teste de renderização em `tests/feature-badge.test.mjs` e prévia local em telas de 320 e 1366 px, nos dois temas. Aguardando revisão. |
-| FLX-01 | Backlog | A definir | Contas de teste | Antes de FLX-02 | Testar acesso, comentários e suspensão. |
+| FLX-01 | Em desenvolvimento | Equipe do Fluxo | Somente convidados | Antes de FLX-02 | Testes de acesso, validação, envio, isolamento e suspensão em réplica local. Aguardando revisão e escolha das contas. |
 
 Na próxima revisão, incluir uma linha para cada item que sair do backlog. A ordem é uma proposta de prioridade, sem compromisso de calendário.

@@ -14,7 +14,7 @@ export function ActionForm({ action, children, label, reset, confirm, disabled, 
   children?: ReactNode;
   label: string;
   reset?: boolean;
-  confirm?: string;
+  confirm?: string | { previewField: string; submitLabel: string };
   disabled?: boolean;
   /** Full-width, tall submit button at the end of a screen-sized form. */
   wide?: boolean;
@@ -73,6 +73,10 @@ export function ActionForm({ action, children, label, reset, confirm, disabled, 
         setMessage({ ok: false, message: checked.message });
         return;
       }
+      if (confirm && typeof confirm !== "string") {
+        const preview = (checked.data as Record<string, unknown>)[confirm.previewField];
+        if (typeof preview === "string") values.set(confirm.previewField, preview);
+      }
     }
     showErrors(undefined);
     if (confirm) setConfirming({ form, values });
@@ -96,7 +100,7 @@ export function ActionForm({ action, children, label, reset, confirm, disabled, 
           {/* Label and control closer together than one field to the next, so each pair reads as a unit. */}
           <FieldGroup className="gap-4 [&_[data-slot=field]]:gap-2">
             {children}
-            <Button ref={submitButton} type="submit" variant={confirm ? "destructive" : "default"} size={wide ? "lg" : "sm"}
+            <Button ref={submitButton} type="submit" variant={typeof confirm === "string" ? "destructive" : "default"} size={wide ? "lg" : "sm"}
               disabled={disabled} className={wide ? "mt-2 h-14 w-full text-base" : "self-start"}>
               {pending ? "Aguarde…" : label}
             </Button>
@@ -104,7 +108,9 @@ export function ActionForm({ action, children, label, reset, confirm, disabled, 
         </fieldset>
       </FormErrorsProvider>
       {confirm && <ConfirmDialog open={Boolean(confirming)} onOpenChange={(open) => { if (!open) setConfirming(undefined); }}
-        title={label} description={confirm} confirmLabel={label} returnFocus={submitButton}
+        title={label} description={typeof confirm === "string" ? confirm : String(confirming?.values.get(confirm.previewField) ?? "")}
+        confirmLabel={typeof confirm === "string" ? label : confirm.submitLabel}
+        destructive={typeof confirm === "string"} returnFocus={submitButton}
         onConfirm={() => {
           if (confirming) run(confirming.form, confirming.values);
           setConfirming(undefined);

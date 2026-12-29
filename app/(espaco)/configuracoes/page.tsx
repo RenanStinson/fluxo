@@ -1,6 +1,8 @@
+import Link from "next/link";
 import { redirect } from "next/navigation";
 import { UserRound } from "lucide-react";
 import { Alert, AlertDescription } from "@/components/ui/alert";
+import { FeatureBadge } from "@/components/feature-badge";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader } from "@/components/ui/card";
@@ -12,6 +14,7 @@ import { PageReveal } from "@/components/personal/page-content";
 import { PendingButton } from "@/components/personal/pending-button";
 import { readAccountProfile } from "@/lib/auth/profile";
 import { requireCurrentUser } from "@/lib/auth/session";
+import { readPilotSettings } from "@/lib/beta/data";
 import { personalWorkspace, readCategories, readEntryTypes } from "@/lib/personal/data";
 
 const sections = [
@@ -32,8 +35,8 @@ async function signOut() {
 
 export default async function SettingsPage({ searchParams }: PageProps<"/configuracoes">) {
   const workspace = await personalWorkspace();
-  const [categories, types, params] = await Promise.all([
-    readCategories(workspace), readEntryTypes(workspace), searchParams,
+  const [categories, types, params, beta] = await Promise.all([
+    readCategories(workspace), readEntryTypes(workspace), searchParams, readPilotSettings(workspace),
   ]);
   const profile = readAccountProfile(workspace.user);
   return <PageReveal>
@@ -69,6 +72,32 @@ export default async function SettingsPage({ searchParams }: PageProps<"/configu
       </Card>
       <CategorySettings categories={categories} />
       <EntryTypeSettings types={types} />
+      {beta && <Card id="pilotos" className="scroll-mt-4 lg:col-span-2">
+        <CardHeader><h2 className="text-lg font-semibold">Recursos em teste</h2></CardHeader>
+        <CardContent className="flex flex-col items-start gap-4">
+          {beta.pilots.map((pilot) => <Button key={pilot.id} asChild variant="outline" className="h-auto max-w-full whitespace-normal">
+            <Link href={`/configuracoes/beta/${pilot.id}`} prefetch={false}>
+              {pilot.title} <FeatureBadge feature={pilot.id} />
+            </Link>
+          </Button>)}
+          {beta.historyError && <Alert variant="destructive"><AlertDescription>
+            Não foi possível carregar seus comentários. Atualize a página para tentar de novo.
+          </AlertDescription></Alert>}
+          {!!beta.comments?.length && <details className="w-full">
+            <summary className="cursor-pointer rounded-sm font-medium focus-visible:outline-2 focus-visible:outline-ring">
+              Meus últimos comentários
+            </summary>
+            <ul className="divide-y">
+              {beta.comments.map((comment) => <li key={comment.id} className="flex flex-col gap-1 py-3">
+                <p className="text-sm text-muted-foreground">{comment.feature_id} · <time dateTime={comment.created_at}>
+                  {new Date(comment.created_at).toLocaleString("pt-BR", { timeZone: "America/Sao_Paulo", dateStyle: "short", timeStyle: "short" })}
+                </time></p>
+                <p className="whitespace-pre-wrap wrap-anywhere">{comment.body}</p>
+              </li>)}
+            </ul>
+          </details>}
+        </CardContent>
+      </Card>}
       <Card id="conta-e-seguranca" className="scroll-mt-4" role="region" aria-labelledby="conta-titulo">
         <CardHeader><h2 id="conta-titulo" className="text-lg font-semibold">Conta e segurança</h2></CardHeader>
         <CardContent>

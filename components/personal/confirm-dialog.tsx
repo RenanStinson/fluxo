@@ -10,12 +10,13 @@ import {
  * Confirmation for an irreversible action. It opens inside the private workspace, so it inherits the chosen theme
  * and accent, and returns focus to the control that asked for it.
  */
-export function ConfirmDialog({ open, onOpenChange, title, description, confirmLabel, onConfirm, returnFocus }: {
+export function ConfirmDialog({ open, onOpenChange, title, description, confirmLabel, onConfirm, returnFocus, destructive = true }: {
   open: boolean;
   onOpenChange: (open: boolean) => void;
   title: string;
   description: string;
   confirmLabel: string;
+  destructive?: boolean;
   onConfirm: () => void;
   returnFocus: RefObject<HTMLElement | null>;
 }) {
@@ -32,11 +33,13 @@ export function ConfirmDialog({ open, onOpenChange, title, description, confirmL
       }}>
         <AlertDialogHeader>
           <AlertDialogTitle>{title}</AlertDialogTitle>
-          <AlertDialogDescription>{description}</AlertDialogDescription>
+          <AlertDialogDescription className="max-h-[45dvh] min-w-0 max-w-full overflow-y-auto whitespace-pre-wrap wrap-anywhere">
+            {description}
+          </AlertDialogDescription>
         </AlertDialogHeader>
         <AlertDialogFooter>
           <AlertDialogCancel className="min-h-10">Cancelar</AlertDialogCancel>
-          <AlertDialogAction variant="destructive" className="min-h-10" onClick={onConfirm}>{confirmLabel}</AlertDialogAction>
+          <AlertDialogAction variant={destructive ? "destructive" : "default"} className="min-h-10" onClick={onConfirm}>{confirmLabel}</AlertDialogAction>
         </AlertDialogFooter>
       </AlertDialogContent>
     </AlertDialog>
