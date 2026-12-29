@@ -88,6 +88,7 @@ model personal_entries {
   personal_workspaces        personal_workspaces          @relation(fields: [user_id], references: [user_id], onDelete: Cascade, onUpdate: NoAction)
   personal_entry_adjustments personal_entry_adjustments[]
   personal_confirmations     personal_confirmations[]
+  personal_csv_items personal_csv_items[]
 
   @@id([user_id, id])
   @@unique([user_id, id, direction, schedule])
@@ -175,6 +176,42 @@ model personal_entry_templates {
 }
 
 /// This model contains row level security and requires additional setup for migrations. Visit https://pris.ly/d/row-level-security for more info.
+model personal_csv_batches {
+  user_id String @default(dbgenerated("auth.uid()")) @db.Uuid
+  id String @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  fingerprint String
+  created_at DateTime @default(now()) @db.Timestamptz(6)
+  first_month DateTime @db.Date
+  last_month DateTime @db.Date
+  added Int
+  linked Int
+  skipped Int
+  personal_workspaces personal_workspaces @relation(fields: [user_id], references: [user_id], onDelete: Cascade, onUpdate: NoAction)
+  personal_csv_items personal_csv_items[]
+
+  @@id([user_id, id])
+  @@unique([user_id, fingerprint])
+  @@index([user_id, created_at(sort: Desc), id])
+  @@schema("public")
+}
+
+/// This model contains row level security and requires additional setup for migrations. Visit https://pris.ly/d/row-level-security for more info.
+model personal_csv_items {
+  user_id String @default(dbgenerated("auth.uid()")) @db.Uuid
+  batch_id String @db.Uuid
+  entry_id String @db.Uuid
+  applies_on DateTime @db.Date
+  source_description String
+  original Json? @db.JsonB
+  personal_csv_batches personal_csv_batches @relation(fields: [user_id, batch_id], references: [user_id, id], onDelete: Cascade, onUpdate: NoAction)
+  personal_entries personal_entries @relation(fields: [user_id, entry_id], references: [user_id, id], onDelete: Cascade, onUpdate: NoAction)
+
+  @@id([user_id, entry_id, applies_on])
+  @@index([user_id, batch_id])
+  @@schema("public")
+}
+
+/// This model contains row level security and requires additional setup for migrations. Visit https://pris.ly/d/row-level-security for more info.
 model personal_profiles {
   user_id             String               @id @default(dbgenerated("auth.uid()")) @db.Uuid
   created_at          DateTime             @default(now()) @db.Timestamptz(6)
@@ -187,6 +224,7 @@ model personal_profiles {
 /// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
 /// This model contains row level security and requires additional setup for migrations. Visit https://pris.ly/d/row-level-security for more info.
 model personal_workspaces {
+  personal_csv_batches personal_csv_batches[]
   user_id                  String                     @id @default(dbgenerated("auth.uid()")) @db.Uuid
   theme                    String                     @default("dark")
   accent_color             String                     @default("#a3e635")

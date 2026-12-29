@@ -11,7 +11,7 @@ export const featureReleases = {
   "FLX-06": "beta",
   "FLX-07": "beta",
   "FLX-08": "beta",
-  "FLX-09": "backlog",
+  "FLX-09": "beta",
   "FLX-10": "backlog",
   "FLX-11": "backlog",
   "FLX-12": "backlog",

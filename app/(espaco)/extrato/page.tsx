@@ -1,6 +1,7 @@
 import Link from "next/link";
-import { Plus } from "lucide-react";
+import { FileUp, Plus } from "lucide-react";
 import { Alert, AlertDescription } from "@/components/ui/alert";
+import { FeatureBadge } from "@/components/feature-badge";
 import { Button } from "@/components/ui/button";
 import { PageReveal } from "@/components/personal/page-content";
 import { ConfirmationSummary } from "@/components/personal/confirmation-summary";
@@ -49,9 +50,16 @@ export default async function StatementPage({ searchParams }: PageProps<"/extrat
     <section aria-labelledby="extrato-titulo" className="mx-auto w-full max-w-3xl space-y-4">
       <div className="flex flex-wrap items-center justify-between gap-3 px-1">
         <h2 id="extrato-titulo" className="text-lg font-semibold">{history ? `Movimentações de ${history.year}` : "Movimentações do mês"}</h2>
-        <Button asChild size="sm" className="hidden h-10 px-4 md:inline-flex">
-          <Link href={`/lancamentos/novo?mes=${month}`}><Plus aria-hidden="true" /> Novo lançamento</Link>
-        </Button>
+        <div className="flex flex-wrap items-center gap-2">
+          {releasedFeature("FLX-09") && releasedFeature("FLX-06") && <Button asChild variant="outline" className="min-h-11">
+            <Link href={`/extrato/importar?mes=${month}`} prefetch={false}>
+              <FileUp aria-hidden="true" /> Importar CSV <FeatureBadge feature="FLX-09" />
+            </Link>
+          </Button>}
+          <Button asChild size="sm" className="hidden h-10 px-4 md:inline-flex">
+            <Link href={`/lancamentos/novo?mes=${month}`}><Plus aria-hidden="true" /> Novo lançamento</Link>
+          </Button>
+        </div>
       </div>
       {summary && <ConfirmationSummary summary={summary} hidden={hidden} month={month}
         statement year={history?.year} pendingOnly={filters.conferencia === "pendente"} />}

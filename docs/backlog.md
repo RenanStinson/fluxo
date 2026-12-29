@@ -153,6 +153,18 @@ O piloto **Compromissos futuros** reúne despesas recorrentes e parcelas por com
 | FLX-10 | P2 · M | **Regras pessoais de classificação.** Após FLX-09, sugerir tipo e categoria por descrição e natureza. Mostrar a regra aplicada e pedir confirmação. Resolver conflitos por ordem explícita, ignorar classificações desativadas e preservar o histórico. |
 | FLX-11 | P2 · G | **Importar OFX.** Reutilizar a revisão e a prevenção de duplicatas de FLX-09. Validar arquivos fictícios de diferentes origens, datas, sinais, centavos e identificadores. Informar o formato incompatível antes de gravar. |
 
+### Aceite técnico do FLX-09
+
+**Objetivo:** em Extrato → Importar CSV, permitir a qualquer conta revisar e conciliar um arquivo antes de registrar lançamentos. Selo Beta e comentários no próprio fluxo.
+
+- Ler somente no navegador arquivos CSV UTF-8 de até 512 KiB, 300 movimentações e 32 colunas. Aceitar vírgula, ponto e vírgula ou tabulação e campos entre aspas. Mapear descrição, data ou competência, valor e natureza opcional. Tratar datas brasileiras e ISO, centavos, sinais e moeda BRL. Recusar moeda incompatível, datas inexistentes e linhas inválidas identificando o registro. Cancelar ou remapear antes de confirmar não grava nada.
+- Mostrar totais de receitas, despesas e saldo, valores que serão adicionados e quantidades por decisão. Respeitar a ocultação de valores. Criar somente lançamentos únicos em cada competência, sem recriar séries, confirmar pagamentos automaticamente ou aplicar regras de classificação. Indicar que os demais campos serão ignorados.
+- Sugerir vínculos por competência, natureza e valor exato, incluindo parcelas e recorrências ajustadas. Sinalizar repetições no arquivo e no Extrato. Começar com suspeitas ignoradas e exigir escolha explícita para gravá-las. Vincular sem alterar a ocorrência. Bloquear associações repetidas e prévias desatualizadas.
+- Revalidar entradas e conta no servidor. Aplicar lote em uma transação com chave única por usuário e conteúdo normalizado, inclusive no reenvio em outra ordem. Preservar RLS e chaves compostas. O arquivo original fica no dispositivo.
+- Listar lotes, revisar antes de desfazer e preservar os lançamentos manuais, vinculados, editados ou conferidos. Revalidar a revisão antes de remover. Testar reenvio, falha no meio do lote, concorrência, duas contas, teclado, celular e desktop.
+
+**Verificação local:** no conjunto fictício com aluguel, receita e feira, o fluxo manual precisou de dois lançamentos além do aluguel já registrado. A importação criou dois lançamentos, vinculou o aluguel e ignorou a feira repetida. O saldo final coincidiu em R$ 730,05. Duas abas enviando o mesmo lote de teste produziram um único registro de lote. O teste de tempo com participantes continua pendente para a revisão da etapa 3.
+
 ### Aceite técnico do FLX-08
 
 **Objetivo:** reaproveitar os campos de um lançamento na tela Novo lançamento. Disponível para todas as contas autenticadas com selo Beta e comentários.
@@ -194,6 +206,7 @@ O controle de limites financeiros continua fora do plano. O lançamento manual p
 | FLX-05 | Beta publicado | Equipe do Fluxo | Todas as contas autenticadas | Após os primeiros comentários | Publicado no commit 844bbf1. Exportação mensal e anual verificadas em réplica local. |
 | FLX-06 | Beta publicado | Equipe do Fluxo | Todas as contas autenticadas | Após os primeiros comentários | Publicado no commit dbcdc04. Conferência por competência validada em réplica local. |
 | FLX-07 | Beta publicado | Equipe do Fluxo | Todas as contas autenticadas | Após os primeiros comentários | Publicado no commit ea2158b. Reabertura e links do Extrato verificados na réplica local. |
-| FLX-08 | Em desenvolvimento local | Equipe do Fluxo | Todas as contas autenticadas | Antes da publicação | Verificar reutilização, privacidade, saldo e classificações desativadas. |
+| FLX-08 | Beta publicado | Equipe do Fluxo | Todas as contas autenticadas | Após os primeiros comentários | Publicado no commit 324ec73. Modelos e classificações inativas validados em réplica local. |
+| FLX-09 | Beta publicado | Equipe do Fluxo | Todas as contas autenticadas | Após os primeiros comentários | Extrato → Importar CSV. Reenvio em duas abas, vínculos e reversão validados na réplica local. |
 
 Na próxima revisão, incluir uma linha para cada item que sair do backlog. A ordem é uma proposta de prioridade, sem compromisso de calendário.

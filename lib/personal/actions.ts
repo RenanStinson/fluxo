@@ -20,6 +20,7 @@ function saved(message: string): Result {
   revalidatePath("/dashboard/compromissos");
   revalidatePath("/dashboard/fechamento");
   revalidatePath("/extrato");
+  revalidatePath("/extrato/importar");
   revalidatePath("/configuracoes");
   revalidatePath("/lancamentos/novo");
   return { ok: true, message };
