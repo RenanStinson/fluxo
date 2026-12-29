@@ -18,6 +18,7 @@ function saved(message: string): Result {
   revalidatePath("/dashboard");
   revalidatePath("/dashboard/projecao");
   revalidatePath("/dashboard/compromissos");
+  revalidatePath("/dashboard/fechamento");
   revalidatePath("/extrato");
   revalidatePath("/configuracoes");
   revalidatePath("/lancamentos/novo");

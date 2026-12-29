@@ -21,7 +21,7 @@ export function statementFilters(query: StatementQuery, categories: NamedItem[],
 
 export type StatementFilters = ReturnType<typeof statementFilters>;
 
-export function statementHref(month: string, filters?: StatementFilters, year?: number) {
+export function statementHref(month: string, filters?: Partial<StatementFilters>, year?: number) {
   const params = new URLSearchParams({ mes: month });
   if (year !== undefined) params.set("ano", String(year));
   for (const [name, value] of Object.entries(filters ?? {})) {

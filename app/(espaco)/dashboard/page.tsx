@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { CalendarDays, ChartNoAxesCombined, Eye, EyeOff } from "lucide-react";
+import { CalendarCheck, CalendarDays, ChartNoAxesCombined, Eye, EyeOff } from "lucide-react";
 import { FeatureBadge } from "@/components/feature-badge";
 import { Button } from "@/components/ui/button";
 import { Alert, AlertDescription } from "@/components/ui/alert";
@@ -46,6 +46,7 @@ export default async function DashboardPage({ searchParams }: PageProps<"/dashbo
   const statement = `/extrato?mes=${month}`;
   const competence = formatCompetence(month);
   const toggleHidden = setDashboardValuesHidden.bind(null, !hidden);
+  const closing = releasedFeature("FLX-07") && review;
   const commitments = releasedFeature("FLX-02");
   const projection = releasedFeature("FLX-03");
 
@@ -92,7 +93,12 @@ export default async function DashboardPage({ searchParams }: PageProps<"/dashbo
         {confirmations && <ConfirmationSummary summary={confirmationSummary(occurrences, confirmations)}
           hidden={hidden} month={month} />}
 
-        {(commitments || projection) && <div className="flex flex-wrap justify-end gap-2">
+        {(closing || commitments || projection) && <div className="flex flex-wrap justify-end gap-2">
+          {closing && <Button asChild variant="outline" className="h-11 w-full bg-card/90 sm:w-auto">
+            <Link href={`/dashboard/fechamento?mes=${month}`} prefetch={false}>
+              <CalendarCheck aria-hidden="true" />Resumo de fechamento <FeatureBadge feature="FLX-07" />
+            </Link>
+          </Button>}
           {commitments && <Button asChild variant="outline" className="h-11 w-full bg-card/90 sm:w-auto">
             <Link href="/dashboard/compromissos" prefetch={false}>
               <CalendarDays aria-hidden="true" />{commitments.title} <FeatureBadge feature={commitments.id} />

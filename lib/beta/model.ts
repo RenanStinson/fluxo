@@ -8,6 +8,7 @@ const features = {
   "FLX-04": "Simular compra",
   "FLX-05": "Exportar CSV",
   "FLX-06": "Conferência do mês",
+  "FLX-07": "Resumo de fechamento",
 } satisfies Partial<Record<FeatureId, string>>;
 
 const featureInput = z.enum(Object.keys(features) as (keyof typeof features)[]);
