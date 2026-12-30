@@ -29,10 +29,10 @@ const facts = [
   { value: "6", label: "cores de destaque e uma cor sua" },
 ];
 
-function StartButton({ children }: { children: ReactNode }) {
+function StartButton({ children, href = "/login" }: { children: ReactNode; href?: string }) {
   return (
     <Button asChild size="lg" className="h-12 gap-3 rounded-full pr-1.5 pl-6 text-[0.95rem] font-semibold shadow-[0_10px_30px_-12px_rgb(163_230_53/0.8)]">
-      <Link href="/login">
+      <Link href={href}>
         {children}
         <span className="grid size-9 place-items-center rounded-full bg-white text-[#10241c]" aria-hidden="true">
           <ArrowUpRight className="size-4" />
@@ -238,7 +238,7 @@ export default function LandingPage() {
               <div className={cn(styles.ctaPanel, styles.dark, "grid justify-items-center gap-5 rounded-[2rem] px-6 py-16 text-center sm:py-20")}>
                 <SectionTitle id="cta-title" className="max-w-xl text-white">Assuma o controle das suas finanças hoje</SectionTitle>
                 <p className="max-w-md text-sm text-white/80">Crie sua conta e faça o primeiro lançamento em poucos minutos.</p>
-                <StartButton>Criar minha conta</StartButton>
+                <StartButton href="/login?modo=cadastro">Criar minha conta</StartButton>
               </div>
             </Reveal>
           </section>

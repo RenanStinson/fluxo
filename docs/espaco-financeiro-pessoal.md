@@ -61,7 +61,7 @@ A [interface do Fluxo](interface-fluxo.md) prioriza o celular. Os cartões usam 
 
 ## Página inicial pública
 
-A rota `/` apresenta o Fluxo, os benefícios do resumo mensal, a projeção de recorrências e parcelas e as opções de privacidade. O exemplo financeiro usa valores ilustrativos. A página abre sem sessão ou consulta ao Supabase. Os botões de entrada levam a `/login`, e o login bem-sucedido leva a `/dashboard`. Acesso direto ao dashboard, ao extrato ou às configurações continua exigindo autenticação.
+A rota `/` apresenta o Fluxo, os benefícios do resumo mensal, a projeção de recorrências e parcelas e as opções de privacidade. O exemplo financeiro usa valores ilustrativos. A página abre sem sessão ou consulta ao Supabase. **Entrar** abre `/login`. **Criar minha conta** abre o cadastro em `/login?modo=cadastro`. A entrada bem-sucedida leva a `/dashboard`. Acesso direto ao dashboard, ao extrato ou às configurações continua exigindo autenticação.
 
 ### Conceito visual
 

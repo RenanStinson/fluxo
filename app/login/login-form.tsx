@@ -12,19 +12,28 @@ import { createClient } from "@/lib/supabase/client";
 
 export function LoginForm() {
   const params = useSearchParams();
-  const [register, setRegister] = useState(false);
+  const callbackError = params.get("erro") === "callback";
+  const register = !callbackError && params.get("modo") === "cadastro";
   const [busy, setBusy] = useState(false);
-  const [message, setMessage] = useState(params.get("erro") === "callback"
+  const [message, setMessage] = useState(callbackError
     ? "O link expirou ou foi cancelado. Entre novamente." : "");
   const [errors, setErrors] = useState<FieldErrors>({});
   const formRef = useRef<HTMLFormElement>(null);
-  const focusInvalid = useRef(false);
+  const nextFocus = useRef<"email" | "invalid" | null>(null);
 
   useEffect(() => {
-    if (!focusInvalid.current) return;
-    focusInvalid.current = false;
-    formRef.current?.querySelector<HTMLElement>("[aria-invalid=true]")?.focus();
-  }, [errors]);
+    if (!nextFocus.current) return;
+    const selector = nextFocus.current === "email" ? "#email" : "[aria-invalid=true]";
+    nextFocus.current = null;
+    formRef.current?.querySelector<HTMLElement>(selector)?.focus();
+  }, [errors, register]);
+
+  function switchMode() {
+    window.history.replaceState(null, "", register ? "/login" : "/login?modo=cadastro");
+    nextFocus.current = "email";
+    setMessage("");
+    setErrors({});
+  }
 
   function field(name: "email" | "password", description?: string) {
     const invalid = Boolean(errors[name]?.length);
@@ -42,7 +51,7 @@ export function LoginForm() {
     event.preventDefault();
     const checked = validateForm(register ? signUpInput : signInInput, formInput(new FormData(event.currentTarget)));
     if (!checked.success) {
-      focusInvalid.current = true;
+      nextFocus.current = "invalid";
       setErrors(checked.fieldErrors);
       setMessage("");
       return;
@@ -102,7 +111,7 @@ export function LoginForm() {
   const password = field("password", register ? "password-hint" : undefined);
 
   return <div className="space-y-4">
-    <h1 className="text-3xl font-semibold tracking-tight">{register ? "Criar conta pessoal" : "Entrar no Fluxo"}</h1>
+    <h1 aria-live="polite" className="text-3xl font-semibold tracking-tight">{register ? "Criar conta pessoal" : "Entrar no Fluxo"}</h1>
     <Button type="button" className="w-full" variant="outline" onClick={google} disabled={busy}><span className="google-letter" aria-hidden="true">G</span>Continuar com Google</Button>
     <form ref={formRef} onSubmit={submit} noValidate
       onChange={(event) => {
@@ -118,7 +127,7 @@ export function LoginForm() {
         </Field>
         <Field data-invalid={password.invalid || undefined}>
           <FieldLabel htmlFor="password">Senha</FieldLabel>
-          <Input id="password" type="password" name="password" autoComplete={register ? "new-password" : "current-password"}
+          <Input key={register ? "signup" : "login"} id="password" type="password" name="password" autoComplete={register ? "new-password" : "current-password"}
             minLength={register ? 8 : undefined} required {...password.control} />
           {register && <FieldDescription id="password-hint">Use pelo menos 8 caracteres.</FieldDescription>}
           {password.error}
@@ -126,8 +135,7 @@ export function LoginForm() {
         <Button className="h-12 w-full" type="submit" disabled={busy}>{register ? "Criar conta" : "Entrar"}</Button>
       </FieldGroup>
     </form>
-    <Button className="w-full" type="button" variant="link" disabled={busy}
-      onClick={() => { setRegister(!register); setMessage(""); setErrors({}); }}>
+    <Button className="w-full" type="button" variant="link" disabled={busy} onClick={switchMode}>
       {register ? "Já tenho uma conta" : "Criar uma conta pessoal"}
     </Button>
     <div aria-live="polite">{message && <Alert><AlertDescription>{message}</AlertDescription></Alert>}</div>

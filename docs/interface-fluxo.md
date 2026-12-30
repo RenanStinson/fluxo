@@ -17,3 +17,9 @@ A pessoa que acompanha as próprias finanças precisa ler o saldo do mês, enten
 - Ao tocar ou pressionar Enter em um dos últimos lançamentos, abrir os detalhes da ocorrência do mês consultado no extrato. Se o item ficar indisponível, manter o aviso de recuperação. O botão Voltar do navegador deve permitir retornar ao painel.
 - Ao ocultar valores no painel, mascarar também as linhas e os detalhes de parcelas no extrato. Disponibilizar o mesmo controle nas duas telas. A edição explícita continua mostrando o valor no campo para correção.
 - Em telas estreitas, conservar a leitura da descrição e do valor de lançamentos longos. Verificar contraste dos filtros em ambos os temas, operação por teclado, mensagens de erro e estado vazio.
+
+## Do convite público ao cadastro
+
+- **Criar minha conta** abre o cadastro diretamente. **Entrar** continua abrindo o login. O modo escolhido deve sobreviver à atualização da página.
+- Alternar entre as duas opções mantém o e-mail, limpa senha e avisos e devolve o foco ao e-mail. A troca de modo não envia o formulário. A primeira visita mantém o teclado fechado até a interação da pessoa.
+- Um modo desconhecido ou o retorno de um link expirado abre a entrada. Verificar mensagem de recuperação e foco no primeiro campo inválido em celular e desktop.
