@@ -80,13 +80,19 @@ function nature(value: string) {
 }
 
 export const csvRow = z.object({
+  ofxKey: z.string().regex(/^[a-f0-9]{64}$/).optional(),
   date: z.string().max(10).refine(value => csvDate(value) === value && value.length >= 7, "Data inválida."),
   description: entryDetailsInput.shape.description.refine(text => !text.includes("\0"), "Descrição inválida."),
   direction: directionInput,
   cents: z.number().int().min(1).max(1000000000),
 });
 export type CsvRow = z.output<typeof csvRow>;
-export const previewInput = z.object({ owner: identifier, rows: z.array(csvRow).min(1).max(maxRows) });
+const statementRows = z.array(csvRow).min(1).max(maxRows).refine(rows => {
+  const keys = rows.flatMap(row => row.ofxKey ? [row.ofxKey] : []);
+  return !keys.length || keys.length === rows.length && new Set(keys).size === rows.length &&
+    rows.every(row => row.date.length === 10);
+}, "Confira a identificação das movimentações OFX.");
+export const previewInput = z.object({ owner: identifier, rows: statementRows });
 export const commitInput = previewInput.extend({
   revision: z.string().regex(/^[a-f0-9]{64}$/),
   accepted: z.array(identifier.nullable()).max(maxRows).optional(),

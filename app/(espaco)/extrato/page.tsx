@@ -51,6 +51,12 @@ export default async function StatementPage({ searchParams }: PageProps<"/extrat
       <div className="flex flex-wrap items-center justify-between gap-3 px-1">
         <h2 id="extrato-titulo" className="text-lg font-semibold">{history ? `Movimentações de ${history.year}` : "Movimentações do mês"}</h2>
         <div className="flex flex-wrap items-center gap-2">
+          {releasedFeature("FLX-11") && releasedFeature("FLX-09") && releasedFeature("FLX-06") &&
+            <Button asChild variant="outline" className="min-h-11">
+              <Link href={`/extrato/importar?mes=${month}&formato=ofx`} prefetch={false}>
+                <FileUp aria-hidden="true" /> Importar OFX <FeatureBadge feature="FLX-11" />
+              </Link>
+            </Button>}
           {releasedFeature("FLX-09") && releasedFeature("FLX-06") && <Button asChild variant="outline" className="min-h-11">
             <Link href={`/extrato/importar?mes=${month}`} prefetch={false}>
               <FileUp aria-hidden="true" /> Importar CSV <FeatureBadge feature="FLX-09" />

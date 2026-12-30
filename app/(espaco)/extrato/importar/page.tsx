@@ -4,7 +4,7 @@ import { ChevronLeft } from "lucide-react";
 import { z } from "zod";
 import { FeatureBadge } from "@/components/feature-badge";
 import { BetaCommentForm } from "@/components/personal/beta-comment-form";
-import { CsvHistory, CsvWizard } from "@/components/personal/csv-import";
+import { CsvHistory, ImportWizard } from "@/components/personal/csv-import";
 import { PageReveal } from "@/components/personal/page-content";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader } from "@/components/ui/card";
@@ -17,9 +17,10 @@ import { statementHref } from "@/lib/personal/statement";
 
 export default async function CsvImportPage({ searchParams }: PageProps<"/extrato/importar">) {
   const { user, supabase } = await personalWorkspace();
-  const feature = releasedFeature("FLX-09");
-  if (!feature || !releasedFeature("FLX-06")) redirect("/extrato");
   const query = await searchParams;
+  const ofx = query.formato === "ofx";
+  const feature = releasedFeature(ofx ? "FLX-11" : "FLX-09");
+  if (!feature || !releasedFeature("FLX-09") || !releasedFeature("FLX-06")) redirect("/extrato");
   const month = selectedMonth(query.mes, currentFinancialDate());
   const page = z.coerce.number().int().min(1).max(100000).catch(1).parse(query.pagina);
   const offset = (page - 1) * 10;
@@ -30,7 +31,7 @@ export default async function CsvImportPage({ searchParams }: PageProps<"/extrat
       .range(offset, offset + 10).returns<CsvBatch[]>(),
   ]);
   if (error) throw new Error("Não foi possível carregar as importações.");
-  const link = (number: number) => `/extrato/importar?mes=${month}&pagina=${number}#historico`;
+  const link = (number: number) => `/extrato/importar?mes=${month}${ofx ? "&formato=ofx" : ""}&pagina=${number}#historico`;
 
   return <PageReveal>
     <section className="mx-auto flex w-full max-w-3xl flex-col gap-5">
@@ -38,7 +39,7 @@ export default async function CsvImportPage({ searchParams }: PageProps<"/extrat
         <Link href={statementHref(month)}><ChevronLeft aria-hidden="true" /> Voltar ao Extrato</Link>
       </Button>
       <h2 className="text-2xl font-semibold">{feature.title} <FeatureBadge feature={feature.id} /></h2>
-      <CsvWizard key={user.id} owner={user.id} hidden={hidden} />
+      <ImportWizard key={user.id + feature.id} owner={user.id} hidden={hidden} ofx={ofx} />
       <section id="historico" className="flex scroll-mt-16 flex-col gap-3">
         <h3 className="text-lg font-medium">Histórico de importações</h3>
         <CsvHistory key={user.id + page} owner={user.id} batches={data.slice(0, 10)} />

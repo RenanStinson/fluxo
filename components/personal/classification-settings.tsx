@@ -85,7 +85,7 @@ export function ClassificationSettings({ book, categories, types }: Options & { 
   return <Card id="regras" className="scroll-mt-4 lg:col-span-2">
     <CardHeader><h2 className="text-lg font-semibold">Regras de classificação <FeatureBadge feature="FLX-10" /></h2></CardHeader>
     <CardContent className="space-y-4">
-      <p className="text-sm text-muted-foreground">Escolha um tipo, uma categoria ou ambos. A primeira regra compatível, em ordem de prioridade de 1 a 9999, sugere como preencher novos lançamentos e linhas do CSV. Você decide se quer usar a sugestão.</p>
+      <p className="text-sm text-muted-foreground">Escolha um tipo, uma categoria ou ambos. A primeira regra compatível, em ordem de prioridade de 1 a 9999, sugere como preencher novos lançamentos e linhas de arquivos importados. Você decide se quer usar a sugestão.</p>
       <Button type="button" variant="outline" onClick={() => { setNotice(""); setEditing(editing === "" ? undefined : ""); }}>
         {editing === "" ? "Cancelar" : "Nova regra"}
       </Button>

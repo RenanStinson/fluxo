@@ -22,12 +22,12 @@ export function CsvRowReview({ rows, choices, hidden, onChange, accepted, onAcce
   onChange: (index: number, choice: string) => void;
 }) {
   const totals = reviewTotals(rows, choices);
-  const warnings = rows.filter(item => item.matches.length || item.repeated || item.differentAmount).length;
+  const warnings = rows.filter(item => item.alreadyImported || item.matches.length || item.repeated || item.differentAmount).length;
   return <>
     {totals && <dl className="grid grid-cols-2 gap-3 rounded-xl bg-muted p-4 text-sm sm:grid-cols-4">
-      <Totals label="Receitas do CSV" cents={totals.income} hidden={hidden} />
-      <Totals label="Despesas do CSV" cents={totals.expense} hidden={hidden} />
-      <Totals label="Saldo do CSV" cents={totals.balance} hidden={hidden} />
+      <Totals label="Receitas do arquivo" cents={totals.income} hidden={hidden} />
+      <Totals label="Despesas do arquivo" cents={totals.expense} hidden={hidden} />
+      <Totals label="Saldo do arquivo" cents={totals.balance} hidden={hidden} />
       <Totals label="Efeito no saldo" cents={totals.newBalance} hidden={hidden} />
     </dl>}
     <p className="text-sm text-muted-foreground">
@@ -39,7 +39,7 @@ export function CsvRowReview({ rows, choices, hidden, onChange, accepted, onAcce
     <ol className="flex min-w-0 flex-col divide-y">
       {rows.map((row, index) => {
         const month = row.date.slice(0, 7);
-        const warning = row.repeated || row.differentAmount || row.matches.length > 0;
+        const warning = row.alreadyImported || row.repeated || row.differentAmount || row.matches.length > 0;
         const selected = row.matches.find(item => item.id === choices[index]);
         return <li key={index} className="flex min-w-0 flex-col gap-2 py-4">
           <div className="flex flex-wrap justify-between gap-x-3 gap-y-1 text-sm">
@@ -51,6 +51,7 @@ export function CsvRowReview({ rows, choices, hidden, onChange, accepted, onAcce
             <p className="tabular-nums">{row.direction === "income" ? "Receita" : "Despesa"} · <FinancialAmount cents={row.cents} hidden={hidden} /></p>
           </div>
           {warning && <p className="text-sm text-muted-foreground" id={`aviso-${index}`}>
+            {row.alreadyImported && "Identificador bancário já importado nesta conta. Esta linha será ignorada. "}
             {row.repeated && "Repetido no arquivo. "}
             {row.differentAmount && "O Extrato tem a mesma descrição e natureza neste mês, mas com outro valor. Confira antes de criar. "}
             {row.matches.length > 0 && "Há movimentações com o mesmo mês, natureza e valor no Extrato. "}
@@ -58,7 +59,7 @@ export function CsvRowReview({ rows, choices, hidden, onChange, accepted, onAcce
           </p>}
           <Field className="min-w-0 gap-1 [&_[data-slot=native-select-wrapper]]:w-full">
             <FieldLabel htmlFor={`decisao-${index}`}>Ação <span className="sr-only">para o registro {index + 1}: {row.description}</span></FieldLabel>
-            <NativeSelect id={`decisao-${index}`} className="h-11 w-full" value={choices[index]}
+            <NativeSelect id={`decisao-${index}`} className="h-11 w-full" value={choices[index]} disabled={row.alreadyImported}
               aria-describedby={warning ? `aviso-${index}` : undefined}
               onChange={event => onChange(index, event.target.value)}>
               <NativeSelectOption value="new">{warning ? "Criar mesmo assim" : "Criar lançamento"}</NativeSelectOption>

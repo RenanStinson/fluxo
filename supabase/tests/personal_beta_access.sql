@@ -32,9 +32,10 @@ insert into public.personal_beta_comments (feature_id, body) values ('FLX-07', '
 insert into public.personal_beta_comments (feature_id, body) values ('FLX-08', 'Modelo de A');
 insert into public.personal_beta_comments (feature_id, body) values ('FLX-09', 'CSV de A');
 insert into public.personal_beta_comments (feature_id, body) values ('FLX-10', 'Classificação de A');
+insert into public.personal_beta_comments (feature_id, body) values ('FLX-11', 'OFX de A');
 do $$
 begin
-  if (select count(*) from public.beta_features where feature_id in ('FLX-01','FLX-02','FLX-03','FLX-04','FLX-05','FLX-06','FLX-07','FLX-08','FLX-09','FLX-10')) <> 10 then
+  if (select count(*) from public.beta_features where feature_id in ('FLX-01','FLX-02','FLX-03','FLX-04','FLX-05','FLX-06','FLX-07','FLX-08','FLX-09','FLX-10','FLX-11')) <> 11 then
     raise exception 'A não recebeu todos os recursos';
   end if;
   begin
@@ -92,7 +93,7 @@ begin
     raise exception 'Recurso suspenso visível';
   end if;
   insert into public.personal_beta_comments (feature_id, body) values ('FLX-02', 'Outro Beta continua ativo');
-  if (select count(*) from public.personal_beta_comments) <> 11 then
+  if (select count(*) from public.personal_beta_comments) <> 12 then
     raise exception 'Histórico de A incorreto ou misturado ao de B';
   end if;
   if (select count(*) from public.personal_beta_comments where feature_id = 'FLX-01' and body = 'Comentário de A') <> 1 then

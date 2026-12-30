@@ -153,6 +153,15 @@ O piloto **Compromissos futuros** reúne despesas recorrentes e parcelas por com
 | FLX-10 | P2 · M | **Regras pessoais de classificação.** Após FLX-09, sugerir tipo e categoria por descrição e natureza. Mostrar a regra aplicada e pedir confirmação. Resolver conflitos por ordem explícita, ignorar classificações desativadas e preservar o histórico. |
 | FLX-11 | P2 · G | **Importar OFX.** Reutilizar a revisão e a prevenção de duplicatas de FLX-09. Validar arquivos fictícios de diferentes origens, datas, sinais, centavos e identificadores. Informar o formato incompatível antes de gravar. |
 
+### Aceite técnico do FLX-11
+
+**Objetivo:** permitir que cada pessoa importe seu extrato bancário OFX em Extrato → Importar OFX, com selo Beta e comentários para todas as contas autenticadas.
+
+- Ler localmente um extrato bancário de uma conta em BRL por arquivo, até 512 KiB e 300 transações. Aceitar OFX 1.x (SGML) e 2.x (XML), UTF-8 e Windows-1252. Usar a data contábil do banco sem deslocar o mês, o sinal do valor e centavos inteiros. Mostrar o período e a quantidade antes do envio.
+- Rejeitar o lote inteiro antes da gravação se faltar identificação de banco, conta ou transação, houver identificadores repetidos no arquivo, data ou valor inválido, moeda diferente, correção, arquivo incompleto ou formato incompatível. Indicar a linha ou transação com problema e permitir trocar o arquivo.
+- Manter o arquivo e os identificadores originais no navegador. Enviar apenas os campos da revisão e uma impressão SHA-256 por usuário, banco, conta e FITID. Restringir as consultas à sessão autenticada. Impedir reuso do mesmo identificador na mesma conta, inclusive entre lotes sobrepostos e gravações simultâneas. Permitir o mesmo FITID em outra conta.
+- Reutilizar conferência, sugestões opcionais, privacidade, confirmação, histórico e reversão do CSV. Proteger lançamentos existentes e ignorar por padrão possíveis duplicatas. Conferir arquivos fictícios, reversão, reenvio, isolamento, teclado, celular e desktop.
+
 ### Aceite técnico do FLX-10
 
 **Objetivo:** reduzir a classificação repetitiva com sugestões pessoais em Novo lançamento e na prévia do CSV. Disponível para todas as contas autenticadas com selo Beta e comentários nas configurações.
@@ -218,6 +227,7 @@ O controle de limites financeiros continua fora do plano. O lançamento manual p
 | FLX-07 | Beta publicado | Equipe do Fluxo | Todas as contas autenticadas | Após os primeiros comentários | Publicado no commit ea2158b. Reabertura e links do Extrato verificados na réplica local. |
 | FLX-08 | Beta publicado | Equipe do Fluxo | Todas as contas autenticadas | Após os primeiros comentários | Publicado no commit 324ec73. Modelos e classificações inativas validados em réplica local. |
 | FLX-09 | Beta publicado | Equipe do Fluxo | Todas as contas autenticadas | Após os primeiros comentários | Extrato → Importar CSV. Reenvio em duas abas, vínculos e reversão validados na réplica local. Teste autenticado em produção pendente. |
-| FLX-10 | Em revisão local | Equipe do Fluxo | Todas as contas autenticadas | Antes da publicação | Réplica com dados fictícios. Prioridade, aceite por linha, mudança de regra durante a revisão e isolamento testados. Publicação e teste autenticado em produção pendentes. |
+| FLX-10 | Beta publicado | Equipe do Fluxo | Todas as contas autenticadas | Após os primeiros comentários | Commit 54eda2b. Prioridade, aceite por linha e isolamento testados na réplica. Teste autenticado em produção pendente. |
+| FLX-11 | Em revisão local | Equipe do Fluxo | Todas as contas autenticadas | Antes da publicação | Na réplica, OFX 1 e 2 fictícios passaram na leitura. Reenvio e sobreposição de lotes, isolamento e reversão verificados. Migração em produção, publicação e teste autenticado pendentes. |
 
 Na próxima revisão, incluir uma linha para cada item que sair do backlog. A ordem é uma proposta de prioridade, sem compromisso de calendário.

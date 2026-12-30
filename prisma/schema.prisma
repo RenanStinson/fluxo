@@ -225,11 +225,13 @@ model personal_csv_items {
   entry_id String @db.Uuid
   applies_on DateTime @db.Date
   source_description String
+  ofx_key String? @db.VarChar(64)
   original Json? @db.JsonB
   personal_csv_batches personal_csv_batches @relation(fields: [user_id, batch_id], references: [user_id, id], onDelete: Cascade, onUpdate: NoAction)
   personal_entries personal_entries @relation(fields: [user_id, entry_id], references: [user_id, id], onDelete: Cascade, onUpdate: NoAction)
 
   @@id([user_id, entry_id, applies_on])
+  @@unique([user_id, ofx_key])
   @@index([user_id, batch_id])
   @@schema("public")
 }

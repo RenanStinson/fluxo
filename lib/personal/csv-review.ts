@@ -16,7 +16,7 @@ export const undoInput = z.object({ owner: identifier, batch: identifier, review
 export type UndoPlan = NonNullable<z.output<typeof undoInput>["review"]>;
 
 type Candidate = Pick<Occurrence, "id" | "description" | "schedule" | "installment"> & { linked: boolean };
-export type ReviewRow = CsvRow & { suggestion?: Suggestion; repeated: boolean; differentAmount: boolean; matches: Candidate[] };
+export type ReviewRow = CsvRow & { alreadyImported?: boolean; suggestion?: Suggestion; repeated: boolean; differentAmount: boolean; matches: Candidate[] };
 export type CsvReview = { rows: ReviewRow[]; revision: string };
 
 function key(value: string) {
@@ -25,7 +25,10 @@ function key(value: string) {
 
 /** A batch key is independent of filename, record order, skipped rows' decisions and database IDs. */
 export function batchContent(rows: CsvRow[]) {
-  return JSON.stringify(rows.map(row => JSON.stringify([row.date, row.direction, row.cents, key(row.description)])).sort());
+  // Preserve existing CSV fingerprints. Identical amounts across bank accounts are distinct.
+  return JSON.stringify(rows.map(row => row.ofxKey ?? JSON.stringify([
+    row.date, row.direction, row.cents, key(row.description),
+  ])).sort());
 }
 
 export function reviewCsv(rows: CsvRow[], occurrences: Iterable<Occurrence>, linked: Set<string>): ReviewRow[] {
@@ -67,7 +70,7 @@ export function reviewCsv(rows: CsvRow[], occurrences: Iterable<Occurrence>, lin
 }
 
 export function defaultChoice(row: ReviewRow) {
-  return row.repeated || row.differentAmount || row.matches.length ? "skip" : "new";
+  return row.alreadyImported || row.repeated || row.differentAmount || row.matches.length ? "skip" : "new";
 }
 
 export function confirmedClassifications(rows: ReviewRow[], choices: string[], accepted?: (string | null)[]) {
@@ -90,6 +93,7 @@ export function reviewTotals(rows: ReviewRow[], choices: string[]) {
   if (choices.length !== rows.length) return null;
   for (const [i, row] of rows.entries()) {
     const choice = choices[i];
+    if (row.alreadyImported && choice !== "skip") return null;
     summary[row.direction] += row.cents;
     if (choice === "skip") summary.skipped++;
     else if (choice === "new") {

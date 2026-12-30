@@ -10,6 +10,7 @@ import { Field, FieldLabel } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
 import { NativeSelect, NativeSelectOption } from "@/components/ui/native-select";
 import { commitCsv, previewCsv } from "@/lib/personal/csv-actions";
+import { readOfx, type OfxRow } from "@/lib/personal/ofx-input";
 import { mapCsv, maxBytes, readCsv, type CsvTable } from "@/lib/personal/csv-input";
 import { defaultChoice, reviewTotals, type CsvReview } from "@/lib/personal/csv-review";
 import { formatCompetence } from "@/lib/personal/period";
@@ -55,7 +56,14 @@ function Mapping({ table, update, hidden }: { table: CsvTable; update: (next: Cs
   </>;
 }
 
-export function CsvWizard({ owner, hidden }: { owner: string; hidden: boolean }) {
+function bankPeriod(rows: OfxRow[]) {
+  const dates = rows.map(row => row.date).sort();
+  const display = (value: string) => value.split("-").reverse().join("/");
+  return dates[0] === dates.at(-1) ? display(dates[0]) : display(dates[0]) + " a " + display(dates.at(-1)!);
+}
+
+export function ImportWizard({ owner, hidden, ofx }: { owner: string; hidden: boolean; ofx: boolean }) {
+  const [bankRows, setBankRows] = useState<OfxRow[]>();
   const [table, setTable] = useState<CsvTable>();
   const [review, setReview] = useState<CsvReview>();
   const [accepted, setAccepted] = useState<(string | null)[]>([]);
@@ -72,12 +80,13 @@ export function CsvWizard({ owner, hidden }: { owner: string; hidden: boolean })
     if (errors.length) alert.current?.focus();
   }, [errors]);
   useEffect(() => {
-    if (review || success) heading.current?.focus();
-  }, [review, success]);
+    if (review || success || bankRows) heading.current?.focus();
+  }, [review, success, bankRows]);
   const totals = review && reviewTotals(review.rows, choices);
   const changes = totals && (totals.added || totals.linked);
 
   function reset() {
+    setBankRows(undefined);
     setTable(undefined);
     setReview(undefined);
     setAccepted([]);
@@ -91,20 +100,25 @@ export function CsvWizard({ owner, hidden }: { owner: string; hidden: boolean })
     setSuccess("");
     if (!selected) return;
     if (selected.size > maxBytes) return setErrors(["Use um arquivo de até 512 KiB."]);
-    if (!selected.name.toLowerCase().endsWith(".csv")) return setErrors(["Selecione um arquivo com a extensão .csv."]);
+    const extension = ofx ? ".ofx" : ".csv";
+    if (!selected.name.toLowerCase().endsWith(extension)) return setErrors(["Selecione um arquivo com a extensão " + extension + "."]);
     start(async () => {
       try {
+        if (ofx) {
+          setBankRows(await readOfx(new Uint8Array(await selected.arrayBuffer()), owner));
+          return;
+        }
         const source = new TextDecoder("utf-8", { fatal: true }).decode(await selected.arrayBuffer());
         setTable(readCsv(source));
       } catch (error) {
-        setErrors([error instanceof Error && !(error instanceof TypeError) ? error.message : "Exporte novamente o arquivo como CSV UTF-8."]);
+        setErrors([error instanceof Error && !(error instanceof TypeError) ? error.message : ofx ? "Confira a codificação do OFX. Use UTF-8 ou Windows-1252." : "Exporte novamente o arquivo como CSV UTF-8."]);
       }
     });
   }
 
   function preview() {
-    if (!table) return;
-    const result = mapCsv(table, table.mapping);
+    const result = bankRows ? { rows: bankRows, errors: [] } : table && mapCsv(table, table.mapping);
+    if (!result) return;
     if (result.errors.length) return setErrors(result.errors);
     setErrors([]);
     start(async () => {
@@ -125,7 +139,7 @@ export function CsvWizard({ owner, hidden }: { owner: string; hidden: boolean })
     setErrors([]);
     start(async () => {
       try {
-        const rows = review.rows.map(({ date, description, direction, cents }) => ({ date, description, direction, cents }));
+        const rows = review.rows.map(({ date, description, direction, cents, ofxKey }) => ({ date, description, direction, cents, ofxKey }));
         const response = await commitCsv({ owner, rows, choices, accepted, revision: review.revision });
         if (!response.ok) return setErrors([response.message]);
         reset();
@@ -139,10 +153,11 @@ export function CsvWizard({ owner, hidden }: { owner: string; hidden: boolean })
   return <Card aria-busy={pending}>
     <CardHeader>
       <h3 ref={heading} tabIndex={-1} className="text-lg font-semibold focus-visible:outline-ring">
-        {review ? "3. Revise as movimentações" : table ? "2. Confira as colunas" : "1. Escolha o arquivo"}
+        {review ? "3. Revise as movimentações" : bankRows ? "2. Confira o período" : table ? "2. Confira as colunas" : "1. Escolha o arquivo"}
       </h3>
       <CardDescription>{review
         ? "Só as linhas marcadas como novas entram no saldo. Vincular mantém o lançamento original e o estado da conferência."
+        : ofx ? "Extrato bancário em reais, de uma conta por arquivo. Use OFX 1 ou 2, até 512 KiB e 300 movimentações."
         : "CSV em UTF-8 com cabeçalho, até 512 KiB, 300 registros e 32 colunas. Use ponto e vírgula, vírgula ou tabulação."}</CardDescription>
     </CardHeader>
     <CardContent className="flex min-w-0 flex-col gap-4">
@@ -150,15 +165,23 @@ export function CsvWizard({ owner, hidden }: { owner: string; hidden: boolean })
         <AlertTitle>Lote registrado</AlertTitle>
         <AlertDescription>
           <Link href={statementHref(success)} className="underline">Ver o Extrato de {formatCompetence(success)}</Link>
-          <Link href={`/extrato/importar?mes=${success}#historico`} className="underline">Revisar o lote no histórico</Link>
+          <Link href={`/extrato/importar?mes=${success}${ofx ? "&formato=ofx" : ""}#historico`} className="underline">Revisar o lote no histórico</Link>
         </AlertDescription>
       </Alert>}
       <fieldset disabled={pending} className="flex min-w-0 flex-col gap-4">
         <Field hidden={Boolean(review)} className={review ? "hidden" : ""}>
-          <FieldLabel htmlFor="arquivo-csv"><FileUp aria-hidden="true" />Arquivo CSV</FieldLabel>
-          <Input type="file" id="arquivo-csv" ref={file} accept=".csv,text/csv" className="h-11 min-w-0 max-w-full"
+          <FieldLabel htmlFor="arquivo-csv"><FileUp aria-hidden="true" />Arquivo {ofx ? "OFX" : "CSV"}</FieldLabel>
+          <Input type="file" id="arquivo-csv" ref={file} accept={ofx ? ".ofx,application/x-ofx" : ".csv,text/csv"} className="h-11 min-w-0 max-w-full"
             onChange={event => chooseFile(event.target.files?.[0])} />
         </Field>
+        {bankRows && !review && <form className="flex flex-col gap-3" onSubmit={event => {
+          event.preventDefault();
+          preview();
+        }}>
+          <p className="font-medium">{bankRows.length === 1 ? "1 movimentação" : bankRows.length + " movimentações"} · {bankPeriod(bankRows)}</p>
+          <p className="text-sm text-muted-foreground">O arquivo fica no dispositivo. Para revisar, enviamos data, descrição, natureza, valor e um código para identificar repetições. Confira cada linha antes de importar.</p>
+          <Button type="submit" className="min-h-11">Revisar movimentações <ArrowRight aria-hidden="true" /></Button>
+        </form>}
         {table && !review && <form noValidate className="flex min-w-0 flex-col gap-4"
           onSubmit={event => { event.preventDefault(); preview(); }}>
           <p className="text-sm">{table.lines.length === 1 ? "1 registro." : `${table.lines.length} registros.`} O arquivo fica neste dispositivo. Apenas os campos selecionados são enviados para revisão.</p>
@@ -191,8 +214,8 @@ export function CsvWizard({ owner, hidden }: { owner: string; hidden: boolean })
           </Button>}
           {review && <Button variant="outline" className="min-h-11" onClick={() => {
             setReview(undefined); setErrors([]); heading.current?.focus();
-          }}>Voltar às colunas</Button>}
-          {table && <Button variant="ghost" className="min-h-11" onClick={() => {
+          }}>{ofx ? "Voltar ao período" : "Voltar às colunas"}</Button>}
+          {(table || bankRows) && <Button variant="ghost" className="min-h-11" onClick={() => {
             reset(); setSuccess(""); heading.current?.focus();
           }}>Cancelar</Button>}
         </div>

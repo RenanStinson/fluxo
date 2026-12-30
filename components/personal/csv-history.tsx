@@ -66,7 +66,7 @@ function BatchCard({ batch, owner, onUndone }: { batch: CsvBatch; owner: string;
             <Link prefetch={false} className="block rounded py-3 text-sm wrap-anywhere hover:underline focus-visible:outline-2 focus-visible:-outline-offset-2"
               href={statementHref(item.month.slice(0, 7)) + "&ocorrencia=" + item.id}>
               <span className="font-medium">{item.description}</span> · {formatCompetence(item.month.slice(0, 7))}
-              {item.description !== item.source && <span className="block">No CSV: {item.source}</span>}
+              {item.description !== item.source && <span className="block">No arquivo: {item.source}</span>}
               <span className="block text-muted-foreground">{outcomes[item.decision]}</span>
             </Link>
           </li>)}

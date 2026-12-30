@@ -11,7 +11,7 @@ import { monthlySummary } from "./period";
 
 const invalid = { ok: false, message: "Atualize a página e confira a conta e os dados do arquivo." } as const;
 const duplicate = { ok: false, message: "Este lote já foi importado. Consulte o histórico antes de enviar novamente." } as const;
-const stale = { ok: false, message: "O Extrato ou as sugestões mudaram. Volte às colunas e revise novamente antes de importar." } as const;
+const stale = { ok: false, message: "O Extrato ou as sugestões mudaram. Volte à etapa anterior e revise novamente antes de importar." } as const;
 
 function refreshFinance() {
   revalidatePath("/extrato");
@@ -30,6 +30,15 @@ async function prepare(workspace: WorkspaceContext, rows: CsvRow[]) {
     .eq("user_id", user.id).eq("fingerprint", fingerprint).maybeSingle();
   if (error) throw new Error("Falha ao verificar lote.");
   if (data) return null;
+
+  const keys = rows.flatMap(row => row.ofxKey ? [row.ofxKey] : []);
+  const imported = new Set<string>();
+  for (let start = 0; start < keys.length; start += 50) {
+    const { data, error } = await supabase.from("personal_csv_items").select("ofx_key")
+      .eq("user_id", user.id).in("ofx_key", keys.slice(start, start + 50));
+    if (error) throw new Error("Falha ao conferir os identificadores OFX.");
+    for (const item of data) imported.add(item.ofx_key);
+  }
 
   const months = [...new Set(rows.map(row => row.date.slice(0, 7)))].sort();
   const from = months[0];
@@ -51,7 +60,7 @@ async function prepare(workspace: WorkspaceContext, rows: CsvRow[]) {
     if (data.length < 100) break;
   }
   const review = reviewCsv(rows, occurrences(), linked).map(row => ({
-    ...row, suggestion: suggestClassification(rules, row.description, row.direction),
+    ...row, alreadyImported: !!row.ofxKey && imported.has(row.ofxKey), suggestion: suggestClassification(rules, row.description, row.direction),
   }));
   return { fingerprint, rows: review, revision: digest(JSON.stringify(review)) };
 }
@@ -59,7 +68,8 @@ async function prepare(workspace: WorkspaceContext, rows: CsvRow[]) {
 export async function previewCsv(input: unknown) {
   const workspace = await personalWorkspace();
   const parsed = previewInput.safeParse(input);
-  if (!releasedFeature("FLX-09") || !releasedFeature("FLX-06") || !parsed.success || parsed.data.owner !== workspace.user.id) return invalid;
+  if (!releasedFeature("FLX-09") || !releasedFeature("FLX-06") || !parsed.success || parsed.data.owner !== workspace.user.id ||
+      (parsed.data.rows[0].ofxKey && !releasedFeature("FLX-11"))) return invalid;
   try {
     const result = await prepare(workspace, parsed.data.rows);
     if (!result) return duplicate;
@@ -73,7 +83,8 @@ export async function previewCsv(input: unknown) {
 export async function commitCsv(input: unknown) {
   const workspace = await personalWorkspace();
   const parsed = commitInput.safeParse(input);
-  if (!releasedFeature("FLX-09") || !releasedFeature("FLX-06") || !parsed.success || parsed.data.owner !== workspace.user.id) return invalid;
+  if (!releasedFeature("FLX-09") || !releasedFeature("FLX-06") || !parsed.success || parsed.data.owner !== workspace.user.id ||
+      (parsed.data.rows[0].ofxKey && !releasedFeature("FLX-11"))) return invalid;
   const { owner, rows, revision, choices } = parsed.data;
   let review;
   try {
@@ -89,7 +100,7 @@ export async function commitCsv(input: unknown) {
     p_owner: owner, p_fingerprint: review.fingerprint,
     p_rows: rows.map((row, i) => ({
       month: row.date.slice(0, 7) + "-01", description: row.description,
-      direction: row.direction, amount_cents: row.cents, choice: choices[i], ...assignments[i],
+      direction: row.direction, amount_cents: row.cents, choice: choices[i], ofx_key: row.ofxKey, ...assignments[i],
     })),
   });
   if (error?.code === "23505") return { ok: false as const, message: "Lote ou movimentação já vinculados. Atualize o histórico e refaça a revisão." };
