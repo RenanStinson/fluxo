@@ -199,6 +199,35 @@ model personal_classification_rules {
 }
 
 /// This model contains row level security and requires additional setup for migrations. Visit https://pris.ly/d/row-level-security for more info.
+model personal_reserve_goals {
+  user_id String @default(dbgenerated("auth.uid()")) @db.Uuid
+  id String @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  name String
+  target_cents Int
+  personal_workspaces personal_workspaces @relation(fields: [user_id], references: [user_id], onDelete: Cascade, onUpdate: NoAction)
+  personal_reserve_movements personal_reserve_movements[]
+
+  @@id([user_id, id])
+  @@schema("public")
+}
+
+/// This model contains row level security and requires additional setup for migrations. Visit https://pris.ly/d/row-level-security for more info.
+model personal_reserve_movements {
+  user_id String @default(dbgenerated("auth.uid()")) @db.Uuid
+  id String @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  goal_id String @db.Uuid
+  month DateTime @db.Date
+  change_cents Int
+  created_at DateTime @default(now()) @db.Timestamptz(6)
+  personal_reserve_goals personal_reserve_goals @relation(fields: [user_id, goal_id], references: [user_id, id], onDelete: NoAction, onUpdate: NoAction)
+  personal_workspaces personal_workspaces @relation(fields: [user_id], references: [user_id], onDelete: Cascade, onUpdate: NoAction)
+
+  @@id([user_id, id])
+  @@index([user_id, goal_id, month])
+  @@schema("public")
+}
+
+/// This model contains row level security and requires additional setup for migrations. Visit https://pris.ly/d/row-level-security for more info.
 model personal_csv_batches {
   user_id String @default(dbgenerated("auth.uid()")) @db.Uuid
   id String @default(dbgenerated("gen_random_uuid()")) @db.Uuid
@@ -249,6 +278,8 @@ model personal_profiles {
 /// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
 /// This model contains row level security and requires additional setup for migrations. Visit https://pris.ly/d/row-level-security for more info.
 model personal_workspaces {
+  personal_reserve_movements personal_reserve_movements[]
+  personal_reserve_goals personal_reserve_goals[]
   personal_csv_batches personal_csv_batches[]
   user_id                  String                     @id @default(dbgenerated("auth.uid()")) @db.Uuid
   theme                    String                     @default("dark")

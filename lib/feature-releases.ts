@@ -15,7 +15,7 @@ export const featureReleases = {
   "FLX-10": "beta",
   "FLX-11": "beta",
   "FLX-12": "backlog",
-  "FLX-13": "backlog",
+  "FLX-13": "beta",
   "FLX-14": "backlog",
   "FLX-15": "backlog",
 } as const satisfies Record<string, ReleaseStage>;

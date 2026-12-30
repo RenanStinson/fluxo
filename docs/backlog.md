@@ -195,14 +195,29 @@ O piloto **Compromissos futuros** reúne despesas recorrentes e parcelas por com
 
 **Decisão para avançar:** comparar o tempo e as correções ao registrar o mesmo conjunto fictício manualmente e por arquivo. Validar repetição do envio, cancelamento, reversão e isolamento entre contas. Qualquer duplicação ou gravação parcial inesperada bloqueia a expansão.
 
-## Etapa 4 — Investigar novos serviços
+## Etapa 4 — Metas de reserva
 
-Os itens abaixo estão em **Backlog para pesquisa**. A especificação atual exclui esses domínios ou canais. Cada um precisa de uma decisão de escopo e de uma especificação aprovada antes de ser implementado. Protótipos usam dados fictícios. Se liberados aos usuários, seguem a mesma regra de **Beta**.
+| ID | Prioridade | Recurso |
+| --- | --- | --- |
+| FLX-13 | P2 · M | **Metas de reserva.** Definir um valor-alvo e acompanhar o que foi guardado e retirado em cada mês. |
+
+### Aceite técnico do FLX-13
+
+**Objetivo:** em Dashboard → Metas de reserva, acompanhar um ou mais objetivos pessoais em reais. Acesso pelo fluxo normal, selo Beta e comentários para todas as contas autenticadas.
+
+- Criar uma meta com nome próprio e valor positivo em centavos. Permitir editar nome e objetivo sem apagar o histórico. Não aceitar nomes vazios ou duplicados na conta. Excluir somente uma meta sem movimentações e pedir confirmação.
+- Registrar manualmente o que a pessoa já separou ou retirou, inclusive reservas anteriores, na competência selecionada até o mês atual de São Paulo. Mostrar a origem manual e explicar que não há transferência bancária. Não gerar receita, despesa, confirmação ou ajuste no Extrato, saldo, projeção ou fechamento.
+- Mostrar a reserva acumulada até o mês, o que falta, o percentual, os aportes e retiradas do mês e o histórico. Se a reserva superar o objetivo, exibir o valor real e limitar a barra a 100%. Se ficar abaixo dele, voltar a mostrar a diferença. Ocultar valores e progresso conforme a preferência do Dashboard.
+- Sem metas, orientar a criação da primeira. Sem registros no período, exibir o acumulado anterior. Impedir mês futuro, repetição do mesmo envio e saldo negativo em qualquer fechamento, inclusive nas correções retroativas. Permitir remover um registro após confirmação, preservando o restante.
+- Validar com Zod, sessão no servidor, RLS e referência composta por dono. Testar centavos, virada de ano, limite atingido, cancelamento, erro, histórico, isolamento entre duas contas, teclado e telas pequenas e grandes.
+
+## Backlog separado — Serviços para pesquisa
+
+FLX-12, FLX-14 e FLX-15 ficam reservados para avaliação futura. Cada proposta precisa de decisão de escopo e especificação antes de iniciar um piloto. A conexão bancária depende da definição das contas manuais.
 
 | ID | Prioridade | Serviço proposto e condição para iniciar um piloto |
 | --- | --- | --- |
 | FLX-12 | P2 | **Resumo mensal por e-mail.** Validar a demanda após FLX-07. Exigir adesão opcional, cancelamento fácil e um envio por competência. Manter valores e descrições no app e exigir autenticação ao abrir o resumo. |
-| FLX-13 | P2 | **Metas de reserva.** Testar se o usuário consegue definir um objetivo e acompanhar o progresso mensal. Especificar a origem dos aportes e demonstrar que a reserva não é contada duas vezes como despesa. |
 | FLX-14 | P2 | **Contas e cartões manuais.** Especificar saldo inicial, transferências, fechamento e pagamento de fatura. Demonstrar com uma compra parcelada que o pagamento da fatura não duplica a despesa. Manter o cadastro mensal simples para quem não usar contas. |
 | FLX-15 | P2 | **Conexão bancária via Open Finance.** Após FLX-09 e FLX-14, avaliar parceiro, custo por conta ativa, segurança e obrigações de tratamento dos dados. Antes do piloto, demonstrar consentimento, revogação, falha de sincronização e conciliação sem duplicar o que a pessoa já registrou. |
 
@@ -228,6 +243,7 @@ O controle de limites financeiros continua fora do plano. O lançamento manual p
 | FLX-08 | Beta publicado | Equipe do Fluxo | Todas as contas autenticadas | Após os primeiros comentários | Publicado no commit 324ec73. Modelos e classificações inativas validados em réplica local. |
 | FLX-09 | Beta publicado | Equipe do Fluxo | Todas as contas autenticadas | Após os primeiros comentários | Extrato → Importar CSV. Reenvio em duas abas, vínculos e reversão validados na réplica local. Teste autenticado em produção pendente. |
 | FLX-10 | Beta publicado | Equipe do Fluxo | Todas as contas autenticadas | Após os primeiros comentários | Commit 54eda2b. Prioridade, aceite por linha e isolamento testados na réplica. Teste autenticado em produção pendente. |
-| FLX-11 | Em revisão local | Equipe do Fluxo | Todas as contas autenticadas | Antes da publicação | Na réplica, OFX 1 e 2 fictícios passaram na leitura. Reenvio e sobreposição de lotes, isolamento e reversão verificados. Migração em produção, publicação e teste autenticado pendentes. |
+| FLX-11 | Beta publicado | Equipe do Fluxo | Todas as contas autenticadas | Após os primeiros comentários | Commit b8961de. Migração aplicada e publicação verificada. Teste autenticado em produção pendente. |
+| FLX-13 | Em revisão local | Equipe do Fluxo | Todas as contas autenticadas | Antes da publicação | Na réplica, conferidos os saldos, o histórico retroativo, a ocultação de valores, o isolamento e as telas de 320 e 1366 px. Migração e publicação pendentes. |
 
 Na próxima revisão, incluir uma linha para cada item que sair do backlog. A ordem é uma proposta de prioridade, sem compromisso de calendário.

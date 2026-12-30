@@ -9,7 +9,7 @@ import { adjacentMonth, firstMonth, lastMonth } from "@/lib/personal/period";
 const shortCompetence = new Intl.DateTimeFormat("pt-BR", { month: "long", year: "numeric", timeZone: "UTC" });
 
 /** Compact month switcher in a single pill: previous, month field with Consultar, next. */
-export function MonthSwitcher({ month, path }: { month: string; path: "/dashboard" | "/extrato" | "/dashboard/fechamento" }) {
+export function MonthSwitcher({ month, path }: { month: string; path: "/dashboard" | "/extrato" | "/dashboard/fechamento" | "/dashboard/reservas" }) {
   const previous = adjacentMonth(month, -1);
   const next = adjacentMonth(month, 1);
   const describe = (value: string) => shortCompetence.format(new Date(value + "-01"));

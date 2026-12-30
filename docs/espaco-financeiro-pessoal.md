@@ -45,7 +45,8 @@ O Dashboard segue o layout de referência aprovado: cabeçalho em blocos flutuan
 - **Sem dados:** sem despesas no mês, a rosca e as modalidades mostram uma mensagem no lugar do gráfico. Os indicadores mostram R$ 0,00.
 - **Valores ocultos:** além dos indicadores e da lista, ficam ocultas as comparações, os gráficos e as barras de modalidade, porque as proporções também revelam valores. Uma mensagem indica como exibi-los.
 - **Acessibilidade:** os gráficos usam o `accessibilityLayer` e têm uma lista equivalente para leitores de tela. As cores nunca são o único indicador: as comparações têm texto e ícone de tendência.
-- **Fora do escopo:** metas, contas, cartões, investimentos, busca, notificações e recomendações automáticas.
+- **Metas de reserva (FLX-13):** acompanhamento mensal manual, independente dos lançamentos. A meta usa o valor-alvo vigente em todos os meses consultados. Editá-lo recalcula o percentual e o que falta sem modificar os aportes e retiradas. Veja o [aceite técnico](backlog.md#aceite-técnico-do-flx-13).
+- **Fora do escopo:** contas, cartões, investimentos, busca, notificações e recomendações automáticas.
 
 #### Celular
 
@@ -354,7 +355,7 @@ A implementação está concluída quando todos os itens abaixo forem atendidos.
 - Antes de implementar, compare a regra com o que já existe em rotas, componentes, módulos de `lib/personal`, tabelas, funções do banco e autenticação. Implemente só o que falta ou o que diverge da regra.
 - Reaproveite os padrões do projeto: componentes do shadcn/ui, Server Actions com validação zod, sessão derivada no servidor, RLS por `user_id` e valores em centavos.
 - Mudanças no banco começam no Prisma (`prisma/schema.prisma`) e entram como novas migrações SQL em `prisma/migrations/`, compatíveis com os dados existentes. Converta os valores antigos em vez de apagá-los. Não edite uma migração já aplicada em produção.
-- Mantenha a identidade visual do Fluxo e o escopo financeiro descrito aqui: receitas, despesas, recorrências, parcelas, saldo mensal, extrato, categorias e tipos. Orçamentos, metas, contas bancárias, cartões e investimentos como funcionalidade ficam fora do escopo.
+- Mantenha a identidade visual do Fluxo e o escopo financeiro descrito aqui: receitas, despesas, recorrências, parcelas, saldo mensal, extrato, categorias e tipos. As metas de reserva registram valores já separados pelo usuário e preservam o saldo mensal. Orçamentos, contas bancárias, cartões e investimentos como funcionalidade ficam fora do escopo.
 
 ## Publicação e verificação
 

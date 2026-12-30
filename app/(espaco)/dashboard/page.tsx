@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { CalendarCheck, CalendarDays, ChartNoAxesCombined, Eye, EyeOff } from "lucide-react";
+import { PiggyBank, CalendarCheck, CalendarDays, ChartNoAxesCombined, Eye, EyeOff } from "lucide-react";
 import { FeatureBadge } from "@/components/feature-badge";
 import { Button } from "@/components/ui/button";
 import { Alert, AlertDescription } from "@/components/ui/alert";
@@ -49,6 +49,7 @@ export default async function DashboardPage({ searchParams }: PageProps<"/dashbo
   const closing = releasedFeature("FLX-07") && review;
   const commitments = releasedFeature("FLX-02");
   const projection = releasedFeature("FLX-03");
+  const reserves = releasedFeature("FLX-13");
 
   return <PageReveal>
     <div className="xl:grid xl:grid-cols-[3rem_minmax(0,1fr)] xl:gap-6">
@@ -93,7 +94,12 @@ export default async function DashboardPage({ searchParams }: PageProps<"/dashbo
         {confirmations && <ConfirmationSummary summary={confirmationSummary(occurrences, confirmations)}
           hidden={hidden} month={month} />}
 
-        {(closing || commitments || projection) && <div className="flex flex-wrap justify-end gap-2">
+        {(closing || commitments || projection || reserves) && <div className="flex flex-wrap justify-end gap-2">
+          {reserves && <Button asChild variant="outline" className="h-11 w-full bg-card/90 sm:w-auto">
+            <Link href={`/dashboard/reservas?mes=${month}`} prefetch={false}>
+              <PiggyBank aria-hidden="true" />{reserves.title} <FeatureBadge feature={reserves.id} />
+            </Link>
+          </Button>}
           {closing && <Button asChild variant="outline" className="h-11 w-full bg-card/90 sm:w-auto">
             <Link href={`/dashboard/fechamento?mes=${month}`} prefetch={false}>
               <CalendarCheck aria-hidden="true" />Resumo de fechamento <FeatureBadge feature="FLX-07" />
