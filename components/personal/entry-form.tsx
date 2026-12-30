@@ -171,12 +171,12 @@ export function EntryForm({ ruleBook, entry, review, template, templateOwner, ca
       secondary={templateOwner && direction && !template
         ? { label: "Salvar como modelo", schema: templateInput, action: saveTemplate } : undefined}>
       {entry && <input type="hidden" name="id" value={entry.id} />}
-      <ValidatedField name="direction" labelId={prefix + "-natureza"} label="Natureza do lançamento">
+      <ValidatedField name="direction" labelId={prefix + "-natureza"} label={hero ? "O que deseja registrar?" : "Natureza do lançamento"}>
         {(control) => <RadioGroup name="direction" value={direction} onValueChange={chooseDirection} {...control}
           aria-labelledby={prefix + "-natureza"} required className="grid-cols-2 gap-2">
           {natures.map(({ value, label, icon: Icon, tone }) => <Label key={value} htmlFor={prefix + "-" + value}
-            data-active={direction === value}
-            className={hero ? `min-h-12 cursor-pointer justify-center rounded-full border bg-transparent px-4 focus-within:ring-[3px]
+            data-kind={value} data-active={direction === value}
+            className={hero ? `entry-direction min-h-12 cursor-pointer justify-center rounded-full border bg-transparent px-4 focus-within:ring-[3px]
               focus-within:ring-ring/50 data-[active=true]:border-transparent data-[active=true]:bg-card data-[active=true]:shadow-sm`
               : "min-h-11 cursor-pointer rounded-md border bg-background px-3"}>
             <RadioGroupItem id={prefix + "-" + value} value={value} className={hero ? "sr-only" : undefined} />

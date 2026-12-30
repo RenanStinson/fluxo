@@ -1,5 +1,9 @@
 @import "tailwindcss";
 @import "tw-animate-css";
+@import "./styles/workspace.css";
+@import "./styles/dashboard.css";
+@import "./styles/finance.css";
+@import "./styles/access.css";
 
 /* shadcn/ui `dark:` styles follow the theme chosen in Fluxo, not the operating system. */
 @custom-variant dark (&:where([data-theme=dark], [data-theme=dark] *));
@@ -29,29 +33,29 @@
 }
 
 :root, .workspace {
-  --background: #f1f6e2;
-  --foreground: #161b10;
+  --background: #f4f7f6;
+  --foreground: #102921;
   --card: #ffffff;
-  --primary: #3f6212;
+  --primary: #08634e;
   --primary-foreground: #ffffff;
-  --secondary: #e7efd2;
-  --muted-foreground: #586048;
-  --border: #d7e1bf;
-  --input: #7f8a6c;
-  --ring: #4d7c0f;
+  --secondary: #e8f2ed;
+  --muted-foreground: #597068;
+  --border: #dfe8e4;
+  --input: #899e96;
+  --ring: #008461;
   --destructive: #c0283a;
-  --positive: #3f6a0c;
+  --positive: #007456;
   --negative: #c8283e;
   color-scheme: light;
 }
 
 .workspace[data-theme="dark"] {
-  --background: #131f1a;
+  --background: #081915;
   --foreground: #edf6ef;
-  --card: #1a2b22;
-  --secondary: #263c30;
+  --card: #102820;
+  --secondary: #203a32;
   --muted-foreground: #b6c8bd;
-  --border: #496256;
+  --border: #314d44;
   --input: #7c998b;
   --ring: #78deb6;
   --destructive: #b3233a;
@@ -64,12 +68,6 @@ body, .workspace {
   background-color: var(--background);
   color: var(--foreground);
   font-family: var(--font-geist-sans), Arial, sans-serif;
-}
-
-/* Light theme: soft lime wash from the top, as in the mobile reference. */
-.workspace:not([data-theme="dark"]) {
-  background-image: linear-gradient(180deg, #e3efb8 0%, #eef5d6 28%, #f4f8e8 60%, #f7f9f0 100%);
-  background-attachment: fixed;
 }
 
 .workspace {
@@ -152,20 +150,4 @@ body, .workspace {
 
 html {
   scroll-padding-top: 1rem;
-}
-
-/* Indicator cards: a round cut in the top-right corner holds the shortcut button, as in the reference design.
-   A mask (not a painted circle) keeps the page background, or the user's image, visible through the cut. */
-.card-notch {
-  --notch-center: 1.375rem;
-  --notch-radius: 1.85rem;
-  mask-image: radial-gradient(circle at calc(100% - var(--notch-center)) var(--notch-center),
-    transparent var(--notch-radius), #000 calc(var(--notch-radius) + 0.5px));
-}
-
-/* Highlighted balance card on mobile: deep tone of the user's accent with a faint diagonal texture. */
-.hero-balance {
-  background:
-    repeating-linear-gradient(135deg, rgb(255 255 255 / 0.035) 0 2px, transparent 2px 9px),
-    radial-gradient(120% 130% at 0% 0%, color-mix(in oklab, var(--primary) 48%, #0a1205) 0%, #0c1508 62%, #080d05 100%);
 }

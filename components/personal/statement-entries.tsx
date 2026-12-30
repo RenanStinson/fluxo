@@ -98,8 +98,9 @@ function SeriesMutationForm({ series, occurrence, month, categories, types, edit
   </ActionForm>;
 }
 
-function EntryManagement({ series, occurrence, categories, types, onSaved, selected }: Classifications & {
+function EntryManagement({ series, occurrence, categories, types, onSaved, selected, hidden }: Classifications & {
   selected: boolean;
+  hidden: boolean;
   series: Entry;
   occurrence: Occurrence;
   onSaved: (message: string) => void;
@@ -123,7 +124,7 @@ function EntryManagement({ series, occurrence, categories, types, onSaved, selec
 
   return <Collapsible defaultOpen={selected} className="group max-w-md">
     <CollapsibleTrigger asChild>
-      <Button id={prefix} autoFocus={selected} type="button" variant="outline" size="sm" className="min-h-9 scroll-mt-36"
+      <Button id={prefix} autoFocus={selected} type="button" variant="outline" size="sm" className="min-h-11 scroll-mt-36"
         aria-label={`Ver detalhes de ${occurrence.description} em ${competence}`}>
         Ver detalhes <ChevronDown aria-hidden="true" className="transition-transform group-data-[state=open]:rotate-180" />
       </Button>
@@ -132,7 +133,7 @@ function EntryManagement({ series, occurrence, categories, types, onSaved, selec
       {!operation && series.schedule !== "once" && <dl className="flex flex-wrap gap-x-5 gap-y-2 text-sm text-muted-foreground">
         <div><dt>Competência inicial</dt><dd className="font-medium text-foreground">{formatCompetence(series.starts_on.slice(0, 7))}</dd></div>
         {series.schedule === "installments" && <div><dt>Valor total cadastrado</dt>
-          <dd className="font-medium text-foreground"><FinancialAmount cents={series.amount_cents} /></dd></div>}
+          <dd className="font-medium text-foreground"><FinancialAmount cents={series.amount_cents} hidden={hidden} /></dd></div>}
       </dl>}
       {operation ? <>
         {series.schedule !== "once" ? <SeriesMutationForm key={operation} series={series} occurrence={occurrence}
@@ -144,7 +145,7 @@ function EntryManagement({ series, occurrence, categories, types, onSaved, selec
           setOperation(null);
           document.getElementById(prefix)?.focus();
         }}>Cancelar</Button>
-      </> : <div className="flex flex-wrap gap-2">
+      </> : <div className="flex flex-wrap gap-2 max-sm:[&_[data-slot=button]]:min-h-11">
         <Button type="button" variant="outline" size="sm" onClick={() => setOperation("edit")}>Editar</Button>
         <Button type="button" variant="outline" size="sm" onClick={() => setOperation("delete")}>Excluir</Button>
       </div>}
@@ -200,7 +201,7 @@ function ConfirmationButton({ owner, item, confirmed, onFiltered }: {
         {confirmed && <CircleCheck aria-hidden="true" className="size-4" />}
         {confirmed ? status : "A conferir"}
       </span>
-      <Button type="button" variant={confirmed ? "ghost" : "secondary"} size="sm" className="min-h-10"
+      <Button type="button" variant={confirmed ? "ghost" : "secondary"} size="sm" className="min-h-11"
         aria-label={`${action} · ${item.description} em ${formatCompetence(item.competence)}`}
         aria-busy={pending} aria-disabled={pending} onClick={() => { if (!pending) submit(); }}>
         {pending ? "Salvando…" : action} <FeatureBadge feature="FLX-06" />
@@ -210,10 +211,11 @@ function ConfirmationButton({ owner, item, confirmed, onFiltered }: {
   </div>;
 }
 
-export function StatementEntries({ reviewOwner, confirmed, filtered, occurrences, series, categories, types, emptyMessage, focusId }: Classifications & {
+export function StatementEntries({ reviewOwner, confirmed, filtered, occurrences, hidden, series, categories, types, emptyMessage, focusId }: Classifications & {
   reviewOwner?: string;
   confirmed?: Set<string>;
   filtered?: boolean;
+  hidden: boolean;
   focusId?: string;
   occurrences: Occurrence[];
   series: Entry[];
@@ -230,13 +232,13 @@ export function StatementEntries({ reviewOwner, confirmed, filtered, occurrences
     <div ref={status} role="status" tabIndex={-1} className={notice.message ? "mb-2 rounded-lg outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50" : "sr-only"}>
       {notice.message && <Alert role="presentation"><CircleCheck aria-hidden="true" /><AlertDescription>{notice.message}</AlertDescription></Alert>}
     </div>
-    <PeriodEntries entries={occurrences} categories={categories} types={types} showCompetence emptyMessage={emptyMessage} controls={(occurrence) => {
+    <PeriodEntries entries={occurrences} hidden={hidden} categories={categories} types={types} showCompetence emptyMessage={emptyMessage} controls={(occurrence) => {
       const entry = records.get(occurrence.id);
       return entry && <div className="flex flex-wrap items-start gap-2">
         {reviewOwner && <ConfirmationButton owner={reviewOwner} item={occurrence}
           confirmed={confirmed?.has(occurrenceKey(occurrence)) ?? false}
           onFiltered={filtered ? (message) => setNotice({ message }) : undefined} />}
-        <EntryManagement series={entry} occurrence={occurrence} selected={focusId === occurrence.id}
+        <EntryManagement series={entry} occurrence={occurrence} selected={focusId === occurrence.id} hidden={hidden}
           categories={categories} types={types} onSaved={(message) => setNotice({ message })} />
       </div>;
     }} />

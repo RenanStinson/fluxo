@@ -29,34 +29,34 @@ Os cookies persistem entre aberturas do navegador enquanto a sessão estiver vá
 
 ### Visão geral
 
-O Dashboard segue o layout de referência aprovado: cabeçalho em blocos flutuantes, cartões bem arredondados, botões em pílula, números grandes, gráficos e listas compactas. As cores continuam as do tema do Fluxo e a cor principal escolhida pelo usuário. Tudo usa componentes do shadcn/ui: `Card`, `Button`, `Badge`, `Tabs` (variante em pílula), `Progress`, `Avatar`, `Tooltip`, `NativeSelect` e `Chart`, que usa Recharts.
+A [interface do Fluxo](interface-fluxo.md) prioriza o celular. Os cartões usam a transparência escolhida pelo usuário. A navegação e os formulários usam os componentes do shadcn/ui. O saldo fica em destaque com números tabulares e os gráficos usam `Chart` com Recharts.
 
-- **Cabeçalho comum a todas as páginas privadas:** três blocos soltos. À esquerda, a marca Fluxo numa pílula. No centro, o menu em pílula, com o destino ativo na cor principal. À direita, o alternador de tema e a foto do perfil, que leva a **Configurações → Perfil** e mostra as iniciais quando não há foto. Abaixo, o título da página. No celular, o menu fica na barra inferior.
-- **Trilho de seções:** em telas a partir de 1280 px, uma coluna de botões redondos à esquerda leva a Indicadores, Fluxo, Categorias, Modalidades e Últimos lançamentos, com rolagem suave. Os botões ficam centralizados na coluna e no meio da altura da tela, e acompanham a rolagem sem sair da área do painel. O botão da seção visível fica na cor principal, e cada botão tem nome acessível e dica ao passar o ponteiro.
-- **Abertura:** uma saudação pelo horário de São Paulo ("Bom dia", "Boa tarde" ou "Boa noite") com o primeiro nome do perfil, ou "Olá" sem nome. Ao lado ficam o seletor de mês em pílula (**Anterior**, **Mês de referência** com **Consultar** e **Seguinte**) e **Ocultar valores**.
-- **Indicadores:** **Saldo do mês**, **Receitas**, **Despesas** e **Saldo previsto** do mês seguinte. Cada cartão tem um recorte redondo no canto superior direito com um botão de atalho. O recorte é uma máscara, então o fundo do usuário aparece através dele. Os três primeiros comparam com o mês anterior, como "R$ 300,00 a mais que em novembro" ou "Igual a novembro". O saldo previsto compara com o saldo do mês em consulta.
+- **Navegação:** no celular a barra inferior reúne Início, Extrato, Novo e Ajustes. Em telas maiores o cabeçalho reúne a marca, o menu e a ação de criar. O tema e o perfil ficam no topo em todas as larguras.
+- **Trilho de seções:** em telas a partir de 1280 px, uma coluna de botões redondos à esquerda leva a Indicadores, Fluxo, Últimos lançamentos, Categorias e Modalidades, com rolagem suave. Os botões ficam centralizados na coluna e no meio da altura da tela, e acompanham a rolagem sem sair da área do painel. O botão da seção visível fica na cor principal, e cada botão tem nome acessível e dica ao passar o ponteiro.
+- **Abertura:** saudação pelo horário de São Paulo com o primeiro nome do perfil ou "Olá" sem nome. O seletor permite ir ao mês anterior ou seguinte e consultar outro mês e ano.
+- **Indicadores:** o cartão reúne saldo do mês, receitas, despesas e previsão do mês seguinte. O botão de privacidade fica junto ao saldo. Saldo, receitas e despesas comparam com o mês anterior. A previsão compara com o saldo em consulta.
   - **Atalhos:** Receitas e Despesas abrem o Extrato com o filtro de natureza. Saldo abre o Extrato do mês. A previsão abre o resumo do mês seguinte.
-  - **Cor da comparação:** indica se a mudança é favorável. Mais receita ou mais saldo é favorável; mais despesa não é.
+  - **Comparação:** a variação usa sinal ou texto e identifica o mês de referência. O cartão identifica saldos positivos e negativos.
   - **Cálculo da previsão:** usa as recorrências, as parcelas e as alterações de série já previstas para o mês seguinte.
-- **Fluxo dos últimos meses:** barras com degradê da cor principal, com abas **Receitas** e **Despesas** e um seletor de **6** ou **12 meses** até o mês em consulta. O mês em consulta aparece destacado, com uma linha tracejada e o valor numa pílula. Os valores incluem as ocorrências previstas de recorrências e parcelas.
-- **Despesas por categoria:** uma rosca do mês nas cores das categorias, com a maior categoria no centro e uma legenda com valor e percentual entre parênteses. Aparecem as cinco maiores categorias, e as demais se somam em **Outras**. Lançamentos sem categoria entram em **Sem categoria**.
+- **Fluxo dos últimos meses:** o gráfico abre com receitas e despesas lado a lado. As abas permitem isolar uma série e o seletor abrange 6 ou 12 meses. A série individual destaca o valor do mês se positivo. Os dados incluem recorrências e parcelas.
+- **Despesas por categoria:** um gráfico de rosca indica a maior categoria no centro. A legenda mostra nome, valor e percentual. O gráfico reúne as cinco maiores categorias e agrupa as demais em **Outras**. Lançamentos sem categoria entram em **Sem categoria**.
 - **Despesas por modalidade:** únicas, recorrentes e parceladas, cada uma com ícone, valor, percentual e barra de progresso.
-- **Últimos lançamentos:** até cinco ocorrências, com o ícone da categoria, a descrição, a categoria, o tipo, a frequência e o valor com sinal. Mantém **Novo lançamento** e **Ver todos**.
+- **Últimos lançamentos:** até cinco ocorrências com categoria, descrição, tipo, frequência e valor com sinal. **Ver extrato** abre a lista completa do mês. Meses vazios oferecem acesso ao cadastro.
 - **Sem dados:** sem despesas no mês, a rosca e as modalidades mostram uma mensagem no lugar do gráfico. Os indicadores mostram R$ 0,00.
 - **Valores ocultos:** além dos indicadores e da lista, ficam ocultas as comparações, os gráficos e as barras de modalidade, porque as proporções também revelam valores. Uma mensagem indica como exibi-los.
-- **Acessibilidade:** os gráficos usam o `accessibilityLayer` e têm uma lista equivalente para leitores de tela. As cores nunca são o único indicador: as comparações têm texto e ícone de tendência.
+- **Acessibilidade:** os gráficos usam o `accessibilityLayer` e têm uma lista equivalente para leitores de tela. As cores nunca são o único indicador: as comparações têm texto e sinal de variação ou ícone de tendência.
 - **Metas de reserva (FLX-13):** acompanhamento mensal manual, independente dos lançamentos. A meta usa o valor-alvo vigente em todos os meses consultados. Editá-lo recalcula o percentual e o que falta sem modificar os aportes e retiradas. Veja o [aceite técnico](backlog.md#aceite-técnico-do-flx-13).
 - **Fora do escopo:** contas, cartões, investimentos, busca, notificações e recomendações automáticas.
 
 #### Celular
 
 - O Dashboard abre com a saudação e uma frase sobre o mês: "Suas finanças estão no azul em dezembro.", "As despesas passaram as receitas em dezembro.", "Receitas e despesas empatam em dezembro." ou "Nenhum lançamento em dezembro ainda.". Com os valores ocultos, a frase é neutra ("Seu resumo de dezembro está pronto.") para não revelar o sinal do saldo.
-- O saldo do mês aparece num cartão escuro em destaque, num tom profundo da cor principal. O cartão mostra o mês, o botão de ocultar ou exibir valores e a comparação com o mês anterior. Abaixo, três blocos levam a Receitas, Despesas e Previsto. A partir de 768 px, os quatro cartões com recorte substituem esse resumo.
-- O título "Visão geral" fica oculto no celular, mas continua disponível para leitores de tela. Em telas maiores, ele fica na coluna do conteúdo, alinhado aos cartões e ao lado do trilho de seções.
+- O saldo vem primeiro, seguido pelos atalhos dos recursos liberados e pelo fluxo de caixa. A partir de 1024 px o gráfico fica ao lado do saldo.
+- O título "Visão geral" identifica a página para leitores de tela. A saudação identifica o início do conteúdo visual.
 
 ### Novo lançamento
 
-- A tela tem um botão de voltar e um título. A natureza é escolhida em pílulas (**Despesa** com seta para cima em vermelho, **Receita** com seta para baixo em verde). O valor aparece grande num bloco branco, com o prefixo R$ e a categoria logo abaixo. Seguem a descrição, o tipo, a modalidade, a competência com ícone de calendário e o botão **Adicionar lançamento**, largo e alto, no fim.
+- A tela mostra o mês em consulta e permite voltar ao início. O seletor de despesa e receita precede o valor em reais e a categoria. No desktop, o painel lateral traz orientações sobre a primeira competência. No celular, os campos ocupam uma coluna e o menu inferior dá espaço à digitação.
 - A edição de um lançamento no Extrato continua com o formulário compacto.
 
 ## Página inicial pública
@@ -65,7 +65,7 @@ A rota `/` apresenta o Fluxo, os benefícios do resumo mensal, a projeção de r
 
 ### Conceito visual
 
-- O topo tem fundo verde-escuro com uma grade sutil, que se dissolve num degradê até o fundo claro da página. O título é grande e de traço leve. O botão principal usa o verde-limão do Fluxo (`#a3e635`) em formato de pílula, com o ícone de seta num círculo. Um cartão flutuante mostra o resumo do mês.
+- A abertura usa verde profundo com linhas decorativas, título em duas cores, botão principal em verde-limão e uma prévia do resumo mensal.
 - A marca, a fonte de títulos e a paleta verde do Fluxo são mantidas. As peças são componentes do shadcn/ui: `Button`, `Card`, `Badge` e `Separator`. Os desenhos dos exemplos são feitos em CSS e SVG, sem imagens externas.
 - As animações usam Motion (`motion/react`) num Client Component isolado: a abertura entra em sequência, as seções aparecem ao rolar, o cartão de resumo flutua, a linha do gráfico é desenhada e os cartões de categoria sobem com o ponteiro. A página continua estática e o conteúdo vem renderizado do servidor.
 - A sequência de seções é: cabeçalho com navegação em pílula; abertura; três fatos do produto; resumo do mês com cartões de exemplo; grade "Simples e sem planilhas" (recorrências e parcelas, categorias e tipos, começo rápido com espaço privado); personalização da aparência; chamada final em painel verde; rodapé.

@@ -4,8 +4,8 @@ import type { readAppearance } from "@/lib/personal/data";
 import { AppearanceProvider } from "./appearance-provider";
 import { BottomNavigation, WorkspaceHeader, type HeaderProfile } from "./workspace-navigation";
 
-const frameClass = "workspace relative isolate min-h-dvh px-3 pt-3 pb-[calc(6rem+env(safe-area-inset-bottom))]"
-  + " sm:px-6 sm:pt-6 md:px-8 md:pb-8";
+const frameClass = "workspace relative isolate min-h-dvh px-4 pt-0 pb-[calc(6rem+env(safe-area-inset-bottom))]"
+  + " sm:px-6 md:px-8 md:pb-8";
 
 /** Shared private frame: appearance, header, bottom menu. Kept mounted by the (espaco) layout. */
 export function WorkspaceFrame({ appearance, profile, children }: {
@@ -17,7 +17,7 @@ export function WorkspaceFrame({ appearance, profile, children }: {
   return (
     <AppearanceProvider appearance={{ theme, accent_color, card_opacity }} backgroundVersion={backgroundVersion ?? undefined}
       className={frameClass}>
-      <div className="mx-auto max-w-7xl space-y-4 sm:space-y-6">
+      <div className="mx-auto max-w-[76rem] space-y-5 sm:space-y-7">
         <WorkspaceHeader profile={profile} />
         {children}
       </div>
@@ -30,7 +30,7 @@ export function WorkspaceFrame({ appearance, profile, children }: {
 export function WorkspaceFrameSkeleton() {
   return (
     <main className={frameClass} data-theme="dark" aria-busy="true">
-      <div className="mx-auto max-w-7xl space-y-4 sm:space-y-6">
+      <div className="mx-auto max-w-[76rem] space-y-5 sm:space-y-7">
         <div className="space-y-4 sm:space-y-6">
           <div className="flex items-center justify-between">
             <Skeleton className="h-12 w-32 rounded-full" />

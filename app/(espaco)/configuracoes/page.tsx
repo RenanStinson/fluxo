@@ -1,5 +1,5 @@
 import { redirect } from "next/navigation";
-import { UserRound } from "lucide-react";
+import { UserRound, Palette, Shapes, Tags, ListFilter, ShieldCheck, LogOut } from "lucide-react";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { BetaCommentForm } from "@/components/personal/beta-comment-form";
 import { FeatureBadge } from "@/components/feature-badge";
@@ -20,13 +20,13 @@ import { featureTitle, releasedFeature } from "@/lib/beta/model";
 import { personalWorkspace, readCategories, readEntryTypes, readRules } from "@/lib/personal/data";
 
 const sections = [
-  { id: "perfil", title: "Perfil do usuário" },
-  { id: "aparencia", title: "Aparência" },
-  { id: "categorias", title: "Categorias" },
-  { id: "tipos-de-lancamento", title: "Tipos de lançamento" },
-  { id: "regras", title: "Regras de classificação" },
-  { id: "conta-e-seguranca", title: "Conta e segurança" },
-  { id: "sair", title: "Sair" },
+  { id: "perfil", title: "Perfil do usuário", icon: UserRound },
+  { id: "aparencia", title: "Aparência", icon: Palette },
+  { id: "categorias", title: "Categorias", icon: Shapes },
+  { id: "tipos-de-lancamento", title: "Tipos de lançamento", icon: Tags },
+  { id: "regras", title: "Regras de classificação", icon: ListFilter },
+  { id: "conta-e-seguranca", title: "Conta e segurança", icon: ShieldCheck },
+  { id: "sair", title: "Sair", icon: LogOut },
 ] as const;
 
 async function signOut() {
@@ -45,12 +45,13 @@ export default async function SettingsPage({ searchParams }: PageProps<"/configu
   const feedback = releasedFeature("FLX-01");
   const profile = readAccountProfile(workspace.user);
   return <PageReveal>
-    <nav aria-label="Seções de configurações" className="flex flex-wrap gap-2">
-      {sections.filter(section => section.id !== "regras" || rules).map(({ id, title }) => <Button key={id} asChild variant="outline" size="sm">
-        <a href={`#${id}`}>{title}</a>
+    <div className="settings-layout">
+    <nav aria-label="Seções de configurações" className="settings-links">
+      {sections.filter(section => section.id !== "regras" || rules).map(({ id, title, icon: Icon }) => <Button key={id} asChild variant="ghost" size="sm">
+        <a href={`#${id}`}><Icon aria-hidden="true" />{title}</a>
       </Button>)}
     </nav>
-    <div className="grid grid-cols-1 items-start gap-5 lg:grid-cols-2">
+    <div className="settings-panels flex min-w-0 flex-col gap-5">
       <Card id="perfil" className="scroll-mt-4" role="region" aria-labelledby="perfil-titulo">
         <CardHeader><h2 id="perfil-titulo" className="text-lg font-semibold">Perfil do usuário</h2></CardHeader>
         <CardContent className="flex flex-wrap items-start gap-4">
@@ -122,6 +123,7 @@ export default async function SettingsPage({ searchParams }: PageProps<"/configu
           {params.erro === "saida" && <Alert variant="destructive"><AlertDescription>Não foi possível sair. Tente novamente.</AlertDescription></Alert>}
         </CardContent>
       </Card>
+    </div>
     </div>
   </PageReveal>;
 }

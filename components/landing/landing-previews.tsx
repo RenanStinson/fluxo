@@ -1,4 +1,5 @@
 import { Briefcase, CalendarClock, EyeOff, Lock, Moon, Repeat, ShoppingBasket, Sun, Wallet } from "lucide-react";
+import { FlowMark } from "@/components/personal/flow-mark";
 import { cn } from "cn";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -9,7 +10,7 @@ import styles from "./landing.module.css";
 export function Wordmark({ className }: { className?: string }) {
   return (
     <span className={cn(styles.wordmark, className)}>
-      <span className={styles.mark} aria-hidden="true"><span /><span /></span>
+      <FlowMark />
       Fluxo
     </span>
   );
@@ -134,18 +135,18 @@ const categories = [
 
 export function CategoriesPreview() {
   return (
-    <RevealGroup className="flex items-start gap-3 overflow-hidden pt-2 pb-6">
+    <RevealGroup className="grid items-start gap-3 pt-2 pb-6 @sm:grid-cols-3">
       {categories.map(({ icon: Icon, name, type, amount, tone }, index) => (
-        <RevealItem key={name} className={cn("w-36 shrink-0", index === 1 && "mt-8", index === 2 && "mt-16")}>
+        <RevealItem key={name} className={cn("min-w-0", index === 1 && "@sm:mt-8", index === 2 && "@sm:mt-16")}>
           <Lift>
             <Card className={cn(styles.floating, "gap-3 rounded-2xl border-[#e3e9e4] py-4")}>
-              <CardContent className="grid gap-3 px-4">
+              <CardContent className="grid grid-cols-[auto_1fr_auto] items-center gap-2 px-3 @sm:grid-cols-1 @sm:gap-3">
                 <span className={cn("grid size-10 place-items-center rounded-xl", tone)} aria-hidden="true"><Icon className="size-5" /></span>
                 <div>
                   <p className="text-sm font-semibold">{name}</p>
                   <p className="text-xs text-muted-foreground">{type}</p>
                 </div>
-                <p className="text-base font-semibold tabular-nums">{amount}</p>
+                <p className="text-sm font-semibold tabular-nums @md:text-base">{amount}</p>
               </CardContent>
             </Card>
           </Lift>

@@ -44,19 +44,19 @@ export function PeriodEntries({ entries, categories, types, hidden, controls, sh
     const frequency = item.installment ? `Parcela ${item.installment} de ${item.installment_count}`
       : item.schedule === "monthly" ? "Recorrente mensal" : "Única";
     const details = [category?.name ?? "Sem categoria", typeNames.get(item.entry_type_id ?? "") ?? "Sem tipo", frequency];
-    return <li key={`${item.id}:${item.competence}`} className="space-y-3 rounded-2xl border bg-card p-3 shadow-sm">
-      <div className="flex items-center gap-3">
+    return <li key={`${item.id}:${item.competence}`} className="statement-row flex flex-col gap-2.5 rounded-2xl border bg-card p-3.5 sm:p-4">
+      <div className="grid grid-cols-[auto_minmax(0,1fr)] items-center gap-x-3 gap-y-1 sm:grid-cols-[auto_minmax(0,1fr)_fit-content(40%)]">
         {category ? <CategoryMark category={category} large />
           : <span aria-hidden="true" className="grid size-10 shrink-0 place-items-center rounded-full border bg-background text-muted-foreground">
             {income ? <Plus className="size-4" /> : <Minus className="size-4" />}
           </span>}
-        <div className="min-w-0 flex-1">
-          <p className="break-words font-medium">{item.description}</p>
+        <div className="min-w-0 wrap-anywhere">
+          <p className="wrap-anywhere font-semibold">{item.description}</p>
           <p className="text-xs text-muted-foreground">
             <span className="sr-only">{income ? "Receita" : "Despesa"}. </span>{details.join(" · ")}
           </p>
         </div>
-        <p className={`shrink-0 text-right font-semibold tabular-nums ${hidden ? "" : income ? "text-positive" : "text-negative"}`}>
+        <p className={`col-start-2 min-w-0 text-left font-semibold tabular-nums wrap-anywhere sm:col-start-3 sm:text-right ${hidden ? "" : income ? "text-positive" : "text-negative"}`}>
           {!hidden && <span aria-hidden="true">{income ? "+" : "−"}</span>}
           <FinancialAmount cents={item.amount_cents} hidden={hidden} />
         </p>

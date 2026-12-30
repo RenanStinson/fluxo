@@ -15,8 +15,8 @@ function commentTitle(feature: CommentFeature) {
 
 export function ForecastPage({ feature, children, month }: { feature: CommentFeature; children: ReactNode; month?: string }) {
   return <PageReveal>
-    <div className="mx-auto max-w-2xl space-y-4">
-      <Button asChild variant="link" className="px-0">
+    <div className="forecast-view mx-auto max-w-3xl space-y-4 sm:space-y-5">
+      <Button asChild variant="link" className="min-h-11 px-0">
         <Link href={month ? `/dashboard?mes=${month}` : "/dashboard"}><ArrowLeft aria-hidden="true" />Voltar à visão geral</Link>
       </Button>
       {children}

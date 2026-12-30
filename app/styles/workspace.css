@@ -1,0 +1,147 @@
+/* Fluxo: shared surfaces, typography and contrast across the private and public layouts. */
+:root {
+  --brand-ink: #023f34;
+  --brand-lime: #d1fb64;
+  --brand-mint: #76eac1;
+}
+
+@layer base {
+  *, ::after, ::before { border-color: var(--border); }
+  :focus-visible { outline: 3px solid var(--ring); outline-offset: 3px; }
+}
+
+body, .workspace {
+  font-feature-settings: "ss01", "cv01";
+  -webkit-font-smoothing: antialiased;
+}
+
+.workspace {
+  --flow-in: #109e74;
+  --flow-out: #ffad71;
+  --panel-shadow: 0 3px 14px rgb(5 50 40 / .035);
+  --tint: color-mix(in srgb, var(--primary) 9%, var(--card));
+  --soft-ink: color-mix(in srgb, var(--workspace-accent-text) 69%, var(--foreground));
+  --control: color-mix(in srgb, var(--foreground) 20%, var(--card));
+}
+.workspace[data-theme=dark] { --flow-in: var(--brand-mint); --flow-out: #ffc392; }
+.workspace [data-slot=card] {
+  overflow-wrap:anywhere;
+  border-color: var(--border);
+  border-radius: 1.35rem;
+  box-shadow: var(--panel-shadow);
+}
+.workspace :is([data-slot=card-header], [data-slot=card-content]) { min-width: 0; }
+.workspace :is([data-slot=card-title],h1,h2) { letter-spacing: -.03em; }
+.workspace :is([data-slot=input], [data-slot=native-select], [data-slot=textarea]) {
+  background: color-mix(in srgb, var(--background) 55%, var(--card));
+  border-color: var(--control);
+  border-radius: .8rem;
+  min-height: 2.875rem;
+  box-shadow: none;
+  font-size: 1rem;
+}
+.workspace [aria-invalid=true] { border-color: var(--negative); }
+.workspace :is([data-slot=input],[data-slot=textarea],[data-slot=native-select]):focus-visible {
+  background: var(--card);
+  border-color: var(--ring);
+}
+.workspace form [data-slot=field-label] { font-weight: 550; }
+.workspace form [data-slot=field-error] { color: var(--negative); }
+.workspace form [data-slot=button][type=submit]:not(:has(> svg:only-child)) { min-height: 2.75rem; }
+.workspace [data-variant=outline][data-slot=button] { box-shadow: none; }
+.workspace :where(a,button,[role=radio],[role=tab]) { touch-action: manipulation; }
+.workspace :is(a,button):focus-visible { outline: 3px solid var(--ring); outline-offset: 2px; }
+.workspace [data-slot=button]:not(:disabled) { cursor: pointer; }
+.workspace-header .workspace-bar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: clamp(.75rem, 2.6vw, 2rem);
+  min-height: 5.25rem;
+  border-bottom: 1px solid var(--border);
+}
+.fluxo-brand {
+  display: inline-flex;
+  align-items: center;
+  gap: .55rem;
+  font-size: 1.6rem;
+  letter-spacing: -.055em;
+  font-weight: 700;
+}
+.workspace-links { display:flex; align-items:center; gap:.35rem; }
+.workspace-links [aria-current] { color: var(--soft-ink); background-color: var(--tint); font-weight: 600; }
+.workspace-links [aria-current] svg { stroke-width: 2.25; }
+.workspace-links svg { width: 1.12rem; height: 1.12rem; }
+.workspace-bar .create-entry { padding-inline:1.1rem; font-weight: 600; }
+.workspace-header h1 { font-weight: 600; line-height:1.2; }
+.workspace-header + * { min-width: 0; }
+.workspace-header .workspace-bar button[aria-label] { box-shadow:none; }
+.workspace-bottom-nav {
+  --nav-fg: #f9fffc;
+  --nav-active: var(--brand-lime);
+  bottom: max(.625rem, env(safe-area-inset-bottom));
+  margin-inline:auto;
+  width:min(28rem,calc(100% - 1rem));
+  border:1px solid #ffffff21;
+  border-radius:2.3rem;
+  background:#042f28;
+  padding:.08rem .35rem 0;
+  box-shadow:0 6px 24px #001e1a30;
+}
+.workspace-bottom-nav a {
+  color:#d1e4dd;
+  text-align:center;
+  font-weight:500;
+  border-radius:1.8rem;
+}
+.workspace-bottom-nav [aria-current] { color:var(--nav-active); }
+.workspace-bottom-nav [aria-current] > span[aria-hidden] { top:.13rem; height:.18rem; background:var(--nav-active); }
+.workspace-bottom-nav li:has(.mobile-create) a { color:var(--nav-fg); }
+.workspace-bottom-nav .mobile-create { background:var(--nav-active); color:var(--brand-ink); }
+.workspace .workspace-bottom-nav a:focus-visible { outline-offset:-4px; outline-color:var(--brand-lime); }
+.workspace-bottom-nav a:active { background:#ffffff1f; }
+.workspace .month-switch {
+  background-color:var(--card);
+  box-shadow:none;
+  border-radius: 1rem;
+  padding: .2rem;
+}
+.workspace .month-switch input { border:0; background:transparent; min-height:2.625rem; font-size:.92rem; font-weight:550; }
+.workspace .month-switch input:focus-visible { outline:2px solid var(--ring); outline-offset:-2px; }
+.workspace .month-switch button[type=submit] { background:var(--tint); color:var(--soft-ink); min-height:2.45rem; }
+.workspace .month-switch > [data-slot=button] { border-radius:.8rem; }
+
+.workspace-header h1 { overflow-wrap:anywhere; }
+.workspace .month-switch [type=month] { padding-inline:.4rem; }
+.workspace [data-slot=card] :is(h2,h3) { line-height:1.35; }
+.workspace [data-slot=card-header] [data-slot=card-description] { line-height:1.55; }
+.workspace [data-slot=card] :is([data-slot=tabs-list], [data-slot=tabs-trigger]) { box-shadow:none; }
+.workspace [data-slot=field] :is([data-slot=input],[data-slot=textarea],select) { width:100%; }
+.workspace [data-slot=card] [data-slot=card-title] { font-weight:600; }
+.workspace :is([data-slot=alert],[data-slot=alert-dialog-content]) { border-radius:1rem; }
+
+@media (max-width:47.999rem) {
+  .workspace-header .workspace-bar { min-height:4rem; }
+  .workspace-header .workspace-bar button { min-width:2.75rem; min-height:2.75rem; }
+  .workspace-bottom-nav li { min-width:0; }
+  .workspace-header .workspace-title { padding-top:1.2rem; }
+  .workspace-header .workspace-title h1 { font-size:1.45rem; }
+  .workspace input[type=month] { min-width:0; }
+  .workspace-bottom-nav a { font-size:.74rem; }
+  .workspace-bottom-nav a[aria-current] { font-weight:650; }
+  .workspace [data-slot=card] :is([data-slot=card-content],[data-slot=card-header]) { padding-inline:1.05rem; }
+  .workspace [data-slot=card-header]:has([data-slot=card-action]) { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:.6rem; }
+  .workspace [data-slot=card-action] { max-width:100%; }
+  .workspace [data-slot=collapsible-trigger], .workspace form :is([data-slot=button],input[type=file]) { min-height:2.75rem; }
+  .workspace :is(input,select,textarea):not([type=checkbox],[type=radio],[type=file],[type=range],[type=hidden]) { font-size:1rem; }
+  .workspace :is(a,button,input,select,[tabindex="0"]) { scroll-margin-block-end:calc(6.5rem + env(safe-area-inset-bottom)); }
+  .workspace :is(input:not([type=hidden]),textarea,select,[contenteditable=true]):focus { scroll-margin-bottom:max(9rem,35dvh); }
+}
+
+.flow-art {
+  position:absolute;
+  width:100%; height:82%; top:-3%; right:-7%;
+  pointer-events:none;
+  mask-image: linear-gradient(90deg,transparent 38%, black 83%),linear-gradient(180deg,black 36%, transparent 80%);
+  mask-composite: intersect;
+}

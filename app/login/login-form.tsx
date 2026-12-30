@@ -102,8 +102,8 @@ export function LoginForm() {
   const password = field("password", register ? "password-hint" : undefined);
 
   return <div className="space-y-4">
-    <h1 className="text-2xl font-semibold tracking-tight">{register ? "Criar conta pessoal" : "Entrar no Fluxo"}</h1>
-    <Button type="button" className="w-full" variant="outline" onClick={google} disabled={busy}>Continuar com Google</Button>
+    <h1 className="text-3xl font-semibold tracking-tight">{register ? "Criar conta pessoal" : "Entrar no Fluxo"}</h1>
+    <Button type="button" className="w-full" variant="outline" onClick={google} disabled={busy}><span className="google-letter" aria-hidden="true">G</span>Continuar com Google</Button>
     <form ref={formRef} onSubmit={submit} noValidate
       onChange={(event) => {
         const { name } = event.target as EventTarget & { name?: string };
@@ -123,7 +123,7 @@ export function LoginForm() {
           {register && <FieldDescription id="password-hint">Use pelo menos 8 caracteres.</FieldDescription>}
           {password.error}
         </Field>
-        <Button className="w-full" type="submit" disabled={busy}>{register ? "Criar conta" : "Entrar"}</Button>
+        <Button className="h-12 w-full" type="submit" disabled={busy}>{register ? "Criar conta" : "Entrar"}</Button>
       </FieldGroup>
     </form>
     <Button className="w-full" type="button" variant="link" disabled={busy}

@@ -34,8 +34,8 @@ export default async function CsvImportPage({ searchParams }: PageProps<"/extrat
   const link = (number: number) => `/extrato/importar?mes=${month}${ofx ? "&formato=ofx" : ""}&pagina=${number}#historico`;
 
   return <PageReveal>
-    <section className="mx-auto flex w-full max-w-3xl flex-col gap-5">
-      <Button asChild variant="link" className="self-start px-0">
+    <section className="import-panel mx-auto flex w-full max-w-3xl flex-col gap-4">
+      <Button asChild variant="link" className="min-h-11 self-start px-0">
         <Link href={statementHref(month)}><ChevronLeft aria-hidden="true" /> Voltar ao Extrato</Link>
       </Button>
       <h2 className="text-2xl font-semibold">{feature.title} <FeatureBadge feature={feature.id} /></h2>

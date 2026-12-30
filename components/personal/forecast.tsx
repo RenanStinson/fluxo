@@ -16,17 +16,17 @@ export function ForecastHeader({ feature, title, path, horizon, hidden, children
   hidden: boolean;
   children: ReactNode;
 }) {
-  return <header className="space-y-2 px-1">
+  return <header className="forecast-intro flex flex-col gap-3">
     <h1 className="text-2xl font-semibold">{title} <FeatureBadge feature={feature} /></h1>
     <p className="text-sm text-muted-foreground">{children}</p>
     {hidden && <p className="text-sm">Valores ocultos. Para exibi-los, use o Dashboard.</p>}
-    <nav className="flex flex-wrap gap-2 pt-1" aria-label="Período da previsão">
-      {horizons.map(value => <Button asChild key={value} variant={horizon === value ? "default" : "outline"}>
+    <nav className="grid w-full grid-cols-3 gap-1 rounded-2xl border bg-card p-1" aria-label="Período da previsão">
+      {horizons.map(value => <Button asChild key={value} variant={horizon === value ? "default" : "ghost"} className="min-h-11 px-1">
         <Link href={`${path}?meses=${value}`} prefetch={false}
           aria-current={horizon === value ? "page" : undefined}>{value} meses</Link>
       </Button>)}
     </nav>
-    <Button asChild variant="link" className="px-0"><a href="#comentarios">Comentar sobre a previsão</a></Button>
+    <Button asChild variant="link" className="min-h-11 self-start px-0"><a href="#comentarios">Comentar sobre a previsão</a></Button>
   </header>;
 }
 

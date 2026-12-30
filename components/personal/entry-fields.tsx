@@ -79,7 +79,7 @@ export function EntryFields({ prefix, entry, description, onDescriptionChange, s
   </ValidatedField>;
 
   return <>
-    {hero ? <div className="flex flex-col gap-3 rounded-3xl border bg-card p-4 shadow-sm has-[input:focus-visible]:ring-[3px]
+    {hero ? <div className="entry-amount flex flex-col gap-3 rounded-3xl border bg-card p-4 shadow-sm has-[input:focus-visible]:ring-[3px]
       has-[input:focus-visible]:ring-ring/50 [&_[data-slot=native-select-wrapper]]:w-full">
       {amountField}
     </div> : amountField}

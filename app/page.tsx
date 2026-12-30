@@ -1,3 +1,4 @@
+import { FlowArtwork } from "@/components/personal/flow-mark";
 import type { ReactNode } from "react";
 import { ArrowUpRight, Check, EyeOff, Image as ImageIcon, Mail, Palette, ShieldCheck } from "lucide-react";
 import { Bricolage_Grotesque } from "next/font/google";
@@ -53,7 +54,8 @@ export default function LandingPage() {
   return (
     <LandingMotion>
       <main className={styles.page} id="inicio">
-        <div className={cn(styles.hero, styles.dark, "px-5 sm:px-8")}>
+        <div className={cn(styles.hero, styles.dark, "relative isolate overflow-hidden px-5 sm:px-8")}>
+          <FlowArtwork />
           <header className="mx-auto flex h-20 max-w-6xl items-center justify-between gap-4">
             <Link href="/" aria-label="Fluxo, página inicial" className="rounded-lg"><Wordmark className="text-white" /></Link>
             <nav aria-label="Seções da página" className="hidden md:block">
@@ -73,11 +75,11 @@ export default function LandingPage() {
           <section aria-labelledby="landing-title" className="mx-auto grid max-w-6xl grid-cols-1 items-center gap-12 pt-10 pb-44 md:pt-16 lg:grid-cols-[minmax(0,1.15fr)_minmax(0,0.85fr)]">
             <RevealGroup onLoad className="grid justify-items-start gap-6">
               <RevealItem>
-                <Badge variant="outline" className="border-white/20 bg-white/5 px-3 py-1 text-[#d9f99d]">Finanças pessoais, mês a mês</Badge>
+                <Badge variant="outline" className="border-white/20 bg-white/5 px-3 py-1 text-[#d9f99d]">Finanças pessoais</Badge>
               </RevealItem>
               <RevealItem>
-                <h1 id="landing-title" className={cn(display.className, "text-[clamp(2.1rem,5.5vw,4.75rem)] leading-[1.02] font-light tracking-[-0.04em] text-white")}>
-                  Finanças em dia,<br />meses mais claros
+                <h1 id="landing-title" className={cn(display.className, "text-[clamp(2.1rem,5.5vw,4.75rem)] leading-[1.02] font-medium tracking-[-0.04em] text-white")}>
+                  Finanças em dia,<br /><span className="text-[var(--brand-lime)]">mês a mês.</span>
                 </h1>
               </RevealItem>
               <RevealItem>
@@ -183,7 +185,7 @@ export default function LandingPage() {
                       Crie, renomeie e organize categorias. Os tipos aparecem conforme o lançamento seja receita ou despesa.
                     </CardDescription>
                   </CardHeader>
-                  <CardContent className="pr-0"><CategoriesPreview /></CardContent>
+                  <CardContent className="@container"><CategoriesPreview /></CardContent>
                 </Card>
               </RevealItem>
               <RevealItem className="md:col-span-2">

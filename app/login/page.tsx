@@ -1,13 +1,21 @@
+import Link from "next/link";
 import { Suspense } from "react";
-import { Card, CardContent, CardHeader } from "@/components/ui/card";
+import { FlowArtwork, FlowMark } from "@/components/personal/flow-mark";
+import { Card, CardContent } from "@/components/ui/card";
 import { LoginForm } from "./login-form";
 
 export default function LoginPage() {
   return (
-    <main className="m-auto w-full max-w-md p-4">
-      <Card>
-        <CardHeader><p className="text-sm font-semibold tracking-widest text-primary">FLUXO</p></CardHeader>
-        <CardContent><Suspense fallback={<p>Carregando formulário…</p>}><LoginForm /></Suspense></CardContent>
+    <main className="login-view">
+      <Card className="login-sheet">
+        <div className="login-cover">
+          <FlowArtwork />
+          <Link href="/" className="fluxo-brand" aria-label="Fluxo, voltar ao início"><FlowMark />Fluxo</Link>
+          <p>Seu mês,<br /><em>no seu ritmo.</em></p>
+        </div>
+        <CardContent className="login-fields">
+          <Suspense fallback={<p role="status">Carregando formulário…</p>}><LoginForm /></Suspense>
+        </CardContent>
       </Card>
     </main>
   );

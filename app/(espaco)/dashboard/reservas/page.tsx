@@ -27,7 +27,7 @@ function GoalCard({ goal, month, owner, hidden, future }: {
     reserveProgress(goal.target_cents, goal.movements, month);
   const months = [...new Set(goal.movements.map(item => item.month.slice(0, 7)))];
   const period = formatCompetence(month);
-  return <Card aria-labelledby={goal.id} className="min-w-0">
+  return <Card aria-labelledby={goal.id} className="goal-surface min-w-0">
     <CardHeader>
       <div className="flex flex-wrap items-center justify-between gap-2">
         <h2 id={goal.id} className="text-lg font-semibold wrap-anywhere">{goal.name}</h2>
@@ -106,14 +106,14 @@ export default async function ReservesPage({ searchParams }: PageProps<"/dashboa
   const owner = workspace.user.id;
 
   return <ForecastPage month={month} feature={feature.id}>
-    <header className="flex flex-col items-start gap-3">
+    <header className="forecast-intro flex flex-col items-start gap-3">
       <h1 className="text-2xl font-semibold">{feature.title} <FeatureBadge feature={feature.id} /></h1>
       <MonthSwitcher month={month} path={path} />
       <p className="text-sm text-muted-foreground">Registre o que você já guardou ou retirou. Esses registros manuais não movimentam sua conta bancária nem alteram o saldo do Extrato.</p>
       {hidden && <p className="text-sm">Valores e progresso ocultos. <Link className="underline" href={`/dashboard?mes=${month}`}>Exibir valores na visão geral</Link></p>}
       {month > current && <p className="text-sm">Para registrar um aporte ou uma retirada, escolha um mês passado ou <Link className="underline" href={`${path}?mes=${current}`}>volte ao mês atual</Link>.</p>}
     </header>
-    <Card>
+    <Card className="goal-create">
       {!goals.length && <CardHeader>
         <PiggyBank aria-hidden="true" className="size-7 text-primary" />
         <h2 className="text-lg font-semibold">Crie sua primeira meta</h2>
